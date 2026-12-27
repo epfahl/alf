@@ -3,7 +3,7 @@
 use crate::colors;
 use crate::playback::Playback;
 use crate::{grid, network_view};
-use alf_core::{Action, Config, Creature, CreatureId, StaminaConfig};
+use alf_core::{Action, Config, Creature, CreatureId, FatigueConfig};
 use eframe::egui::{
     self, CentralPanel, Color32, DragValue, Key, Panel, ProgressBar, RichText, ScrollArea, Slider, Theme, Ui,
 };
@@ -220,7 +220,7 @@ impl App {
         ui.heading(format!("Creature {}", creature.id));
         let founder = self.playback.families.founder(creature.id);
         let world = self.playback.world();
-        facts(ui, creature, world.tick(), founder, world.config().stamina.as_ref());
+        facts(ui, creature, world.tick(), founder, world.config().fatigue.as_ref());
         ui.add_space(8.0);
         network_view::show(ui, creature);
         ui.add_space(4.0);
@@ -311,7 +311,7 @@ fn facts(
     creature: &Creature,
     tick: u64,
     family: Option<CreatureId>,
-    stamina: Option<&StaminaConfig>,
+    fatigue: Option<&FatigueConfig>,
 ) {
     let name = |action: Action| action.name().replace('_', " ");
     let last_action = match creature.too_tired_for {
@@ -346,11 +346,10 @@ fn facts(
         ("Ancestor", creature.ancestor.to_string(), "The number of the starting creature it descends from."),
         ("Family", show(family), FAMILY_MEANING),
     ];
-    if let Some(stamina) = stamina {
-        let value = format!("{:.1} of {}", creature.stamina(), stamina.max);
-        let meaning =
-            "How much it can still do before it must rest. Actions use it up, and waiting restores it.";
-        rows.insert(1, ("Stamina", value, meaning));
+    if let Some(fatigue) = fatigue {
+        let value = format!("{:.1} of {}", creature.fatigue(), fatigue.max);
+        let meaning = "How tired it is. Actions add to it, and waiting lowers it. An action that would take it past the limit fails, and the creature must rest.";
+        rows.insert(1, ("Fatigue", value, meaning));
     }
     egui::Grid::new("facts").num_columns(2).spacing([24.0, 4.0]).show(ui, |ui| {
         for (name, value, meaning) in &rows {

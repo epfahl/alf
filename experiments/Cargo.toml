@@ -19,8 +19,8 @@ name = "output-neurons"
 path = "output-neurons/main.rs"
 
 [[bin]]
-name = "stamina-limit"
-path = "stamina-limit/main.rs"
+name = "fatigue-limit"
+path = "fatigue-limit/main.rs"
 
 [[bin]]
 name = "hand-wired-pacing"

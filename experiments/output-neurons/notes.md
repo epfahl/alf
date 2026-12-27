@@ -1,6 +1,6 @@
 # Do several output neurons per action help?
 
-40 seeds, 20,000 ticks of evolution, then 10,000 ticks in shared worlds. Stamina is off. "+ wait" means that waiting also has output neurons. "8 more hidden" has as many neurons as "three", as a control for network size.
+40 seeds, 20,000 ticks of evolution, then 10,000 ticks in shared worlds. The fatigue limit is off. "+ wait" means that waiting also has output neurons. "8 more hidden" has as many neurons as "three", as a control for network size.
 
 | Output neurons per action | Creatures | Chose rest | Energy per creature per tick | Eats with / without food there | Ahead of "one" |
 |---|---|---|---|---|---|

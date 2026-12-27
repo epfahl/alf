@@ -1,6 +1,6 @@
 # Does evolution find pacing by itself?
 
-60 seeds each for creatures that sense neither, stamina, or fatigue, evolved for 100,000 ticks with stamina on. Then 5,000 ticks in shared worlds. At the end, 55, 59, and 58 populations were alive.
+60 seeds each for creatures that sense neither, stamina, or fatigue, evolved for 100,000 ticks with the fatigue limit on. Stamina is 1 - fatigue. The current program leaves out the creatures that sense stamina. Then 5,000 ticks in shared worlds. At the end, 55, 59, and 58 populations were alive.
 
 **Yes, with either signal.** Populations in which most creatures have the pacing connection to "move forward":
 

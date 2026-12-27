@@ -1,7 +1,7 @@
 //! Do several output neurons per action, or output neurons for waiting, help?
 
-use alf_core::{Action, Config};
-use alf_experiments::{ACTIONS, Output, compete_all, describe_habits, evolve_all, summary};
+use alf_core::Action;
+use alf_experiments::{ACTIONS, Output, compete_all, describe_habits, evolve_all, original, summary};
 use serde_json::json;
 
 const SEEDS: u64 = 40;
@@ -12,7 +12,7 @@ const CONTESTS: [(usize, usize); 7] = [(1, 0), (1, 2), (2, 0), (3, 0), (4, 0), (
 
 fn main() {
     let kind = |copies, wait: bool, hidden| {
-        let mut config = Config::default();
+        let mut config = original();
         let mut outputs = ACTIONS.to_vec();
         outputs.extend(wait.then_some(Action::Wait));
         config.network.outputs = outputs.repeat(copies);
@@ -26,7 +26,7 @@ fn main() {
         "output-neurons",
         &json!({
             "seeds": SEEDS, "ticks": TICKS, "contest_ticks": CONTEST_TICKS, "kinds": names,
-            "configs": configs, "contest_config": Config::default(),
+            "configs": configs, "contest_config": original(),
         }),
     );
     let evolved = evolve_all(&configs, SEEDS, &[TICKS]);
@@ -37,7 +37,7 @@ fn main() {
         println!("{name}: {}", describe_habits(group));
     }
     for (a, b) in CONTESTS {
-        let contests = compete_all(&Config::default(), &evolved[a], &evolved[b], 0, CONTEST_TICKS);
+        let contests = compete_all(&original(), &evolved[a], &evolved[b], 0, CONTEST_TICKS);
         for contest in &contests {
             output.row(&json!({ "first": names[a], "second": names[b], "contest": contest }));
         }

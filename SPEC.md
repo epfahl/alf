@@ -4,9 +4,9 @@
 
 A small artificial-life world. Simple creatures, each controlled by a small random network, live on a grid, spend and gain energy, die, and split with mutation. There is no goal, no score, and no central controller. We want to see what organized behavior emerges.
 
-Build version 1 only. The data structures must leave room for the later layers listed below, but none of those layers should be built yet.
+Later layers are added one at a time. The data structures must leave room for the ones listed below, but none of those should be built until we decide to.
 
-Status: version 1 is built. Numbers are still open to tuning.
+Status: version 1 is built, and fatigue has been added to it. Numbers are still open to tuning.
 
 ## Terms
 
@@ -14,6 +14,7 @@ Status: version 1 is built. Numbers are still open to tuning.
 |---|---|
 | Tick | One time step of the world |
 | Energy | A creature's stored food, one number. At 0 or below it dies |
+| Fatigue | How tired a creature is, one number. Too much of it forces a rest |
 | Input | A number available to the network each tick (see list below) |
 | Neuron | A unit that takes in numbers and outputs 1 with some probability, otherwise 0 |
 | Output neuron | A neuron labelled with one action |
@@ -37,12 +38,13 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 - Each tick, every square without food gains food with probability 0.002.
 - Start: 200 creatures with random genomes, 50 energy each. Each possible connection exists with probability 3 / (number of possible senders), so a neuron starts with about 3 incoming connections; its weight is +1 or -1 with equal chance. Biases are Gaussian, mean 0, standard deviation 1.
 
-### Inputs (5)
+### Inputs (6)
 1. Food on this square (0 or 1)
 2. Food on the square ahead (0 or 1)
 3. Food on the square to the left (0 or 1)
 4. Food on the square to the right (0 or 1)
 5. Own energy / 100 (usually between 0 and 1, but not capped)
+6. Own fatigue / 10 (0 when fresh, 1 at the limit; see Fatigue)
 
 ### Network
 - 10 neurons to start: 6 hidden and 4 output (turn left, turn right, move forward, eat).
@@ -65,8 +67,8 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 ### Order of events in a tick
 1. All creatures read their inputs from the same world state.
 2. All networks update.
-3. Actions are carried out in random order. Moving into an occupied square fails but still costs energy.
-4. Costs are charged and dead creatures removed.
+3. Actions are carried out in random order. Moving into an occupied square fails but still costs energy and adds fatigue. An action the creature is too tired for isn't tried.
+4. Costs are charged, fatigue rises for those that acted and falls for those that waited, and dead creatures are removed.
 5. In random order, each creature with a free neighboring square may split (see Splitting).
 6. Food grows.
 
@@ -83,6 +85,17 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 
 Action costs are added to the cost of the tick. There is no upper limit on energy.
 
+### Fatigue
+Energy is how much a creature has. Fatigue limits how fast it can use it.
+
+- Each creature has fatigue from 0 (fresh) to 10. Starting creatures have none.
+- An action adds as much fatigue as it costs in energy. If that would take fatigue above 10, the action fails and the creature waits instead, paying only the cost of the tick.
+- A tick spent waiting by choice lowers fatigue by 2. A tick of forced rest, when the creature was too tired for the action it chose, lowers it by only 1, so running out is worse than stopping early.
+- After a split, both creatures have the fatigue their parent had.
+- `"fatigue": null` in the configuration turns the limit off.
+
+The limit makes creatures rest more and spend less energy, and most populations evolve to move less when tired. See `fatigue-limit`, `hand-wired-pacing`, and `evolved-pacing` in `experiments/`.
+
 ### Splitting
 - Each tick, a creature with energy `E` and a free neighboring square splits with probability `p`: 0 at `E` = 80 or below, rising in a straight line to 1 at `E` = 120 or above. In between, `p = (E - 80) / 40`.
 - The split costs 10 energy, and each of the two creatures gets half of the rest: `(E - 10) / 2`. Since `E` is above 80, each gets more than 35.
@@ -94,18 +107,6 @@ Action costs are added to the cost of the tick. There is no upper limit on energ
 
 ### Not in version 1
 No learning during life. Weights and biases are fixed from birth to death.
-
-## Optional: stamina
-
-A limit on how long a creature can keep acting, separate from energy. It is off by default; `"stamina": {}` in the configuration turns it on.
-
-- Each creature has stamina from 0 to 10. Starting creatures begin full.
-- An action uses as much stamina as it costs in energy. Without enough, the action fails and the creature waits instead, paying only the cost of the tick.
-- A tick spent waiting by choice regains 2. A tick of forced rest, when the creature was too tired for the action it chose, regains only 1, so running out is worse than stopping early.
-- After a split, both creatures have the stamina their parent had.
-- Fatigue, `1 - stamina / 10`, is available as an input: 0 when fresh, 1 when stamina is used up. It isn't among the default inputs, so add `"fatigue"` to `network.inputs` to use it. `"stamina"` is available too. Both carry the same information.
-
-The limit makes creatures rest more and spend less energy. Over 100,000 ticks, most populations that sense fatigue evolve to move less when tired. See `stamina-limit`, `hand-wired-pacing`, and `evolved-pacing` in `experiments/`.
 
 ## Room for later layers
 
@@ -122,7 +123,7 @@ The limit makes creatures rest more and spend less energy. Over 100,000 ticks, m
 | Richer neuron types | Give each neuron a kind; version 1 has one |
 
 ## What to record
-- Per tick: number of creatures, amount of food, births, splits, deaths, total energy by cause, and actions that failed for lack of stamina. A split ends one creature and starts two; it counts as two births and no death.
+- Per tick: number of creatures, amount of food, births, splits, deaths, total energy by cause, and actions that failed because the creature was too tired. A split ends one creature and starts two; it counts as two births and no death.
 - Per creature: parent, birth tick, the tick it ended and whether it starved or split, genome.
 - Action counts, split by what the creature sensed: how often creatures eat with and without food on their square, and how often they move forward with and without food ahead.
 - For a sample of creatures every so often: the shortest path from each input to each action, and the number of neurons and connections.

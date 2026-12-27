@@ -1,12 +1,12 @@
 //! Would holding back when tired pay, if evolution found the wiring? And which of the
 //! mutations leading to it help by themselves?
 //!
-//! Evolved creatures that can't sense stamina compete with copies of themselves that
+//! Evolved creatures that can't sense fatigue compete with copies of themselves that
 //! differ only in a connection to "move forward" and that neuron's bias. There is no
 //! mutation during the contests.
 
 use alf_core::{Action, Connection, Genome, InputGene, MutationConfig, Sense};
-use alf_experiments::{Output, compete, evolve_all, summary, with_stamina};
+use alf_experiments::{Output, compete, evolve_all, summary, with_fatigue};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -22,22 +22,20 @@ struct Change {
 }
 
 fn main() {
-    let stamina = |bias| Change { input: Some((Sense::Stamina, 1)), bias };
     let fatigue = |bias| Change { input: Some((Sense::Fatigue, -1)), bias };
     let bias_only = |bias| Change { input: None, bias };
     let changes = [
         bias_only(0.0),
-        stamina(0.0),
-        stamina(-0.2),
-        stamina(-0.5),
-        stamina(-0.8),
-        stamina(-1.0),
+        fatigue(1.0),
+        fatigue(0.8),
+        fatigue(0.5),
+        fatigue(0.2),
         fatigue(0.0),
         bias_only(-0.2),
         bias_only(-0.35),
         bias_only(0.35),
     ];
-    let config = with_stamina();
+    let config = with_fatigue();
     let mut still = config.clone();
     still.mutation = MutationConfig { connection_redraw: 0.0, bias_sd: 0.0 };
     let mut output = Output::new(

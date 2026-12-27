@@ -20,7 +20,7 @@ When a decision changes, update the file that covers it in the same change.
 
 ## Conventions
 
-- Build version 1 only. Leave room for the later layers in `SPEC.md`, but don't build them.
+- Version 1 is built. Add later layers one at a time, only when asked, and test each in `experiments/`.
 - Tunable numbers live in configuration structs passed as values, not in module constants.
 - All randomness comes from the run's seed. Never loop over a `HashMap` or `HashSet` in the simulation.
 - Every energy change goes through the one function that records its cause.

@@ -155,7 +155,7 @@ mod tests {
     fn follows_the_selected_creature_until_its_line_starves() {
         let mut splits = 0;
         let mut starved = 0;
-        for i in 0..50 {
+        for i in 0..200 {
             let mut playback = Playback::new(Config::default(), 1);
             let id = playback.world().creatures()[i].id;
             playback.select(Some(id));

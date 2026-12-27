@@ -3,7 +3,7 @@
 use crate::{Action, Sense};
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
     pub world: WorldConfig,
@@ -11,8 +11,8 @@ pub struct Config {
     pub energy: EnergyConfig,
     pub splitting: SplittingConfig,
     pub mutation: MutationConfig,
-    /// Off if `None`. In JSON, `"stamina": {}` turns it on with its default numbers.
-    pub stamina: Option<StaminaConfig>,
+    /// On by default. In JSON, `"fatigue": null` turns it off.
+    pub fatigue: Option<FatigueConfig>,
 }
 
 /// Everything needed to repeat a run.
@@ -89,21 +89,34 @@ pub struct MutationConfig {
     pub bias_sd: f64,
 }
 
-/// A limit on how long a creature can keep acting. An action uses as much stamina as
-/// it costs in energy, and fails without enough.
+/// A limit on how long a creature can keep acting. An action adds as much fatigue as it
+/// costs in energy, and fails if that would take fatigue above `max`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-pub struct StaminaConfig {
+pub struct FatigueConfig {
     pub max: f64,
-    /// Regained on each tick that a creature chooses to wait.
-    pub rest_gain: f64,
-    /// Regained on each tick that it has to wait because it was too tired to act.
-    pub exhausted_gain: f64,
+    /// Fatigue lost on each tick that a creature chooses to wait.
+    pub rest_recovery: f64,
+    /// Fatigue lost on each tick that it has to wait because it was too tired to act.
+    pub exhausted_recovery: f64,
 }
 
-impl Default for StaminaConfig {
+impl Default for FatigueConfig {
     fn default() -> Self {
-        Self { max: 10.0, rest_gain: 2.0, exhausted_gain: 1.0 }
+        Self { max: 10.0, rest_recovery: 2.0, exhausted_recovery: 1.0 }
+    }
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            world: WorldConfig::default(),
+            network: NetworkConfig::default(),
+            energy: EnergyConfig::default(),
+            splitting: SplittingConfig::default(),
+            mutation: MutationConfig::default(),
+            fatigue: Some(FatigueConfig::default()),
+        }
     }
 }
 
@@ -116,7 +129,14 @@ impl Default for WorldConfig {
 impl Default for NetworkConfig {
     fn default() -> Self {
         Self {
-            inputs: vec![Sense::FoodHere, Sense::FoodAhead, Sense::FoodLeft, Sense::FoodRight, Sense::Energy],
+            inputs: vec![
+                Sense::FoodHere,
+                Sense::FoodAhead,
+                Sense::FoodLeft,
+                Sense::FoodRight,
+                Sense::Energy,
+                Sense::Fatigue,
+            ],
             outputs: vec![Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat],
             hidden: 6,
             mean_incoming: 3.0,
@@ -193,10 +213,10 @@ impl Config {
             ),
             (self.splitting.never_at >= self.splitting.cost, "splitting.never_at must cover splitting.cost"),
             (
-                self.stamina.as_ref().is_none_or(|s| {
-                    s.max >= dearest && s.max > 0.0 && s.rest_gain > 0.0 && s.exhausted_gain > 0.0
+                self.fatigue.as_ref().is_none_or(|f| {
+                    f.max >= dearest && f.max > 0.0 && f.rest_recovery > 0.0 && f.exhausted_recovery > 0.0
                 }),
-                "stamina.max must cover every action, and both gains must be above 0",
+                "fatigue.max must cover every action, and both recoveries must be above 0",
             ),
         ];
         match rules.iter().find(|(ok, _)| !ok) {

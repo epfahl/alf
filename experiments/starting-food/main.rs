@@ -1,7 +1,7 @@
 //! How much food must the world start with for populations to last?
 
 use alf_core::{Config, World};
-use alf_experiments::Output;
+use alf_experiments::{Output, original};
 use rayon::prelude::*;
 use serde_json::json;
 
@@ -10,7 +10,7 @@ const TICKS: u64 = 5000;
 const LEVELS: [f64; 9] = [0.05, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6];
 
 fn main() {
-    let base = Config::default();
+    let base = original();
     let mut output = Output::new(
         "starting-food",
         &json!({ "seeds": SEEDS, "ticks": TICKS, "starting_food": LEVELS, "config": base }),

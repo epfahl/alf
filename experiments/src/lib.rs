@@ -1,7 +1,7 @@
 //! Shared parts of the experiments. Each experiment has a folder with its program,
 //! its results for every seed, and notes on what they show.
 
-use alf_core::{Action, Cause, Config, Genome, Sense, SensedActions, StaminaConfig, World};
+use alf_core::{Action, Cause, Config, FatigueConfig, Genome, Sense, SensedActions, World};
 use rayon::prelude::*;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -66,9 +66,18 @@ fn git(args: &[&str]) -> Option<String> {
     output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim().to_string())
 }
 
-/// The default world with stamina on.
-pub fn with_stamina() -> Config {
-    Config { stamina: Some(StaminaConfig::default()), ..Config::default() }
+/// The default world as it was for the first experiments, before fatigue became part of
+/// it. Read from a file so that later changes to the defaults don't alter their results.
+pub fn original() -> Config {
+    serde_json::from_str(include_str!("../original-config.json")).expect("original-config.json is valid")
+}
+
+/// The original world with fatigue on.
+pub fn with_fatigue() -> Config {
+    Config {
+        fatigue: Some(FatigueConfig { max: 10.0, rest_recovery: 2.0, exhausted_recovery: 1.0 }),
+        ..original()
+    }
 }
 
 /// The same configuration with one more input.
@@ -88,8 +97,8 @@ pub struct Habits {
     pub energy: f64,
     pub eat_on_food: Option<f64>,
     pub eat_off_food: Option<f64>,
-    /// Share that chose rest with stamina below 3, from 3 to 8, and from 8 up.
-    pub rest_by_stamina: Option<[Option<f64>; 3]>,
+    /// Share that chose rest with fatigue up to 2, up to 7, and above 7.
+    pub rest_by_fatigue: Option<[Option<f64>; 3]>,
 }
 
 pub struct Evolved {
@@ -146,16 +155,16 @@ struct Watch {
     creature_ticks: f64,
     too_tired: f64,
     spent: f64,
-    /// (creature-ticks, chosen rests) by stamina.
-    by_stamina: [(f64, f64); 3],
-    stamina_on: bool,
+    /// (creature-ticks, chosen rests) by fatigue.
+    by_fatigue: [(f64, f64); 3],
+    fatigue_on: bool,
 }
 
 impl Watch {
     fn step(&mut self, world: &mut World) {
-        self.stamina_on = world.config().stamina.is_some();
-        let before: BTreeMap<_, _> = if self.stamina_on {
-            world.creatures().iter().map(|c| (c.id, c.stamina())).collect()
+        self.fatigue_on = world.config().fatigue.is_some();
+        let before: BTreeMap<_, _> = if self.fatigue_on {
+            world.creatures().iter().map(|c| (c.id, c.fatigue())).collect()
         } else {
             BTreeMap::new()
         };
@@ -168,8 +177,8 @@ impl Watch {
             self.spent -= stats.energy_changes.get(cause);
         }
         for creature in world.creatures() {
-            let Some(&stamina) = before.get(&creature.id) else { continue };
-            let group = &mut self.by_stamina[usize::from(stamina >= 3.0) + usize::from(stamina >= 8.0)];
+            let Some(&fatigue) = before.get(&creature.id) else { continue };
+            let group = &mut self.by_fatigue[usize::from(fatigue > 2.0) + usize::from(fatigue > 7.0)];
             group.0 += 1.0;
             if creature.last_action == Action::Wait && creature.too_tired_for.is_none() {
                 group.1 += 1.0;
@@ -186,9 +195,9 @@ impl Watch {
             energy: self.spent / self.creature_ticks,
             eat_on_food: self.actions.food_here.share(Action::Eat),
             eat_off_food: self.actions.no_food_here.share(Action::Eat),
-            rest_by_stamina: self
-                .stamina_on
-                .then(|| self.by_stamina.map(|(all, rests)| (all > 0.0).then_some(rests / all))),
+            rest_by_fatigue: self
+                .fatigue_on
+                .then(|| self.by_fatigue.map(|(all, rests)| (all > 0.0).then_some(rests / all))),
         }
     }
 }
@@ -264,9 +273,10 @@ pub fn describe_habits(group: &[Evolved]) -> String {
         average(&|h| h.eat_on_food),
         average(&|h| h.eat_off_food),
     );
-    if alive.iter().any(|h| h.rest_by_stamina.is_some()) {
-        let rest = [0, 1, 2].map(|i| average(&|h| h.rest_by_stamina?[i]));
-        line += &format!(", chose rest at stamina <3, 3-8, 8+: {:.3} {:.3} {:.3}", rest[0], rest[1], rest[2]);
+    if alive.iter().any(|h| h.rest_by_fatigue.is_some()) {
+        let rest = [0, 1, 2].map(|i| average(&|h| h.rest_by_fatigue?[i]));
+        line +=
+            &format!(", chose rest at fatigue 0-2, 2-7, 7+: {:.3} {:.3} {:.3}", rest[0], rest[1], rest[2]);
     }
     line
 }

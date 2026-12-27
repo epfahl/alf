@@ -11,6 +11,10 @@ One folder per question:
 
 Run one with `cargo run --release --bin <folder>`. It overwrites its `setup.json` and `results.jsonl`, and prints a summary.
 
+The experiments so far start from `original-config.json`, the default world before fatigue became part of it, so that changes to the defaults don't alter their results. A new experiment should likewise use a saved configuration.
+
+**Stamina and fatigue:** the code first stored stamina, which is `10 - fatigue`, and creatures could sense either one. It now uses only fatigue. The recorded results of `fatigue-limit` (then called `stamina-limit`), `hand-wired-pacing`, and `evolved-pacing` come from the earlier programs, and use the old names. To repeat them in full, check out the commit in `setup.json`. The current programs leave out the cases that sensed stamina, or write them in terms of fatigue. Running one replaces the recorded files.
+
 Terms used in the notes:
 
 - **Population:** all creatures in one world, started from one seed.
