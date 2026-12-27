@@ -1,0 +1,15 @@
+[package]
+name = "alf-ui"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+alf-core.workspace = true
+clap = { version = "4", features = ["derive"] }
+eframe = "0.38"
+egui_plot = "0.39"
+serde_json.workspace = true
+
+[dev-dependencies]
+egui_kittest = { version = "0.38", features = ["eframe", "wgpu"] }
+image = { version = "0.25", default-features = false, features = ["png"] }

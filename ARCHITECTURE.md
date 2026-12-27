@@ -2,7 +2,7 @@
 
 `SPEC.md` defines the rules of the world. This file covers how the code is organized and how we run and view it.
 
-Status: `core` and `cli` are built. `ui` is not.
+Status: all three crates are built.
 
 ## Crates
 
@@ -68,13 +68,19 @@ If the per-tick files get too large or slow to analyze, move them to Parquet, a 
 
 Built with `egui`, run through `eframe`. Most of the viewer is controls, charts, and inspection, which `egui` handles well, and the grid is small enough to draw simply. If we later need a much larger world, `eframe` can draw through `wgpu`, so custom GPU drawing can be added without starting over.
 
-The viewer only reads the world. To look at a moment from a large run, give it that run's `run.json` and a tick; it runs to that point without drawing.
+The viewer only reads the world. To look at a moment from a large run, give it that run's `run.json` and a tick; it runs to that point without drawing:
+
+    cargo run --release -p alf-ui -- runs/<name>/run.json --tick 5000
+
+Without a file it starts a new world; `--seed` and `--config` set which. It shows the commit a run was recorded at, but doesn't check that the current code matches.
 
 First version:
 - Play, pause, single step, speed, and "go to tick".
-- The grid, showing food and which way each creature faces. Creatures are colored by energy or by original ancestor (which of the starting creatures they descend from).
-- Click a creature to see its energy, inputs, last action, and network, with firing neurons lit up.
-- Charts of population and food over time.
+- The grid, showing food and which way each creature faces. Creatures are colored by energy or by family. A family is at first everything descended from one starting creature. When only one is left, each creature alive at that tick founds a new family, so that the colors stay useful. The seven largest families get their own color; past three, some pairs look alike to color-blind viewers, so hovering names the family too.
+- Click a creature to see its energy, ancestry, last action, and network, with firing neurons lit up and definitions of each item. When it splits, the viewer follows one of the two successors.
+- Charts of population and food over time, stacked above the creature's details on the right. Drag the dividers to resize.
+
+The viewer's tests drive the real interface without a window. Set `ALF_SCREENSHOTS=<folder>` when running them to save pictures of it.
 
 ## Build order
 

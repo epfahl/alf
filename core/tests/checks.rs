@@ -10,7 +10,7 @@ fn small(starting_creatures: usize) -> Config {
 
 /// A creature that almost always takes one action, whatever it senses.
 fn single_minded(action: Option<Action>) -> Genome {
-    let neurons = (5..)
+    let neurons = (100..)
         .zip([Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat])
         .map(|(id, a)| NeuronGene {
             id,
@@ -181,6 +181,47 @@ fn food_grows_at_the_configured_rate() {
         assert!((world.stats().food as f64 - expected).abs() < 250.0);
     }
     assert!((total as f64 / 100.0 - 500.0).abs() < 10.0, "{total}");
+}
+
+#[test]
+fn a_tired_creature_must_rest() {
+    let mut config = small(1);
+    config.stamina = Some(StaminaConfig::default());
+    config.energy.start = 60.0;
+    let mut world = World::with_genomes(config, 1, vec![single_minded(Some(Action::MoveForward))]);
+    // Ten moves, then a forced rest regains enough for two more, over and over.
+    for tick in 1..=30 {
+        let before = world.creatures()[0].position;
+        world.step();
+        let c = &world.creatures()[0];
+        let rests = tick > 10 && (tick - 11) % 3 == 0;
+        assert_eq!(c.position == before, rests, "tick {tick}");
+        assert_eq!(c.last_action, if rests { Action::Wait } else { Action::MoveForward });
+        assert_eq!(c.too_tired_for, rests.then_some(Action::MoveForward));
+        assert_eq!(world.stats().too_tired.total(), u64::from(rests));
+        let cost = world.stats().energy_changes.total();
+        assert_eq!(cost, if rests { -0.5 } else { -1.5 });
+    }
+}
+
+#[test]
+fn stamina_stays_in_range_and_is_not_refilled_by_a_split() {
+    let mut config = Config { stamina: Some(StaminaConfig::default()), ..Config::default() };
+    config.network.inputs.push(Sense::Stamina);
+    let mut world = World::new(config, 4);
+    let mut checked = 0;
+    for _ in 0..3000 {
+        world.step();
+        for c in world.creatures() {
+            assert!((0.0..=10.0).contains(&c.stamina()));
+            let sibling = world.creatures().iter().find(|o| o.id == c.id + 1 && o.parent == c.parent);
+            if let Some(sibling) = sibling.filter(|_| c.parent.is_some() && c.birth_tick == world.tick()) {
+                assert_eq!(c.stamina(), sibling.stamina());
+                checked += usize::from(c.stamina() < 10.0);
+            }
+        }
+    }
+    assert!(checked > 0);
 }
 
 #[test]

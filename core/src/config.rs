@@ -11,6 +11,20 @@ pub struct Config {
     pub energy: EnergyConfig,
     pub splitting: SplittingConfig,
     pub mutation: MutationConfig,
+    /// Off if `None`. In JSON, `"stamina": {}` turns it on with its default numbers.
+    pub stamina: Option<StaminaConfig>,
+}
+
+/// Everything needed to repeat a run.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct RunFile {
+    pub seed: u64,
+    pub ticks: u64,
+    /// The code that ran it, if known.
+    pub commit: Option<String>,
+    /// True if the code differed from that commit, so the run may not be repeatable.
+    pub uncommitted_changes: bool,
+    pub config: Config,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -75,6 +89,22 @@ pub struct MutationConfig {
     pub bias_sd: f64,
 }
 
+/// A limit on how long a creature can keep acting. An action uses as much stamina as
+/// it costs in energy, and fails without enough.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct StaminaConfig {
+    pub max: f64,
+    /// Regained on each tick that a creature waits, by choice or from exhaustion.
+    pub rest_gain: f64,
+}
+
+impl Default for StaminaConfig {
+    fn default() -> Self {
+        Self { max: 10.0, rest_gain: 2.0 }
+    }
+}
+
 impl Default for WorldConfig {
     fn default() -> Self {
         Self { width: 100, height: 100, starting_creatures: 200, starting_food: 0.6, food_growth: 0.002 }
@@ -137,6 +167,7 @@ impl SplittingConfig {
 
 impl Config {
     pub fn validate(&self) -> Result<(), String> {
+        let dearest = Action::all().map(|a| a.cost(&self.energy)).fold(0.0, f64::max);
         let is_chance = |p: f64| (0.0..=1.0).contains(&p);
         let rules = [
             (self.world.width >= 2 && self.world.height >= 2, "the world must be at least 2 x 2"),
@@ -159,6 +190,10 @@ impl Config {
                 "splitting.always_at must be above splitting.never_at",
             ),
             (self.splitting.never_at >= self.splitting.cost, "splitting.never_at must cover splitting.cost"),
+            (
+                self.stamina.as_ref().is_none_or(|s| s.max >= dearest && s.max > 0.0 && s.rest_gain > 0.0),
+                "stamina.max must cover every action, and stamina.rest_gain must be above 0",
+            ),
         ];
         match rules.iter().find(|(ok, _)| !ok) {
             Some((_, message)) => Err(message.to_string()),

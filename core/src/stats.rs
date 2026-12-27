@@ -126,7 +126,10 @@ pub struct TickStats {
     /// Energy held by all creatures.
     pub energy: f64,
     pub energy_changes: ByCause,
+    /// The actions creatures chose, including any they were too tired to carry out.
     pub actions: SensedActions,
+    /// The chosen actions that failed for lack of stamina.
+    pub too_tired: ByAction,
 }
 
 #[cfg(test)]

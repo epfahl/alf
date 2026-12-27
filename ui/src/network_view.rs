@@ -1,0 +1,123 @@
+//! Draws a creature's network: inputs on the left, hidden neurons in the middle,
+//! output neurons on the right.
+
+use crate::colors;
+use alf_core::{Creature, NodeId};
+use eframe::egui::epaint::{CubicBezierShape, Stroke};
+use eframe::egui::{Align2, Color32, FontId, Pos2, Sense, Ui, pos2, vec2};
+use std::collections::BTreeMap;
+
+const HEIGHT: f32 = 340.0;
+const RADIUS: f32 = 8.0;
+
+struct Node {
+    at: Pos2,
+    /// 0 to 1: an input's value, or whether a neuron fired.
+    lit: f32,
+    label: String,
+    side: Align2,
+    detail: String,
+    /// Weight of its connection to itself, if it has one.
+    to_itself: Option<i8>,
+}
+
+fn weight_color(weight: i8) -> Color32 {
+    if weight > 0 { colors::POSITIVE } else { colors::NEGATIVE }
+}
+
+pub fn show(ui: &mut Ui, creature: &Creature) {
+    let (area, response) = ui.allocate_exact_size(vec2(ui.available_width(), HEIGHT), Sense::hover());
+    let painter = ui.painter_at(area);
+    let nodes = place(creature, area.left()..=area.right(), area.top());
+    let hovered = response
+        .hover_pos()
+        .and_then(|p| nodes.iter().find(|(_, n)| n.at.distance(p) <= RADIUS * 1.5).map(|(&id, _)| id));
+
+    // Connections from a neuron to itself are shown by its outline instead.
+    for connection in creature.genome.connections.iter().filter(|c| c.0 != c.1) {
+        let (from, to) = (&nodes[&connection.0], &nodes[&connection.1]);
+        let color = weight_color(connection.2);
+        let strength = match hovered {
+            Some(id) if id == connection.0 || id == connection.1 => 1.0,
+            Some(_) => 0.08,
+            None => 0.25 + 0.75 * from.lit,
+        };
+        let stroke = Stroke::new(1.5, color.gamma_multiply(strength));
+        let (start, end) = (from.at + vec2(RADIUS, 0.0), to.at - vec2(RADIUS, 0.0));
+        // Links back or within a column swing out sideways so that they stay visible.
+        let bend = vec2(((end.x - start.x) / 2.0).max(45.0), 0.0);
+        painter.add(CubicBezierShape::from_points_stroke(
+            [start, start + bend, end - bend, end],
+            false,
+            Color32::TRANSPARENT,
+            stroke,
+        ));
+    }
+
+    for (&id, node) in &nodes {
+        let outline = match node.to_itself {
+            Some(weight) => Stroke::new(3.5, weight_color(weight)),
+            None if hovered == Some(id) => Stroke::new(1.5, colors::TEXT),
+            None => Stroke::new(1.5, colors::MUTED_TEXT),
+        };
+        painter.circle(node.at, RADIUS, colors::SURFACE.lerp_to_gamma(colors::TEXT, node.lit), outline);
+        let gap = RADIUS + 6.0;
+        let at = node.at + if node.side == Align2::RIGHT_CENTER { vec2(-gap, 0.0) } else { vec2(gap, 0.0) };
+        painter.text(at, node.side, &node.label, FontId::proportional(12.0), colors::TEXT);
+    }
+    if let Some(id) = hovered {
+        response.on_hover_text_at_pointer(&nodes[&id].detail);
+    }
+}
+
+fn place(creature: &Creature, across: std::ops::RangeInclusive<f32>, top: f32) -> BTreeMap<NodeId, Node> {
+    let genome = &creature.genome;
+    let (left, right) = (across.start() + 105.0, across.end() - 95.0);
+    let row = |i: usize, count: usize| top + HEIGHT * (i as f32 + 0.5) / count as f32;
+    let mut nodes = BTreeMap::new();
+
+    for (i, (gene, &value)) in genome.inputs.iter().zip(creature.network.inputs()).enumerate() {
+        let name = gene.sense.name().replace('_', " ");
+        nodes.insert(
+            gene.id,
+            Node {
+                at: pos2(left, row(i, genome.inputs.len())),
+                lit: value.clamp(0.0, 1.0) as f32,
+                detail: format!("{name}: {value:.2}"),
+                label: name,
+                side: Align2::RIGHT_CENTER,
+                to_itself: None,
+            },
+        );
+    }
+
+    let hidden = genome.neurons.iter().filter(|n| n.action.is_none()).count();
+    let (mut next_hidden, mut next_output) = (0, 0);
+    for (gene, &fired) in genome.neurons.iter().zip(creature.network.fired()) {
+        let to_itself = genome.connections.iter().find(|c| c.0 == gene.id && c.1 == gene.id).map(|c| c.2);
+        let itself = to_itself.map_or(String::new(), |w| format!("\nconnects to itself, weight {w:+}"));
+        let (at, label) = match gene.action {
+            None => {
+                next_hidden += 1;
+                (pos2((left + right) / 2.0, row(next_hidden - 1, hidden)), String::new())
+            }
+            Some(action) => {
+                next_output += 1;
+                let outputs = genome.neurons.len() - hidden;
+                (pos2(right, row(next_output - 1, outputs)), action.name().replace('_', " "))
+            }
+        };
+        nodes.insert(
+            gene.id,
+            Node {
+                at,
+                lit: f32::from(u8::from(fired)),
+                label,
+                side: Align2::LEFT_CENTER,
+                detail: format!("neuron {}\nbias {:+.2}{itself}", gene.id, gene.bias),
+                to_itself,
+            },
+        );
+    }
+    nodes
+}

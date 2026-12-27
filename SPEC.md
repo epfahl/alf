@@ -6,7 +6,7 @@ A small artificial-life world. Simple creatures, each controlled by a small rand
 
 Build version 1 only. The data structures must leave room for the later layers listed below, but none of those layers should be built yet.
 
-Status: the simulation and command-line runner are built; the viewer is not. Numbers are still open to tuning.
+Status: version 1 is built. Numbers are still open to tuning.
 
 ## Terms
 
@@ -95,6 +95,18 @@ Action costs are added to the cost of the tick. There is no upper limit on energ
 ### Not in version 1
 No learning during life. Weights and biases are fixed from birth to death.
 
+## Optional: stamina
+
+A limit on how long a creature can keep acting, separate from energy. It is off by default; `"stamina": {}` in the configuration turns it on.
+
+- Each creature has stamina from 0 to 10. Starting creatures begin full.
+- An action uses as much stamina as it costs in energy. Without enough, the action fails and the creature waits instead, paying only the cost of the tick.
+- Each tick spent waiting, by choice or from exhaustion, regains 2.
+- After a split, both creatures have the stamina their parent had.
+- Stamina / 10 is available as an input. It isn't among the default inputs, so add `"stamina"` to `network.inputs` to use it.
+
+First result (40 seeds, 20,000 ticks): the limit makes creatures rest more and spend less, but being able to sense stamina gave no advantage in shared worlds (ahead in 18 of 39 against creatures that can't sense it). One likely reason is that running out costs no more than resting by choice.
+
 ## Room for later layers
 
 | Later layer | What version 1 must do now |
@@ -110,7 +122,7 @@ No learning during life. Weights and biases are fixed from birth to death.
 | Richer neuron types | Give each neuron a kind; version 1 has one |
 
 ## What to record
-- Per tick: number of creatures, amount of food, births, splits, deaths, total energy by cause. A split ends one creature and starts two; it counts as two births and no death.
+- Per tick: number of creatures, amount of food, births, splits, deaths, total energy by cause, and actions that failed for lack of stamina. A split ends one creature and starts two; it counts as two births and no death.
 - Per creature: parent, birth tick, the tick it ended and whether it starved or split, genome.
 - Action counts, split by what the creature sensed: how often creatures eat with and without food on their square, and how often they move forward with and without food ahead.
 - For a sample of creatures every so often: the shortest path from each input to each action, and the number of neurons and connections.

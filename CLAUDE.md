@@ -6,13 +6,15 @@ A small artificial-life world in Rust. Creatures with small random networks live
 
 - `SPEC.md`: the rules of the world, what to record, the checks, and the questions version 1 should answer. It laid the initial groundwork and may be outgrown.
 - `ARCHITECTURE.md`: crates, configuration, run output, the viewer, and build order.
+- `BACKLOG.md`: ideas for later, and experiments that didn't work out. Nothing in it is decided.
 
 When a decision changes, update the file that covers it in the same change.
 
 ## Commands
 
 - Test: `cargo test --release`
-- Run: `cargo run --release -p alf-cli -- sweep` (or `run`, `compare`, `config`; add `--help` for options)
+- Watch: `cargo run --release -p alf-ui` (or with a `run.json` and `--tick`)
+- Run without a display: `cargo run --release -p alf-cli -- sweep` (or `run`, `compare`, `config`; add `--help` for options)
 
 ## Conventions
 

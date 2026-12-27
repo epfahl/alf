@@ -56,12 +56,21 @@ pub struct Creature {
     pub facing: Direction,
     pub genome: Genome,
     pub network: Network,
+    /// What it did in the latest tick.
     pub last_action: Action,
+    /// What it chose instead, if it lacked the stamina and had to wait.
+    pub too_tired_for: Option<Action>,
     /// Changed only by `World::change_energy`.
     energy: f64,
+    /// Unused if stamina is off.
+    stamina: f64,
 }
 
 impl Creature {
+    pub fn stamina(&self) -> f64 {
+        self.stamina
+    }
+
     pub fn energy(&self) -> f64 {
         self.energy
     }
@@ -226,6 +235,7 @@ impl World {
         for creature in &mut self.creatures {
             creature.network.update(self.config.network.steepness, &mut self.rng);
             creature.last_action = creature.network.choose_action(&mut self.rng);
+            creature.too_tired_for = None;
         }
         for i in 0..self.creatures.len() {
             let creature = &self.creatures[i];
@@ -242,7 +252,15 @@ impl World {
         let mut order: Vec<usize> = (0..self.creatures.len()).collect();
         order.shuffle(&mut self.rng);
         for i in order {
-            self.creatures[i].last_action.perform(self, i);
+            let creature = &mut self.creatures[i];
+            let action = creature.last_action;
+            if self.config.stamina.is_some() && creature.stamina < action.cost(&self.config.energy) {
+                creature.last_action = Action::Wait;
+                creature.too_tired_for = Some(action);
+                self.stats.too_tired.add(action);
+            } else {
+                action.perform(self, i);
+            }
         }
     }
 
@@ -270,7 +288,13 @@ impl World {
         for i in 0..self.creatures.len() {
             let action = self.creatures[i].last_action;
             self.change_energy(i, Cause::Tick, -self.config.energy.tick_cost);
-            self.change_energy(i, action.cause(), -action.cost(&self.config.energy));
+            let cost = action.cost(&self.config.energy);
+            self.change_energy(i, action.cause(), -cost);
+            if let Some(stamina) = &self.config.stamina {
+                let gain = if action == Action::Wait { stamina.rest_gain } else { 0.0 };
+                let creature = &mut self.creatures[i];
+                creature.stamina = (creature.stamina - cost + gain).min(stamina.max);
+            }
         }
     }
 
@@ -326,6 +350,7 @@ impl World {
         let (id, ancestor, generation, position) =
             (parent.id, parent.ancestor, parent.generation + 1, parent.position);
         let genome = parent.genome.clone();
+        let stamina = parent.stamina;
         self.ended.push(record(parent, Some((self.tick, End::Split))));
 
         let successor = |world: &mut Self, position| {
@@ -337,13 +362,16 @@ impl World {
         let j = self.creatures.len();
         self.squares[other].creature = Some(j);
         self.creatures.push(second);
+        // Not refilled, so that splitting is no substitute for rest.
+        self.creatures[i].stamina = stamina;
+        self.creatures[j].stamina = stamina;
         self.change_energy(i, Cause::Inherit, share);
         self.change_energy(j, Cause::Inherit, share);
         self.stats.splits += 1;
         self.stats.births += 2;
     }
 
-    /// A creature with no energy yet and a random facing.
+    /// A creature with no energy yet, full stamina, and a random facing.
     fn newborn(
         &mut self,
         parent: Option<CreatureId>,
@@ -365,7 +393,9 @@ impl World {
             network: Network::new(&genome),
             genome,
             last_action: Action::Wait,
+            too_tired_for: None,
             energy: 0.0,
+            stamina: self.config.stamina.as_ref().map_or(0.0, |s| s.max),
         }
     }
 

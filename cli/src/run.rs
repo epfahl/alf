@@ -1,6 +1,6 @@
 use crate::{Result, create_run_folder, load_config, read_json};
-use alf_core::{Action, Config, Creature, Sense, World};
-use serde::{Deserialize, Serialize};
+use alf_core::{Action, Creature, RunFile, Sense, World};
+use serde::Serialize;
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{BufWriter, Write};
@@ -28,18 +28,6 @@ pub struct Args {
     /// Networks measured each time
     #[arg(long, default_value_t = 20)]
     sample_size: usize,
-}
-
-/// Everything needed to repeat a run.
-#[derive(Serialize, Deserialize)]
-struct RunFile {
-    seed: u64,
-    ticks: u64,
-    /// The code that ran it, if known.
-    commit: Option<String>,
-    /// True if the code differed from that commit, so the run may not be repeatable.
-    uncommitted_changes: bool,
-    config: Config,
 }
 
 pub fn main(args: Args) -> Result<()> {
