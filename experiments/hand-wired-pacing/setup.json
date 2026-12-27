@@ -1,0 +1,171 @@
+{
+  "commit": "ba098d085fef2c73a502e002be9fe8d653080cb3",
+  "uncommitted_changes": false,
+  "changes": [
+    {
+      "bias": 0.0,
+      "input": null
+    },
+    {
+      "bias": 0.0,
+      "input": [
+        "stamina",
+        1
+      ]
+    },
+    {
+      "bias": -0.2,
+      "input": [
+        "stamina",
+        1
+      ]
+    },
+    {
+      "bias": -0.5,
+      "input": [
+        "stamina",
+        1
+      ]
+    },
+    {
+      "bias": -0.8,
+      "input": [
+        "stamina",
+        1
+      ]
+    },
+    {
+      "bias": -1.0,
+      "input": [
+        "stamina",
+        1
+      ]
+    },
+    {
+      "bias": 0.0,
+      "input": [
+        "fatigue",
+        -1
+      ]
+    },
+    {
+      "bias": -0.2,
+      "input": null
+    },
+    {
+      "bias": -0.35,
+      "input": null
+    },
+    {
+      "bias": 0.35,
+      "input": null
+    }
+  ],
+  "config": {
+    "energy": {
+      "eat_cost": 0.5,
+      "food": 10.0,
+      "input_scale": 100.0,
+      "move_cost": 1.0,
+      "start": 50.0,
+      "tick_cost": 0.5,
+      "turn_cost": 0.5,
+      "wait_cost": 0.0
+    },
+    "mutation": {
+      "bias_sd": 0.1,
+      "connection_redraw": 0.01
+    },
+    "network": {
+      "bias_sd": 1.0,
+      "hidden": 6,
+      "inputs": [
+        "food_here",
+        "food_ahead",
+        "food_left",
+        "food_right",
+        "energy"
+      ],
+      "mean_incoming": 3.0,
+      "outputs": [
+        "turn_left",
+        "turn_right",
+        "move_forward",
+        "eat"
+      ],
+      "steepness": 4.0
+    },
+    "splitting": {
+      "always_at": 120.0,
+      "cost": 10.0,
+      "never_at": 80.0
+    },
+    "stamina": {
+      "exhausted_gain": 1.0,
+      "max": 10.0,
+      "rest_gain": 2.0
+    },
+    "world": {
+      "food_growth": 0.002,
+      "height": 100,
+      "starting_creatures": 200,
+      "starting_food": 0.6,
+      "width": 100
+    }
+  },
+  "contest_config": {
+    "energy": {
+      "eat_cost": 0.5,
+      "food": 10.0,
+      "input_scale": 100.0,
+      "move_cost": 1.0,
+      "start": 50.0,
+      "tick_cost": 0.5,
+      "turn_cost": 0.5,
+      "wait_cost": 0.0
+    },
+    "mutation": {
+      "bias_sd": 0.0,
+      "connection_redraw": 0.0
+    },
+    "network": {
+      "bias_sd": 1.0,
+      "hidden": 6,
+      "inputs": [
+        "food_here",
+        "food_ahead",
+        "food_left",
+        "food_right",
+        "energy"
+      ],
+      "mean_incoming": 3.0,
+      "outputs": [
+        "turn_left",
+        "turn_right",
+        "move_forward",
+        "eat"
+      ],
+      "steepness": 4.0
+    },
+    "splitting": {
+      "always_at": 120.0,
+      "cost": 10.0,
+      "never_at": 80.0
+    },
+    "stamina": {
+      "exhausted_gain": 1.0,
+      "max": 10.0,
+      "rest_gain": 2.0
+    },
+    "world": {
+      "food_growth": 0.002,
+      "height": 100,
+      "starting_creatures": 200,
+      "starting_food": 0.6,
+      "width": 100
+    }
+  },
+  "contest_ticks": 5000,
+  "seeds": 80,
+  "ticks": 20000
+}

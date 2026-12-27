@@ -2,17 +2,18 @@
 
 `SPEC.md` defines the rules of the world. This file covers how the code is organized and how we run and view it.
 
-Status: all three crates are built.
+Status: all four crates are built.
 
 ## Crates
 
-A Cargo workspace with three crates.
+A Cargo workspace with four crates.
 
 | Folder | Package | Job | Depends on |
 |---|---|---|---|
 | `core/` | `alf-core` | The simulation: world, genomes, networks, energy, statistics | No graphics or file code |
 | `cli/` | `alf-cli` | Large runs without a display; writes results to files | `alf-core` |
 | `ui/` | `alf-ui` | The viewer | `alf-core`, `eframe` / `egui` |
+| `experiments/` | `alf-experiments` | One program per question we test, with its results and notes. See `experiments/README.md` | `alf-core` |
 
 The `alf-` prefix keeps the simulation crate from clashing with Rust's built-in `core`.
 
@@ -56,7 +57,7 @@ Each run writes to its own folder under `runs/`, which git ignores:
 
 ### What to commit
 
-Raw output is not committed, because a run can be repeated from its `run.json`. For runs worth keeping, copy `run.json` into `experiments/<name>/` and commit it with a short `notes.md` saying what we saw.
+Raw output is not committed, because a run can be repeated from its `run.json`. Any conclusion we write down should come from a program in `experiments/`, committed before it runs, with its setup, a result for every seed, and notes.
 
 A code change can alter what a seed produces, so repeating an old run exactly means checking out the commit in its `run.json`. `cli` marks the run if there were uncommitted changes, since such a run may not be repeatable. `Cargo.lock` is committed, to fix library versions.
 

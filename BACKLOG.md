@@ -19,4 +19,4 @@ Let creatures move at different speeds, such as walking and sprinting. As in man
 
 ## Several output neurons per action
 
-Three output neurons per action tied eating more closely to food, but those creatures lost to the one-neuron design in 30 of 40 shared worlds. Giving "wait" its own output neurons didn't help (31 of 40 lost). The reason isn't known. Tested over 40 seeds, 20,000 ticks of evolution, then 10,000 ticks in a shared world.
+Three output neurons per action tied eating more closely to food, but those creatures lost to the one-neuron design. The reason isn't known. The test ran for only 20,000 ticks, which may be too short, so a longer one could be worthwhile. See `experiments/output-neurons/notes.md`.
