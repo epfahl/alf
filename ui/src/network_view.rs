@@ -4,11 +4,10 @@
 use crate::colors;
 use alf_core::{Creature, NodeId};
 use eframe::egui::epaint::{CubicBezierShape, Stroke};
-use eframe::egui::{Align2, Color32, FontId, Pos2, Sense, Ui, pos2, vec2};
+use eframe::egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Ui, pos2, vec2};
 use std::collections::BTreeMap;
 
-const HEIGHT: f32 = 340.0;
-const RADIUS: f32 = 8.0;
+const RADIUS: f32 = 9.0;
 
 struct Node {
     at: Pos2,
@@ -25,24 +24,27 @@ fn weight_color(weight: i8) -> Color32 {
     if weight > 0 { colors::POSITIVE } else { colors::NEGATIVE }
 }
 
-pub fn show(ui: &mut Ui, creature: &Creature) {
-    let (area, response) = ui.allocate_exact_size(vec2(ui.available_width(), HEIGHT), Sense::hover());
+pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
+    let (area, response) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
     let painter = ui.painter_at(area);
-    let nodes = place(creature, area.left()..=area.right(), area.top());
+    let nodes = place(creature, area);
     let hovered = response
         .hover_pos()
         .and_then(|p| nodes.iter().find(|(_, n)| n.at.distance(p) <= RADIUS * 1.5).map(|(&id, _)| id));
 
     // Connections from a neuron to itself are shown by its outline instead.
-    for connection in creature.genome.connections.iter().filter(|c| c.0 != c.1) {
+    let mut connections: Vec<_> = creature.genome.connections.iter().filter(|c| c.0 != c.1).collect();
+    // Active ones last, so that they aren't covered.
+    connections.sort_by(|a, b| nodes[&a.0].lit.total_cmp(&nodes[&b.0].lit));
+    for connection in connections {
         let (from, to) = (&nodes[&connection.0], &nodes[&connection.1]);
         let color = weight_color(connection.2);
         let strength = match hovered {
             Some(id) if id == connection.0 || id == connection.1 => 1.0,
-            Some(_) => 0.08,
-            None => 0.25 + 0.75 * from.lit,
+            Some(_) => 0.12,
+            None => 0.4 + 0.6 * from.lit,
         };
-        let stroke = Stroke::new(1.5, color.gamma_multiply(strength));
+        let stroke = Stroke::new(1.5 + from.lit, color.gamma_multiply(strength));
         let (start, end) = (from.at + vec2(RADIUS, 0.0), to.at - vec2(RADIUS, 0.0));
         // Links back or within a column swing out sideways so that they stay visible.
         let bend = vec2(((end.x - start.x) / 2.0).max(45.0), 0.0);
@@ -56,24 +58,32 @@ pub fn show(ui: &mut Ui, creature: &Creature) {
 
     for (&id, node) in &nodes {
         let outline = match node.to_itself {
-            Some(weight) => Stroke::new(3.5, weight_color(weight)),
+            Some(weight) => Stroke::new(4.0, weight_color(weight)),
             None if hovered == Some(id) => Stroke::new(1.5, colors::TEXT),
             None => Stroke::new(1.5, colors::MUTED_TEXT),
         };
         painter.circle(node.at, RADIUS, colors::SURFACE.lerp_to_gamma(colors::TEXT, node.lit), outline);
+        if node.label.is_empty() {
+            continue;
+        }
         let gap = RADIUS + 6.0;
         let at = node.at + if node.side == Align2::RIGHT_CENTER { vec2(-gap, 0.0) } else { vec2(gap, 0.0) };
-        painter.text(at, node.side, &node.label, FontId::proportional(12.0), colors::TEXT);
+        let color = if node.lit > 0.0 { colors::TEXT } else { colors::MUTED_TEXT };
+        let text = painter.layout_no_wrap(node.label.clone(), FontId::proportional(13.0), color);
+        let place = node.side.anchor_size(at, text.size());
+        // Keeps the label readable where a connection passes behind it.
+        painter.rect_filled(place.expand2(vec2(2.0, 0.0)), 2.0, colors::SURFACE.gamma_multiply(0.85));
+        painter.galley(place.min, text, color);
     }
     if let Some(id) = hovered {
         response.on_hover_text_at_pointer(&nodes[&id].detail);
     }
 }
 
-fn place(creature: &Creature, across: std::ops::RangeInclusive<f32>, top: f32) -> BTreeMap<NodeId, Node> {
+fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
     let genome = &creature.genome;
-    let (left, right) = (across.start() + 105.0, across.end() - 95.0);
-    let row = |i: usize, count: usize| top + HEIGHT * (i as f32 + 0.5) / count as f32;
+    let (left, right) = (area.left() + 95.0, area.right() - 110.0);
+    let row = |i: usize, count: usize| area.top() + area.height() * (i as f32 + 0.5) / count as f32;
     let mut nodes = BTreeMap::new();
 
     for (i, (gene, &value)) in genome.inputs.iter().zip(creature.network.inputs()).enumerate() {

@@ -78,8 +78,8 @@ Without a file it starts a new world; `--seed` and `--config` set which. It show
 First version:
 - Play, pause, single step, speed, and "go to tick".
 - The grid, showing food and which way each creature faces. Creatures are colored by energy or by family. A family is at first everything descended from one starting creature. When only one is left, each creature alive at that tick founds a new family, so that the colors stay useful. The seven largest families get their own color; past three, some pairs look alike to color-blind viewers, so hovering names the family too.
-- Click a creature to see its energy, ancestry, last action, and network, with firing neurons lit up and definitions of each item. When it splits, the viewer follows one of the two successors.
-- Charts of population and food over time, stacked above the creature's details on the right. Drag the dividers to resize.
+- Click a creature to see its energy, ancestry, last action, and network, with firing neurons lit up and definitions of each item. The network is sized to fit the space left below the facts. When it splits, the viewer follows one of the two successors.
+- Charts of population and food over time, side by side above the creature's details on the right. Drag the dividers to resize.
 
 The viewer's tests drive the real interface without a window. Set `ALF_SCREENSHOTS=<folder>` when running them to save pictures of it.
 

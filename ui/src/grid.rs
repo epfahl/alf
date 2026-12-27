@@ -47,7 +47,7 @@ pub fn show(
     let layout = Layout::new(world, area);
     let cell = layout.cell;
     let painter = ui.painter_at(area);
-    painter.rect_filled(layout.map, 0.0, colors::SURFACE);
+    painter.rect_filled(layout.map, 0.0, colors::MAP);
 
     let mut mesh = Mesh::default();
     for (position, square) in world.squares().iter().enumerate() {
@@ -56,23 +56,28 @@ pub fn show(
             mesh.add_colored_rect(food, colors::FOOD);
         }
     }
+    // Dark edges first, so that they separate creatures from food but never cover one.
     for creature in world.creatures() {
         let center = layout.center(creature.position);
-        add_arrow(&mut mesh, center, direction(creature.facing), cell, color(creature));
+        add_arrow(&mut mesh, center, direction(creature.facing), cell * 1.7, colors::MAP);
+    }
+    for creature in world.creatures() {
+        let center = layout.center(creature.position);
+        add_arrow(&mut mesh, center, direction(creature.facing), cell * 1.2, color(creature));
     }
     painter.add(Shape::mesh(mesh));
 
     let ring = |creature: &Creature, stroke: Stroke| {
-        painter.circle_stroke(layout.center(creature.position), cell * 1.6, stroke);
+        painter.circle_stroke(layout.center(creature.position), cell * 1.9, stroke);
     };
     if let Some(creature) = world.creatures().iter().find(|c| Some(c.id) == selected) {
-        ring(creature, Stroke::new(2.0, colors::TEXT));
+        ring(creature, Stroke::new(2.5, colors::TEXT));
     }
     let clicked = response
         .clicked()
         .then(|| response.interact_pointer_pos().and_then(|p| layout.creature_near(p)).map(|c| c.id));
     if let Some(creature) = response.hover_pos().and_then(|p| layout.creature_near(p)) {
-        ring(creature, Stroke::new(1.0, colors::MUTED_TEXT));
+        ring(creature, Stroke::new(1.5, colors::MUTED_TEXT));
         response.on_hover_text_at_pointer(describe(creature));
     }
     clicked
@@ -87,12 +92,12 @@ fn direction(facing: Direction) -> Vec2 {
     }
 }
 
-/// A triangle pointing the way the creature faces, a little larger than its square.
-fn add_arrow(mesh: &mut Mesh, center: Pos2, forward: Vec2, cell: f32, color: Color32) {
+/// A triangle pointing the way the creature faces, a little larger than `size`.
+fn add_arrow(mesh: &mut Mesh, center: Pos2, forward: Vec2, size: f32, color: Color32) {
     let side = pos2(-forward.y, forward.x).to_vec2();
     let first = mesh.vertices.len() as u32;
-    mesh.colored_vertex(center + cell * 0.75 * forward, color);
-    mesh.colored_vertex(center + cell * (0.55 * side - 0.55 * forward), color);
-    mesh.colored_vertex(center - cell * (0.55 * side + 0.55 * forward), color);
+    mesh.colored_vertex(center + size * 0.75 * forward, color);
+    mesh.colored_vertex(center + size * (0.55 * side - 0.55 * forward), color);
+    mesh.colored_vertex(center - size * (0.55 * side + 0.55 * forward), color);
     mesh.add_triangle(first, first + 1, first + 2);
 }

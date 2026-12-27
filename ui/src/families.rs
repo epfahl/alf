@@ -99,11 +99,11 @@ impl Families {
         let shown = sizes.len().min(self.slots.len());
         let mut rows: Vec<_> = sizes[..shown]
             .iter()
-            .map(|&(id, size)| (self.family_color(id), format!("{id}: {size}")))
+            .map(|&(id, size)| (self.family_color(id), format!("{id} ({size})")))
             .collect();
         let others: usize = sizes[shown..].iter().map(|s| s.1).sum();
         if others > 0 {
-            rows.push((colors::OTHER_FAMILY, format!("{} others: {others}", sizes.len() - shown)));
+            rows.push((colors::OTHER_FAMILY, format!("{} others ({others})", sizes.len() - shown)));
         }
         rows
     }

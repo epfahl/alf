@@ -1,18 +1,48 @@
 //! Colors, chosen for a dark background.
 
-use eframe::egui::{Color32, lerp};
+use eframe::egui::{Color32, Stroke, Visuals, lerp};
 
 const fn rgb(hex: u32) -> Color32 {
     Color32::from_rgb((hex >> 16) as u8, (hex >> 8) as u8, hex as u8)
 }
 
-pub const SURFACE: Color32 = rgb(0x191919);
-pub const TEXT: Color32 = rgb(0xefefef);
-pub const MUTED_TEXT: Color32 = rgb(0x9c9c9c);
-pub const FOOD: Color32 = rgb(0x2c5233);
-pub const LINE: Color32 = rgb(0x338ced);
-pub const POSITIVE: Color32 = rgb(0x338ced);
-pub const NEGATIVE: Color32 = rgb(0xe76624);
+pub const SURFACE: Color32 = rgb(0x17181a);
+/// Behind the map, darker than the panels so that food and creatures stand out.
+pub const MAP: Color32 = rgb(0x0b0c0d);
+pub const BUTTON: Color32 = rgb(0x303338);
+pub const BORDER: Color32 = rgb(0x44484f);
+pub const TEXT: Color32 = rgb(0xf5f5f5);
+pub const MUTED_TEXT: Color32 = rgb(0xb8bcc2);
+/// Behind white text: the main button and the chosen option.
+pub const ACCENT: Color32 = rgb(0x1f6fcc);
+pub const FOOD: Color32 = rgb(0x2c5a36);
+pub const FOOD_LINE: Color32 = rgb(0x62c077);
+pub const CREATURES_LINE: Color32 = rgb(0x5aabff);
+pub const POSITIVE: Color32 = rgb(0x5aabff);
+pub const NEGATIVE: Color32 = rgb(0xff7d3b);
+
+/// Applies these colors to the controls and text that egui draws.
+pub fn apply(visuals: &mut Visuals) {
+    visuals.panel_fill = SURFACE;
+    visuals.window_fill = SURFACE;
+    visuals.extreme_bg_color = MAP;
+    visuals.weak_text_color = Some(MUTED_TEXT);
+    visuals.selection.bg_fill = ACCENT;
+    visuals.selection.stroke = Stroke::new(1.0, TEXT);
+    let widgets = &mut visuals.widgets;
+    widgets.noninteractive.bg_stroke = Stroke::new(1.0, BORDER);
+    widgets.inactive.bg_fill = BORDER;
+    widgets.inactive.weak_bg_fill = BUTTON;
+    for state in [
+        &mut widgets.noninteractive,
+        &mut widgets.inactive,
+        &mut widgets.hovered,
+        &mut widgets.active,
+        &mut widgets.open,
+    ] {
+        state.fg_stroke.color = TEXT;
+    }
+}
 
 /// Families beyond the largest few share this gray.
 pub const OTHER_FAMILY: Color32 = rgb(0x9c9c9c);
@@ -20,11 +50,11 @@ pub const OTHER_FAMILY: Color32 = rgb(0x9c9c9c);
 /// look alike to color-blind viewers, so hovering also names the family.
 /// No green, since it would be lost against the food.
 pub const FAMILY: [Color32; 7] =
-    [rgb(0x338ced), rgb(0xe76624), rgb(0x00a888), rgb(0xd28e05), rgb(0xe24d8b), rgb(0x9887ef), rgb(0xeb6263)];
+    [rgb(0x338ced), rgb(0xe76624), rgb(0x00a888), rgb(0xd28e05), rgb(0xe24d8b), rgb(0x9887ef), rgb(0x7fdcf5)];
 
 /// Violet, magenta, orange, yellow. It gets steadily lighter, so the order still
 /// reads without telling the hues apart.
-const ENERGY: [Color32; 4] = [rgb(0x7a45f0), rgb(0xe0408f), rgb(0xff8c3a), rgb(0xfff066)];
+const ENERGY: [Color32; 4] = [rgb(0x8455f5), rgb(0xf0559a), rgb(0xff8c3a), rgb(0xfff066)];
 
 /// The color for an amount from 0 to 1. Anything outside gets the end color.
 pub fn energy(amount: f64) -> Color32 {
