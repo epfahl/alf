@@ -54,7 +54,7 @@ Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
 Replace the sensors for food ahead, left, and right with one number: how strongly food smells on the creature's own square. A creature must find its way by moving and noticing whether the smell gets stronger. Bacteria do this: they keep going while things improve and turn when they don't. "Food here" stays, since it tells a creature when to eat. Comes after #4, because smell matters most when food is sparse or patchy.
 
-**Built** as the sense `smell`, which replaced the directional sensors in the default creature. Creatures don't make use of it yet (F18), so the next step is neurons that adapt (#13), the second way below. Food farther than 10 squares doesn't count, since it adds a nearly even background.
+**Built** as the sense `smell`, which replaced the directional sensors in the default creature. Evolved creatures don't make use of it yet (F18), although wiring made by hand from today's neurons follows it and wins (F20). So the first way below works, and the open question is why evolution doesn't find it (#21). Food farther than 10 squares doesn't count, since it adds a nearly even background.
 
 - **Strength.** Each piece of food adds `1/r^2` to the smell at distance `r`, with some fixed amount at `r` = 0. The first idea was `1/r`, but it fades so slowly that distant food drowns out nearby food. With food on half the squares of a 100 x 100 world, all of it adds up to about 170 under `1/r` and about 14 under `1/r^2`, while one piece on the next square adds 1 under either. With food on 5% of squares, the totals are about 17 and 1.4.
 - **Saturation.** The input should level off, for example `smell / (smell + half)`, where `half` is the smell that gives an input of 0.5. Inside a large cluster the smell is then strong and nearly even, which gives little direction. That is a real confusion, and fine to leave in.
@@ -185,7 +185,7 @@ Example, with a rate of 0.2, bias 0, and a total that has long been 0.5 and then
 - **A long memory makes steady trends stand out.** Take a neuron with weight +1 from smell, bias 0, and nothing else, while the smell changes by 0.05 every tick. With a rate of 1 it compares with the last tick only, and fires 55% of the time while climbing and 45% while descending. With a rate of 0.2 the difference builds up to 0.25, and it fires 73% and 27%.
 - **A variant driven by firing.** The average follows the neuron's own firing instead of its total, so firing makes it less likely to fire again. Many real neurons do this. It could lead to habituation and rhythms.
 - **To settle:** what the average starts at after a split, how the rate mutates, and whether all neurons can adapt or only a separate kind.
-- **First, check by hand-wiring:** whether a creature wired to follow smell does better than one that can't, with and without adapting. Evolution can't find a behavior that doesn't pay (see F18).
+- **Not needed to follow smell:** today's neurons can do that when wired by hand (F20). Adapting could still make it easier for evolution to find.
 - **To test:** whether rates above 0 spread in many seeds, first with smell (#5), and whether those creatures beat ones fixed at 0. Then compare with delays (#16).
 
 From research:
@@ -303,3 +303,14 @@ Give stored energy a cost. For example, moving could cost more the more a creatu
 - It is a trade-off, not a punishment: reserves are also what carries a creature across barren ground. That matters most once ground wears out (#4).
 - It doesn't affect a creature that never moves. A cost per tick for storing energy would.
 - With interaction between creatures (#6), a heavy creature would also be slow to escape and worth more to eat.
+
+## 21. More variation, between generations and within a life
+
+Status: open | Created: 2026-12-27
+
+Evolution misses useful wiring that exists, such as following smell (F18, F20). More variation might help it get there. Two different kinds:
+
+- **Between generations:** more or larger mutations. Today each possible connection has a 1% chance of being redrawn at a split, and biases shift by about 0.1. Higher rates try more wirings, but also break good ones more often. The rate could itself be inherited, so that evolution sets it.
+- **Within a life:** a creature's connections or biases change as it lives, a lot when young and less with age. Random changes alone would be mostly harmful, because nothing tells good ones from bad. They need feedback, for example keeping changes that were followed by a gain in energy. That is learning. Each weight is already stored separately at birth and now, to allow for this. To decide: whether what is learned is passed on at a split.
+
+To test first, since it needs nothing new: whether smell following evolves with higher mutation rates, more hidden neurons, or more time. Also which of its connections help by themselves, as in `hand-wired-pacing`. If each is useless without the others, evolution has no path to follow.

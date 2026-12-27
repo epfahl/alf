@@ -169,3 +169,13 @@ Status: holds | Date: 2026-12-27 | Source: `experiments/smell`
 Slower growth shrinks the population but leaves the food density about the same (F10). With 30 energy per piece instead of 10, and growth cut to a third, food covered about 8% of squares instead of 24%, the population nearly doubled (143 to 272), and all 40 populations survived instead of 26 (creatures that sense smell).
 
 **Evidence:** strong.
+
+## F20. Following smell pays, and today's networks can do it
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/hand-wired-smell`
+
+Creatures wired by hand to move on when the smell gets stronger, and turn when it gets weaker, beat creatures that wander without smelling: 37 of 40 shared worlds in the default world and 38 of 40 where food is sparse. That takes one hidden neuron, as a memory of the last smell, and five connections. With four copies they won all 40 in both. Moving less where the smell is strong did worse than ignoring it.
+
+**So F18 is a failure to find the wiring, not a limit of the networks or a lack of benefit.**
+
+**Evidence:** strong. The opponents were hand-wired, not evolved.
