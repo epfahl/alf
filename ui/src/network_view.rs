@@ -18,6 +18,7 @@ struct Node {
     detail: String,
     /// Weight of its connection to itself, if it has one.
     to_itself: Option<i8>,
+    adapts: bool,
 }
 
 fn weight_color(weight: i8) -> Color32 {
@@ -63,6 +64,9 @@ pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
             None => Stroke::new(1.5, colors::MUTED_TEXT),
         };
         painter.circle(node.at, RADIUS, colors::SURFACE.lerp_to_gamma(colors::TEXT, node.lit), outline);
+        if node.adapts {
+            painter.circle_stroke(node.at, RADIUS + 4.0, Stroke::new(1.0, colors::TEXT));
+        }
         if node.label.is_empty() {
             continue;
         }
@@ -97,6 +101,7 @@ fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
                 label: name,
                 side: Align2::RIGHT_CENTER,
                 to_itself: None,
+                adapts: false,
             },
         );
     }
@@ -106,6 +111,12 @@ fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
     for (gene, &fired) in genome.neurons.iter().zip(creature.network.fired()) {
         let to_itself = genome.connections.iter().find(|c| c.0 == gene.id && c.1 == gene.id).map(|c| c.2);
         let itself = to_itself.map_or(String::new(), |w| format!("\nconnects to itself, weight {w:+}"));
+        let adapts = gene.rate > 0.0;
+        let rate = if adapts {
+            format!("\nadapts, rate {:.2} (over about {:.0} ticks)", gene.rate, 1.0 / gene.rate)
+        } else {
+            String::new()
+        };
         let (at, label) = match gene.action {
             None => {
                 next_hidden += 1;
@@ -124,8 +135,9 @@ fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
                 lit: f32::from(u8::from(fired)),
                 label,
                 side: Align2::LEFT_CENTER,
-                detail: format!("neuron {}\nbias {:+.2}{itself}", gene.id, gene.bias),
+                detail: format!("neuron {}\nbias {:+.2}{rate}{itself}", gene.id, gene.bias),
                 to_itself,
+                adapts,
             },
         );
     }

@@ -120,6 +120,10 @@ pub struct NetworkConfig {
     pub bias_sd: f64,
     /// The 4 in `p = 1 / (1 + exp(-4 * (total + b)))`.
     pub steepness: f64,
+    /// Chance that a neuron adapts, whenever its rate is drawn. At 0 none do.
+    pub adapting: f64,
+    /// Rates of adapting neurons are drawn between this and 1, evenly on a log scale.
+    pub slowest_rate: f64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -153,6 +157,21 @@ pub struct MutationConfig {
     /// Chance that each possible connection is redrawn.
     pub connection_redraw: f64,
     /// Standard deviation of the noise added to each bias.
+    pub bias_sd: f64,
+    /// Chance that each neuron's rate of adapting is redrawn. Has no effect unless
+    /// `network.adapting` is above 0.
+    pub rate_redraw: f64,
+    /// Now and then, a much bigger change. `None` turns this off.
+    pub large: Option<LargeMutationConfig>,
+}
+
+/// Some offspring change much more than the rest. For them, these values replace the usual ones.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct LargeMutationConfig {
+    /// Chance that an offspring is one of them.
+    pub chance: f64,
+    pub connection_redraw: f64,
     pub bias_sd: f64,
 }
 
@@ -245,6 +264,8 @@ impl Default for NetworkConfig {
             mean_incoming: 3.0,
             bias_sd: 1.0,
             steepness: 4.0,
+            adapting: 0.0,
+            slowest_rate: 0.02,
         }
     }
 }
@@ -272,7 +293,13 @@ impl Default for SplittingConfig {
 
 impl Default for MutationConfig {
     fn default() -> Self {
-        Self { connection_redraw: 0.01, bias_sd: 0.1 }
+        Self { connection_redraw: 0.01, bias_sd: 0.1, rate_redraw: 0.02, large: None }
+    }
+}
+
+impl Default for LargeMutationConfig {
+    fn default() -> Self {
+        Self { chance: 0.05, connection_redraw: 0.2, bias_sd: 0.5 }
     }
 }
 
@@ -316,6 +343,18 @@ impl Config {
                 "smell.range must not be negative, and smell.half must be above 0",
             ),
             (is_chance(self.mutation.connection_redraw), "mutation.connection_redraw must be 0 to 1"),
+            (is_chance(self.network.adapting), "network.adapting must be 0 to 1"),
+            (
+                self.network.slowest_rate > 0.0 && self.network.slowest_rate <= 1.0,
+                "network.slowest_rate must be above 0 and at most 1",
+            ),
+            (is_chance(self.mutation.rate_redraw), "mutation.rate_redraw must be 0 to 1"),
+            (
+                self.mutation.large.as_ref().is_none_or(|l| {
+                    is_chance(l.chance) && is_chance(l.connection_redraw) && l.bias_sd >= 0.0
+                }),
+                "mutation.large needs chances from 0 to 1, and bias_sd must not be negative",
+            ),
             (self.network.mean_incoming >= 0.0, "network.mean_incoming must not be negative"),
             (
                 self.network.bias_sd >= 0.0 && self.mutation.bias_sd >= 0.0,

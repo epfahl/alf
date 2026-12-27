@@ -5,7 +5,7 @@
 //! differ only in a connection to "move forward" and that neuron's bias. There is no
 //! mutation during the contests.
 
-use alf_core::{Action, Connection, Genome, InputGene, MutationConfig, Sense};
+use alf_core::{Action, Connection, Genome, InputGene, Sense};
 use alf_experiments::{Output, compete, evolve_all, summary, with_fatigue};
 use rayon::prelude::*;
 use serde::Serialize;
@@ -37,7 +37,7 @@ fn main() {
     ];
     let config = with_fatigue();
     let mut still = config.clone();
-    still.mutation = MutationConfig { connection_redraw: 0.0, bias_sd: 0.0 };
+    still.mutation = alf_experiments::still();
     let mut output = Output::new(
         "hand-wired-pacing",
         &json!({

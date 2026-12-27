@@ -3,10 +3,8 @@
 //! Every creature here is wired by hand and never mutates. All eat when there is food under
 //! them, and otherwise wander. They differ in what steers the wandering.
 
-use alf_core::{
-    Action, Config, Connection, Genome, InputGene, MutationConfig, NeuronGene, NeuronKind, Sense,
-};
-use alf_experiments::{Output, SAMPLE, compete, mean, smell_worlds, summary};
+use alf_core::{Action, Config, Connection, Genome, InputGene, NeuronGene, NeuronKind, Sense};
+use alf_experiments::{Output, SAMPLE, compete, mean, smell_worlds, still, summary};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -66,7 +64,7 @@ impl Builder {
     fn neuron(&mut self, action: Option<Action>, bias: f64) -> u32 {
         let id = self.next;
         self.next += 1;
-        self.genome().neurons.push(NeuronGene { id, kind: NeuronKind::Random, action, bias });
+        self.genome().neurons.push(NeuronGene { id, kind: NeuronKind::Random, action, bias, rate: 0.0 });
         id
     }
 
@@ -154,7 +152,7 @@ fn tune(config: &Config, design: Design, against: &Genome) -> (f64, f64, f64) {
 
 fn main() {
     let worlds = smell_worlds().map(|(name, mut config)| {
-        config.mutation = MutationConfig { connection_redraw: 0.0, bias_sd: 0.0 };
+        config.mutation = still();
         (name, config)
     });
     let setup = json!({

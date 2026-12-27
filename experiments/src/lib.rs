@@ -1,7 +1,7 @@
 //! Shared parts of the experiments. Each experiment has a folder with its program,
 //! its results for every seed, and notes on what they show.
 
-use alf_core::{Action, Cause, Config, FatigueConfig, Genome, Sense, SensedActions, World};
+use alf_core::{Action, Cause, Config, FatigueConfig, Genome, MutationConfig, Sense, SensedActions, World};
 use rayon::prelude::*;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -85,6 +85,11 @@ pub fn aging() -> Config {
 /// The default world once it had worn ground and smell. Also read from a file.
 pub fn smelling() -> Config {
     serde_json::from_str(include_str!("../smell-config.json")).expect("smell-config.json is valid")
+}
+
+/// No mutation at all.
+pub fn still() -> MutationConfig {
+    MutationConfig { connection_redraw: 0.0, bias_sd: 0.0, rate_redraw: 0.0, large: None }
 }
 
 /// The default world, and one where food is sparse because each piece is worth more.

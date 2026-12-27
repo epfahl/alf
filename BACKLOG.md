@@ -160,7 +160,9 @@ Give the world lasting features that differ from place to place. The first, fert
 
 ## 13. Neurons that adapt
 
-Status: open | Created: 2026-12-27
+Status: done | Created: 2026-12-27 | Revised: 2026-12-27
+
+**Built** as `network.adapting`, off by default.
 
 Give each neuron a slow memory of what it has been receiving, and let it respond to the difference. It then notices change in anything: smell, energy, fatigue, other neurons.
 
@@ -184,7 +186,7 @@ Example, with a rate of 0.2, bias 0, and a total that has long been 0.5 and then
 - **The rate is inherited and mutates,** one for each neuron, so evolution sets how long each memory lasts. With a rate of 0 and an average starting at 0, a neuron works exactly as it does today, so adapting is something evolution can take up gradually.
 - **A long memory makes steady trends stand out.** Take a neuron with weight +1 from smell, bias 0, and nothing else, while the smell changes by 0.05 every tick. With a rate of 1 it compares with the last tick only, and fires 55% of the time while climbing and 45% while descending. With a rate of 0.2 the difference builds up to 0.25, and it fires 73% and 27%.
 - **A variant driven by firing.** The average follows the neuron's own firing instead of its total, so firing makes it less likely to fire again. Many real neurons do this. It could lead to habituation and rhythms.
-- **To settle:** what the average starts at after a split, how the rate mutates, and whether all neurons can adapt or only a separate kind.
+- **Settled:** the average starts at 0 after a split. Any neuron can adapt, and a rate that mutates is redrawn, either to 0 or to a random rate.
 - **Not needed to follow smell:** today's neurons can do that when wired by hand (F20). Adapting could still make it easier for evolution to find.
 - **To test:** whether rates above 0 spread in many seeds, first with smell (#5), and whether those creatures beat ones fixed at 0. Then compare with delays (#16).
 

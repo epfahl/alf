@@ -17,6 +17,7 @@ fn single_minded(action: Option<Action>) -> Genome {
             kind: NeuronKind::Random,
             action: Some(a),
             bias: if Some(a) == action { 100.0 } else { -100.0 },
+            rate: 0.0,
         })
         .collect();
     let inputs = (0..).zip(Sense::all()).map(|(id, sense)| InputGene { id, sense }).collect();

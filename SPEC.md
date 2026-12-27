@@ -64,6 +64,12 @@ Sensors for food ahead, to the left, and to the right (0 or 1) can still be chos
 - Each neuron outputs 1 with probability `p = 1 / (1 + exp(-4 * (total + b)))`, where `total` is the sum of weight x incoming number and `b` is the bias.
 - The randomness is how creatures explore.
 
+### Neurons that adapt (optional)
+Off by default. Each neuron has a rate from 0 to 1 and keeps a running average of its total, which starts at 0 at birth. It fires according to `total - average + b`, and then the average moves toward the total by the rate: `average = rate * total + (1 - rate) * average`. So it gets used to what is steady and responds to change. At a rate of 0 it is an ordinary neuron.
+
+- `network.adapting` is the chance that a neuron adapts when its rate is drawn. Otherwise its rate is 0.
+- Rates are drawn between `network.slowest_rate` (0.02) and 1, evenly on a log scale. They are inherited, and at each split each has a 2% chance (`mutation.rate_redraw`) of being redrawn.
+
 ### Timing
 - Input to neuron: no delay. Neurons use the current tick's inputs.
 - Neuron to neuron, including a neuron to itself: exactly one tick.
@@ -125,6 +131,7 @@ A creature can also die of age, so that one with plenty of food but no room to s
 ### Mutation, at each split, separately for each of the two creatures
 - Each possible connection has a 1% chance of being redrawn by the same rule used at the start (absent with high probability, otherwise +1 or -1). Drawing -1, 0, +1 with equal chance would push networks toward being two-thirds connected, which removes most differences in path length.
 - Each bias gains Gaussian noise with standard deviation 0.1.
+- **Large mutations (optional, off by default).** With `mutation.large` set, 5% of offspring get larger values instead: a 20% chance for each connection, and a standard deviation of 0.5 for biases.
 
 ### Not in version 1
 No learning during life. Weights and biases are fixed from birth to death.

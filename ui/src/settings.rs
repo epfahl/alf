@@ -2,7 +2,10 @@
 //! world is restarted.
 
 use crate::colors;
-use alf_core::{Action, Config, FatigueConfig, FertilityConfig, LifespanConfig, RunFile, Sense, WearConfig};
+use alf_core::{
+    Action, Config, FatigueConfig, FertilityConfig, LargeMutationConfig, LifespanConfig, RunFile, Sense,
+    WearConfig,
+};
 use eframe::egui::{
     self, Button, CollapsingHeader, DragValue, Grid, RichText, ScrollArea, Slider, SliderClamping, Ui,
 };
@@ -33,6 +36,7 @@ struct Parked {
     wear: WearConfig,
     lifespan: LifespanConfig,
     fatigue: FatigueConfig,
+    large: LargeMutationConfig,
 }
 
 impl Settings {
@@ -43,6 +47,7 @@ impl Settings {
             wear: WearConfig::default(),
             lifespan: LifespanConfig::default(),
             fatigue: FatigueConfig::default(),
+            large: LargeMutationConfig::default(),
         };
         Self { draft, message: None, defaults: Config::default(), parked }
     }
@@ -282,6 +287,21 @@ impl Settings {
             number(ui, "Connections redrawn", meaning, redraw, d, 0.0..=0.5, true);
             let meaning = "Standard deviation of the change to each bias at each split.";
             number(ui, "Change in biases", meaning, &mut m.bias_sd, m0.bias_sd, 0.0..=2.0, false);
+            let meaning = "Chance at each split that each neuron's rate of adapting is redrawn. Has no effect \
+                unless some neurons adapt (see Starting networks).";
+            number(ui, "Rates redrawn", meaning, &mut m.rate_redraw, m0.rate_redraw, 0.0..=0.5, true);
+            let meaning = "Some offspring change much more than the rest.";
+            let on = switch(ui, "Large mutations", meaning, &mut m.large, &mut parked.large, &m0.large);
+            if let Some(l) = on {
+                let default = LargeMutationConfig::default();
+                let meaning = "Chance that an offspring is one of them.";
+                number(ui, "Large: chance", meaning, &mut l.chance, default.chance, 0.0..=1.0, true);
+                let meaning = "For them, the chance that each possible connection is redrawn.";
+                let (redraw, d) = (&mut l.connection_redraw, default.connection_redraw);
+                number(ui, "Large: redrawn", meaning, redraw, d, 0.0..=1.0, true);
+                let meaning = "For them, the standard deviation of the change to each bias.";
+                number(ui, "Large: biases", meaning, &mut l.bias_sd, default.bias_sd, 0.0..=5.0, false);
+            }
         });
 
         let (n, n0) = (&mut draft.network, &defaults.network);
@@ -296,6 +316,13 @@ impl Settings {
             let meaning = "How sharply a neuron's chance of firing rises with its total input. Applies \
                 throughout the run.";
             number(ui, "Steepness", meaning, &mut n.steepness, n0.steepness, 0.1..=20.0, true);
+            let meaning = "The share of neurons that adapt: they get used to what they receive, and respond to \
+                changes in it. Also applies when a rate is redrawn.";
+            number(ui, "Adapting neurons", meaning, &mut n.adapting, n0.adapting, 0.0..=1.0, false);
+            let meaning = "The lowest rate that can be drawn. A rate of 0.02 averages over about 50 ticks, \
+                and 1 compares with the last tick only.";
+            let (slowest, d) = (&mut n.slowest_rate, n0.slowest_rate);
+            number(ui, "Slowest rate", meaning, slowest, d, 0.001..=1.0, true);
             let meaning = "How many inputs sense this. 0 leaves the sense out.";
             for sense in Sense::all() {
                 let label = format!("Sense: {}", sense.name().replace('_', " "));
