@@ -191,12 +191,11 @@ impl App {
         }
         row(colors::FOOD, "food".into());
         if self.playback.world().config().world.fertility.is_some() {
-            row(colors::FERTILE, "fertile ground".into());
+            row(colors::FERTILE, "fertile".into());
         }
         if self.color_by == ColorBy::Family {
             let since = self.playback.families.since();
-            ui.weak(format!("Family number (creatures alive), since tick {}", grouped(since as f64)))
-                .on_hover_text(FAMILY_MEANING);
+            ui.weak(format!("families since tick {}", grouped(since as f64))).on_hover_text(FAMILY_MEANING);
         }
     }
 
@@ -352,9 +351,10 @@ fn legend_item(ui: &mut Ui, color: Color32, text: &str) -> Response {
     ui.label(RichText::new(text).color(colors::MUTED_TEXT))
 }
 
-const FAMILY_MEANING: &str = "The creature this family descends from. Families start as the \
-    descendants of each starting creature. When only one family is left, every creature alive at that \
-    tick founds a new one, so that colors stay useful.";
+const FAMILY_MEANING: &str = "A family is named by the number of the creature it descends from. In the \
+    legend, the number alive follows in brackets. Families start as the descendants of each starting \
+    creature. When only one family is left, every creature alive at that tick founds a new one, so that \
+    colors stay useful.";
 
 const ENERGY_MEANING: &str = "Stored food. At 0 or below the creature starves. A full bar means enough \
     energy that it is certain to split if there is room.";
@@ -625,7 +625,7 @@ mod tests {
             .wgpu()
             .build_eframe(|cc| App::new(cc, source, Some(5000)));
         h.run();
-        h.get_by_label("fertile ground");
+        h.get_by_label("fertile");
         screenshot(&mut h, "fertility");
     }
 
