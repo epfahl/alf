@@ -153,3 +153,19 @@ In the default world with old age, eating was made to lower a square's growth ra
 It looks like drifting, not travel towards better ground. Populations that evolved on worn ground were no better there than ones that hadn't: ahead in 81 of 160 shared worlds.
 
 **Evidence:** strong for travel and the end of camping. Moderate for no adaptation: a small advantage could have been missed, and runs lasted 20,000 ticks (see F8).
+
+## F18. With today's networks, creatures don't learn to use smell
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/smell`
+
+After 30,000 ticks, creatures that sense the strength of the smell of food were no different from ones that sense only the food under them: in numbers, travel, how much they gather near food, and how they respond to smell getting stronger. Against each other, smell was ahead in 11 of 17 shared worlds in the default world and 14 of 40 where food was sparse. Cutting the connections from smell made no difference (ahead in 12 of 26 and 21 of 40). Sensors for food ahead, left, and right beat neither sense in 19 of 20 and 40 of 40.
+
+**Evidence:** strong that smell isn't used. It doesn't say why: the networks may be unable to follow a smell, or following it may not pay.
+
+## F19. Making each piece of food worth more is what makes food sparse
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/smell`
+
+Slower growth shrinks the population but leaves the food density about the same (F10). With 30 energy per piece instead of 10, and growth cut to a third, food covered about 8% of squares instead of 24%, the population nearly doubled (143 to 272), and all 40 populations survived instead of 26 (creatures that sense smell).
+
+**Evidence:** strong.

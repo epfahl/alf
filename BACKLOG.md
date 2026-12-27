@@ -54,7 +54,7 @@ Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
 Replace the sensors for food ahead, left, and right with one number: how strongly food smells on the creature's own square. A creature must find its way by moving and noticing whether the smell gets stronger. Bacteria do this: they keep going while things improve and turn when they don't. "Food here" stays, since it tells a creature when to eat. Comes after #4, because smell matters most when food is sparse or patchy.
 
-**Built** as the sense `smell`, which replaced the directional sensors in the default creature. Food farther than 10 squares doesn't count, since it adds a nearly even background.
+**Built** as the sense `smell`, which replaced the directional sensors in the default creature. Creatures don't make use of it yet (F18), so the next step is neurons that adapt (#13), the second way below. Food farther than 10 squares doesn't count, since it adds a nearly even background.
 
 - **Strength.** Each piece of food adds `1/r^2` to the smell at distance `r`, with some fixed amount at `r` = 0. The first idea was `1/r`, but it fades so slowly that distant food drowns out nearby food. With food on half the squares of a 100 x 100 world, all of it adds up to about 170 under `1/r` and about 14 under `1/r^2`, while one piece on the next square adds 1 under either. With food on 5% of squares, the totals are about 17 and 1.4.
 - **Saturation.** The input should level off, for example `smell / (smell + half)`, where `half` is the smell that gives an input of 0.5. Inside a large cluster the smell is then strong and nearly even, which gives little direction. That is a real confusion, and fine to leave in.
@@ -185,6 +185,7 @@ Example, with a rate of 0.2, bias 0, and a total that has long been 0.5 and then
 - **A long memory makes steady trends stand out.** Take a neuron with weight +1 from smell, bias 0, and nothing else, while the smell changes by 0.05 every tick. With a rate of 1 it compares with the last tick only, and fires 55% of the time while climbing and 45% while descending. With a rate of 0.2 the difference builds up to 0.25, and it fires 73% and 27%.
 - **A variant driven by firing.** The average follows the neuron's own firing instead of its total, so firing makes it less likely to fire again. Many real neurons do this. It could lead to habituation and rhythms.
 - **To settle:** what the average starts at after a split, how the rate mutates, and whether all neurons can adapt or only a separate kind.
+- **First, check by hand-wiring:** whether a creature wired to follow smell does better than one that can't, with and without adapting. Evolution can't find a behavior that doesn't pay (see F18).
 - **To test:** whether rates above 0 spread in many seeds, first with smell (#5), and whether those creatures beat ones fixed at 0. Then compare with delays (#16).
 
 From research:
