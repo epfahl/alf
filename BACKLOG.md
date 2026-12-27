@@ -38,13 +38,13 @@ Three output neurons per action tied eating more closely to food, but those crea
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
-Change how food comes back. This is the simplest way to make the world more hostile, and comes before #5.
+Change how food comes back. By default, each square without food grows some with the same chance per tick (0.002), wherever it is and whatever is around it.
 
-Today each square without food grows some with the same chance per tick (0.002), wherever it is and whatever is around it. Ideas, from simplest:
-
-- **A lower rate everywhere.** Only a changed setting.
-- **A rate for each cell** (a first kind of terrain, see #12). Every cell keeps its own chance of growing food while it has none, so some regions are fertile and others barren. Rates could also change over time, like seasons.
-- **Growth from neighbors.** The chance rises with the number of neighboring squares that have food. Food then forms patches, and an area can be eaten bare. It needs a small base chance everywhere, or food could disappear for good.
+- **A lower rate everywhere:** tested. It only makes the population smaller, not life harder (F10).
+- **A rate for each square:** built, as fertile and barren regions (`world.fertility`, off by default), and tested. Strong contrast makes creatures camp on the best ground; mild contrast changes little by itself (F11).
+- **Growth from neighbors:** not tried. The chance rises with the number of neighboring squares that have food. Food then forms patches, and an area can be eaten bare, so camping wouldn't pay for long. It needs a small base chance everywhere, or food could disappear for good.
+- **Rates that change over time,** like seasons: not tried.
+- **Costlier living or less energy per food:** not tried. By F10, this is more likely to demand skill than a lower rate is.
 
 ## 5. Smelling food from a distance
 
@@ -85,7 +85,7 @@ Signals that creatures choose to send are in #11.
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
-Waits for a more hostile world (#4, #5, #6). In a forgiving one, good and mediocre networks both survive, and no measure separates them well.
+Waits for richer behavior to study (#5, #6). Separately evolved populations already differ clearly in strength (finding F12).
 
 Runs often seem to settle into a steady number of creatures and amount of food. That may be the time to measure diversity and pick out strong networks: after some minimum number of ticks, once the trailing means of both counts are stable.
 
@@ -97,7 +97,7 @@ Runs often seem to settle into a steady number of creatures and amount of food. 
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
-Waits for a more hostile world (#4, #5, #6). In a forgiving one, good and mediocre networks both survive, and no measure separates them well.
+Waits for richer behavior to study (#5, #6). Separately evolved populations already differ clearly in strength (finding F12).
 
 Compare networks at one moment. There are two kinds of difference, and they can disagree:
 
@@ -110,7 +110,7 @@ Average difference between pairs gives one number for a population. The number o
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
-Waits for a more hostile world (#4, #5, #6). In a forgiving one, good and mediocre networks both survive, and no measure separates them well.
+Waits for richer behavior to study (#5, #6). Separately evolved populations already differ clearly in strength (finding F12).
 
 Look for small structures, such as a direct connection from "food here" to "eat", a loop, or a neuron connected to itself, that go along with survival or many descendants.
 
@@ -121,12 +121,12 @@ Look for small structures, such as a direct connection from "food here" to "eat"
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
-Waits for a more hostile world (#4, #5, #6). In a forgiving one, good and mediocre networks both survive, and no measure separates them well.
+Waits for richer behavior to study (#5, #6). Separately evolved populations already differ clearly in strength (finding F12).
 
 Save strong networks and use them to seed new worlds.
 
 - **Saving is mostly solved.** Genomes already convert to and from JSON, `alf run` writes one for every creature, and a world can be started from a list of genomes. What's missing is a file format for a named collection, recording where each genome came from (seed, tick, configuration, commit), and options to save and load it.
-- **What "high-performing" means.** Fitness measures from biology and evolutionary computation are a starting point: lifetime, number of descendants, food eaten, energy gained per energy spent. Each is partly luck for a single creature, so average over many: close relatives, or copies of one genome in fresh worlds. Design this once the environment is hostile enough to separate networks clearly.
+- **What "high-performing" means.** Fitness measures from biology and evolutionary computation are a starting point: lifetime, number of descendants, food eaten, energy gained per energy spent. Each is partly luck for a single creature, so average over many: close relatives, or copies of one genome in fresh worlds. Competing in fresh worlds already ranks whole populations reliably (F12); lifetime alone doesn't separate evolved ones.
 - **Keep a varied set,** not just the winners, by using the diversity measure (#8). Otherwise a new world would start with near copies.
 - **This is us playing god.** Choosing who seeds the next world is selection from outside, on purpose. Keep those runs apart from ones meant to show what emerges unaided.
 
@@ -148,7 +148,7 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 
 Status: open | Created: 2026-12-27
 
-Give the world lasting features that differ from place to place. The first is fertility, a growth rate for each cell (#4). Later, add regions that creatures can't enter, such as walls and mountains, so that they must find their way around to food and other things that attract them.
+Give the world lasting features that differ from place to place. The first, fertile and barren regions, is built (#4). Next, add regions that creatures can't enter, such as walls and mountains, so that they must find their way around to food and other things that attract them.
 
 - **Walls and smell.** If smell passes through walls, the strongest smell can lead to a dead end, and a creature must move away from it to get around. If smell goes around walls, following it leads to the food. Start with smell passing through: it is simpler to build and harder on creatures. The other way needs smell to spread from square to square.
 - **Sensing walls.** Bumping into one would cost energy, like moving into an occupied square. Creatures may need an input for whether the square ahead is blocked, or could notice that their smell didn't change.
@@ -206,7 +206,8 @@ A running list of the parts the world is made of, like the systems in a video ga
 | Memory: loops of connections | built |
 | Inheritance: splitting, with mutated wiring | built |
 | Space: one creature to a square, a world that wraps around | built |
-| Food growth that varies by place or spreads | #4 |
+| Fertile and barren regions (optional) | built, #4 |
+| Food that spreads, seasons | #4 |
 | Smells and their gradients | #5 |
 | Creatures sensing each other | #6 |
 | Signals | #11 |

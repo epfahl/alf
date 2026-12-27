@@ -85,3 +85,35 @@ Status: holds | Date: 2026-12-27 | Source: `experiments/evolved-pacing` and `exp
 Stamina (1 - fatigue) carries exactly the same information as fatigue, and any network using one has a twin using the other. But the single pacing connection helps by itself when it comes from fatigue (49 of 75) and not when it comes from stamina (28 of 75), which also needs a change in bias. After 100,000 ticks, pacing had spread in 41 of 58 populations with fatigue and 29 of 59 with stamina.
 
 **Evidence:** fairly strong for the single connection. Suggestive for evolution as a whole: a gap that large would arise by chance about 1 time in 40.
+
+## F10. Slower food growth means fewer creatures, not harder lives
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/scarce-food`
+
+In the default world, halving the growth rate halves the population: 318, 157, 76, 37, and 19 creatures at rates from 0.004 down to 0.00025. The food left on the ground stays about the same (1,833 to 2,195 squares), and so does behavior. The population shrinks until each creature finds about as much as before. Fewer populations survive the first crash. **So a lower rate is not a way to make the world more demanding.**
+
+**Evidence:** strong. 40 seeds at each of 5 rates, though only 2 populations survived at the lowest.
+
+## F11. Very uneven ground makes creatures camp
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/patchy-food`
+
+When fertility varies strongly (contrast 2), creatures evolve to stay on ground 12 to 25 times as fertile as average, move 22 to 29% of the time instead of 41%, and keep trying to eat on squares that are empty for the moment. With milder variation (contrast 1), they still roam as in an even world, though on ground about 1.5 to 2 times as fertile as average.
+
+**Evidence:** strong. Seen at all three patch sizes, with 15 to 23 surviving populations each.
+
+## F12. Separately evolved populations already differ clearly in strength
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/scarce-food` and `experiments/patchy-food`
+
+When two populations from the default world compete in two separate worlds, the same one wins both in 94 of 114 pairs. Luck alone would give about half. Patchy ground didn't clearly change this (215 of 244 at contrast 1). **So competition can rank populations today, without a more hostile world.** How long creatures live can't: evolved ones reached the test's limit of 2,000 ticks in every population.
+
+**Evidence:** strong that they differ. Weak on whether patchiness matters. This compares whole populations, not single networks.
+
+## F13. More starting food prevents most early extinction on patchy ground
+
+Status: holds | Date: 2026-12-27 | Source: `alf sweep --seeds 200 --ticks 5000` with `world.fertility` contrast 1, at `c3f5f4d`
+
+With patch size 12, 168 of 200 populations survived 5,000 ticks with 60% starting food, and 196 with 80%. With patch size 5, 166 and 194.
+
+**Evidence:** strong.

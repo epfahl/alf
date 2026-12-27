@@ -36,6 +36,7 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 - Each creature faces one of four directions, chosen at random at birth. Neighboring squares are the 4 that share an edge.
 - At the start, each square has food with probability 0.6, as if food had already been growing for about 450 ticks. This matters: random creatures are poor at finding food, and with probability 0.05 every population starved within a few hundred ticks.
 - Each tick, every square without food gains food with probability 0.002.
+- Optionally, some ground is more fertile (`world.fertility`, off by default). Each square's rate is 0.002 times `exp(contrast * z)`, scaled so that the average stays 0.002. `z` is a random Gaussian field, new for each world, in which squares a distance `r` apart have correlation `exp(-r^2 / (2 * patch_size^2))`. Starting food is not affected.
 - Start: 200 creatures with random genomes, 50 energy each. Each possible connection exists with probability 3 / (number of possible senders), so a neuron starts with about 3 incoming connections; its weight is +1 or -1 with equal chance. Biases are Gaussian, mean 0, standard deviation 1.
 
 ### Inputs (6)
