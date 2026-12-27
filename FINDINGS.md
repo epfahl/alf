@@ -127,3 +127,19 @@ Status: holds | Date: 2026-12-27 | Source: `alf sweep`, at the commit that added
 Settings: `log_sd` 2, correlation length 12, and worlds that start at their settled level of food. With growth 0.002 and decay 0.001, 12 of 100 populations survived 5,000 ticks. With growth 0.004, 52 did, and with 0.006, 82. Less decay also helps: at growth 0.002, 49 survived with decay 0.0002. Growth 0.006 with decay 0.001 is now the default; there, 165 of 200 survived 20,000 ticks.
 
 **Evidence:** strong for survival. How creatures behave in this world has not been studied yet.
+
+## F15. Without old age, creatures boxed in on rich ground are close to immortal
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/old-age`
+
+In the default world of `experiments/uneven-config.json`, the oldest creature after 30,000 ticks was over 20,000 ticks old in 26 of 34 surviving populations. Splitting needs a free neighboring square, and about 78% of creatures on the richest ground had none, so they stayed put and stored energy: 4,521 on average, where 120 is enough to be sure of splitting.
+
+**Evidence:** strong. 40 seeds.
+
+## F16. Old age brings turnover to rich ground, but no better competitors so far
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/old-age`
+
+With Weibull lifespans of scale 1,000 and shape 3, births on the richest ground tripled (0.6 to 1.8 per 1,000 creature-ticks), and more generations passed in 27 of 32 seeds. Population size, starvation, and crowding barely changed, and 36 of 40 populations survived, against 34 without old age. After 30,000 ticks, populations that evolved with old age did no better in shared worlds than those without: ahead in 16 of 29 and 16 of 28.
+
+**Evidence:** strong for turnover. Weak on competition: only a large advantage would have shown.
