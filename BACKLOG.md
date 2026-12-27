@@ -240,7 +240,8 @@ Status: open | Created: 2026-12-27
 
 Give each connection a delay in ticks that is inherited and mutates. Today a signal from an input arrives in the same tick, and one between neurons takes exactly one tick.
 
-- **What it allows.** Comparing now with a chosen moment in the past: smell with weight +1 and no delay, plus smell with weight -1 and a delay of 3, gives the exact change over 3 ticks. It also allows reacting to sequences, and rhythms.
+- **What it allows.** Comparing now with a chosen moment in the past: smell with weight +1 and no delay, plus smell with weight -1 and a delay of 3, gives the exact change over 3 ticks. It also allows rhythms.
+- **Sequences,** with delays alone. Say a neuron has bias -1.5 and two connections with weight +1: from A with a delay of 2, and from B with none. If A comes on for one tick and B follows 2 ticks later, both arrive together and the neuron fires 88% of the time. If B comes first, they never meet, and it fires 12% of the time on each. Adapting alone can't do this reliably, because it blends the recent past into one number. A chain of hidden neurons can already delay a signal, but it uses up one neuron per tick, and each passes on only fired or not, with some error.
 - **What it needs.** Each neuron and input must remember its last few outputs. The comparison above also takes two connections from the same input to the same neuron, which the genome doesn't allow now, or a second copy of the input, which it does.
 - **Compared with adapting neurons (#13).** Those need one mutation to notice change, and blend the recent past. Delays need two matching connections, but pick out exact moments and can do more than notice change.
 - **To test:** four kinds of creature, with neither, adapting only, delays only, and both. Build adapting neurons first, after smell (#5).
