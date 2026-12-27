@@ -7,7 +7,7 @@ A small artificial-life world in Rust. Creatures with small random networks live
 - `SPEC.md`: the rules of the world, what to record, the checks, and the questions version 1 should answer. It laid the initial groundwork and may be outgrown.
 - `ARCHITECTURE.md`: crates, configuration, run output, the viewer, and build order.
 - `experiments/`: what we have tested, one folder per question. Start with its `README.md`.
-- `BACKLOG.md`: ideas for later, and experiments that didn't work out. Nothing in it is decided.
+- `BACKLOG.md`: ideas for later, and experiments that didn't work out. Nothing in it is decided. Entries are numbered, dated, and append-only; follow the rules at its top, and refer to them as "backlog #4".
 
 When a decision changes, update the file that covers it in the same change.
 

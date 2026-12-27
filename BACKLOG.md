@@ -1,8 +1,17 @@
 # Backlog
 
-Ideas to come back to. Nothing here is decided or scheduled. The later layers in `SPEC.md` are a separate, ordered list.
+Ideas and questions to come back to. Nothing here is decided or scheduled. The later layers in `SPEC.md` are a separate list.
 
-## Move decisions from rules into wiring
+Rules for this file:
+
+- **Append only.** New entries go at the end with the next number. Entries are never removed, reordered, or renumbered, so that a number always means the same entry.
+- **Refer to entries by number,** here and in code, notes, and commits: "backlog #4".
+- **Each entry has a status and dates.** The status is `open`, `done`, or `dropped`. When one is done or dropped, add a line saying what came of it and where to look.
+- **Entries can be revised.** Update the text in place and set the revised date. If an idea turns into a different one, add a new entry and link the two.
+
+## 1. Move decisions from rules into wiring
+
+Status: open | Created: 2026-12-27
 
 Could energy and fatigue be handled purely by wiring, with no logical checks in the code, leaving evolution to find how to use them? For example, splitting could be an action that a creature chooses, instead of something the world triggers by chance above an energy level.
 
@@ -13,41 +22,64 @@ The open question is where evolutionary pressure would come from without a logic
 
 By that division, splitting is a rule that makes a decision, so it is the first candidate to move. As an action, it would keep its cost and fail without enough energy or a free square. Creatures that split too early would leave weak successors, and ones that never split would leave none, so there is pressure on the timing without a threshold.
 
-## Speeds
+## 2. Speeds
+
+Status: open | Created: 2026-12-27
 
 Let creatures move at different speeds, such as walking and sprinting. As in many video games, creatures would recover from fatigue at the slower speed as well as at rest, and only the faster one would add to it.
 
-## Food replenishment
+## 3. Several output neurons per action
 
-Try other ways for food to come back. Today each empty square grows food with the same small chance per tick (0.002), wherever it is and whatever is around it. Some alternatives:
-
-- Different growth rates, to see how scarcity changes what evolves.
-- Food that spreads from nearby food, so that it forms patches and an area can be eaten bare.
-- Rates that vary by place or over time, such as fertile regions or seasons.
-
-## Smelling food from a distance
-
-Creatures sense food only on their own square and the ones ahead, left, and right. Give them a sense of smell: each piece of food gives off a smell that weakens with distance `r`, probably as `1/r` since the world is two-dimensional, and smells add up.
-
-To settle:
-
-- **What a creature senses.** The strength at its own square says that food is near, but not where. Direction needs either a comparison between squares (ahead, left, right) or a comparison over time, which takes memory.
-- **Range.** `1/r` fades slowly, so with food on many squares the distant smells add up to a strong, nearly even background. A cutoff or a faster decline would keep smell local, and cheaper to compute.
-- **Food density.** Smell matters most when food is sparse or patchy, so this goes well with the replenishment ideas.
-
-## Sensing other creatures
-
-Let creatures sense each other, by sight on neighboring squares as with food, by smell, or through signals they choose to give off. A smell is always present and could work like the smell of food. A signal is an action, so it could cost energy and evolve to mean something. `SPEC.md` lists sensing other creatures and signaling as later layers.
-
-## Several output neurons per action
+Status: open | Created: 2026-12-27
 
 Three output neurons per action tied eating more closely to food, but those creatures lost to the one-neuron design. The reason isn't known. The test ran for only 20,000 ticks, which may be too short, so a longer one could be worthwhile. See `experiments/output-neurons/notes.md`.
 
-## Studying evolved networks
+## 4. Food replenishment
 
-Four questions that build on each other. None is worth acting on yet: the world probably needs to be more hostile first, so that differences between networks matter more.
+Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
-### When to look: detecting equilibrium
+Change how food comes back. This is the simplest way to make the world more hostile, and comes before #5.
+
+Today each square without food grows some with the same chance per tick (0.002), wherever it is and whatever is around it. Ideas, from simplest:
+
+- **A lower rate everywhere.** Only a changed setting.
+- **A rate for each cell.** Every cell keeps its own chance of growing food while it has none, so some regions are fertile and others barren. Rates could also change over time, like seasons.
+- **Growth from neighbors.** The chance rises with the number of neighboring squares that have food. Food then forms patches, and an area can be eaten bare. It needs a small base chance everywhere, or food could disappear for good.
+
+## 5. Smelling food from a distance
+
+Status: open | Created: 2026-12-27 | Revised: 2026-12-27
+
+Replace the sensors for food ahead, left, and right with one number: how strongly food smells on the creature's own square. A creature must find its way by moving and noticing whether the smell gets stronger. Bacteria do this: they keep going while things improve and turn when they don't. "Food here" stays, since it tells a creature when to eat. Comes after #4, because smell matters most when food is sparse or patchy.
+
+- **Strength.** Each piece of food adds to the smell, less with distance `r`. The first idea is `1/r`, since the world is two-dimensional.
+- **Range.** `1/r` fades so slowly that distant food can drown out nearby food. With food on half the squares of a 100 x 100 world, all of it together adds up to roughly 150, and one piece on the next square adds 1. A faster decline or a cutoff keeps smell local.
+- **Saturation.** The input should level off, for example `S / (S + K)`, where `S` is the total smell and `K` sets the halfway point. Inside a large cluster the smell is then strong and nearly even, which gives little direction. That is a real confusion, and fine to leave in.
+- **Remembering the last smell.** Climbing needs a comparison with the previous tick. A neuron connected to itself does keep a memory, but only fired or not, and it fades at random: with bias -0.5 and weight +1, it repeats its last state 88% of the time. One step changes the smell only slightly, so that is probably too coarse.
+- **So probably add a second input: the change in smell since the last tick.** One connection from it to "move forward" could then be enough to climb. Relative change is better than absolute, so that it works in both weak and strong smells.
+
+To test: strength alone, strength and change, and today's directional sensors, against each other.
+
+## 6. Creature interaction
+
+Status: open | Created: 2026-12-27 | Revised: 2026-12-27
+
+Nothing about interaction has been explored yet. Creatures only block each other's way and compete for food. Letting them sense each other could be powerful.
+
+The old `boids` simulations made flocks from three local rules: don't crowd, face the way your neighbors face, and stay near them. There the rules were written by hand. Here the question is whether anything like them emerges, shaped by finding food and avoiding danger.
+
+- **Sensing.** A smell that every creature gives off, separate from the smell of food and built the same way (#5), covers crowding and staying near. Facing the same way also needs a sense of which way neighbors face.
+- **Reasons to group.** Others nearby may mean food nearby. Successors start next to each other, so neighbors are often relatives.
+- **Reasons to flee.** There are no predators, because creatures can't harm each other. Attacking or eating another creature would have to be added first, with energy passing between creatures. `SPEC.md` lists such transfers as a later layer.
+- **How to tell.** Compare the spacing and facing of neighbors with what chance gives, and with creatures that can't sense each other.
+
+Signals that creatures choose to send are in #11.
+
+## 7. Detecting equilibrium
+
+Status: open | Created: 2026-12-27 | Revised: 2026-12-27
+
+Waits for a more hostile world (#4, #5, #6). In a forgiving one, good and mediocre networks both survive, and no measure separates them well.
 
 Runs often seem to settle into a steady number of creatures and amount of food. That may be the time to measure diversity and pick out strong networks: after some minimum number of ticks, once the trailing means of both counts are stable.
 
@@ -55,7 +87,11 @@ Runs often seem to settle into a steady number of creatures and amount of food. 
 - **How often it happens.** Unknown. Many seeds would tell.
 - **Steady counts don't mean evolution has stopped.** In `experiments/evolved-pacing`, wiring was still spreading between 50,000 and 100,000 ticks. So also measure at fixed ticks, to see what the equilibrium rule misses.
 
-### How diverse is a population?
+## 8. Measuring the diversity of a population
+
+Status: open | Created: 2026-12-27 | Revised: 2026-12-27
+
+Waits for a more hostile world (#4, #5, #6). In a forgiving one, good and mediocre networks both survive, and no measure separates them well.
 
 Compare networks at one moment. There are two kinds of difference, and they can disagree:
 
@@ -64,18 +100,39 @@ Compare networks at one moment. There are two kinds of difference, and they can 
 
 Average difference between pairs gives one number for a population. The number of separate families is a simpler companion to it.
 
-### Which parts of networks matter?
+## 9. Finding the parts of networks that matter
+
+Status: open | Created: 2026-12-27 | Revised: 2026-12-27
+
+Waits for a more hostile world (#4, #5, #6). In a forgiving one, good and mediocre networks both survive, and no measure separates them well.
 
 Look for small structures, such as a direct connection from "food here" to "eat", a loop, or a neuron connected to itself, that go along with survival or many descendants.
 
 - **Correlation isn't enough.** Every descendant inherits all of its ancestor's wiring, so useless parts spread along with useful ones. Stronger evidence is the same structure spreading in many separate seeds, as in `evolved-pacing`.
 - **To test one,** add it to or remove it from evolved networks and have them compete with unchanged copies, as in `hand-wired-pacing`.
 
-### Which networks are worth keeping?
+## 10. Preserving networks to seed new worlds
+
+Status: open | Created: 2026-12-27 | Revised: 2026-12-27
+
+Waits for a more hostile world (#4, #5, #6). In a forgiving one, good and mediocre networks both survive, and no measure separates them well.
 
 Save strong networks and use them to seed new worlds.
 
 - **Saving is mostly solved.** Genomes already convert to and from JSON, `alf run` writes one for every creature, and a world can be started from a list of genomes. What's missing is a file format for a named collection, recording where each genome came from (seed, tick, configuration, commit), and options to save and load it.
 - **What "high-performing" means.** Fitness measures from biology and evolutionary computation are a starting point: lifetime, number of descendants, food eaten, energy gained per energy spent. Each is partly luck for a single creature, so average over many: close relatives, or copies of one genome in fresh worlds. Design this once the environment is hostile enough to separate networks clearly.
-- **Keep a varied set,** not just the winners, by using the diversity measure. Otherwise a new world would start with near copies.
+- **Keep a varied set,** not just the winners, by using the diversity measure (#8). Otherwise a new world would start with near copies.
 - **This is us playing god.** Choosing who seeds the next world is selection from outside, on purpose. Keep those runs apart from ones meant to show what emerges unaided.
+
+## 11. Creature signaling
+
+Status: open | Created: 2026-12-27
+
+A creature gives off a signal that weakens with distance, like a smell (#5), and others can sense it. The signal could carry how strongly the sender smells food, so that creatures out of range of the food can still climb toward it.
+
+- **Sent by choice or always.** If it is an action, evolution decides when to signal. But a creature takes only one action per tick, so signaling would replace moving or eating. A separate output that doesn't compete with actions avoids that.
+- **What it carries.** Tied to the smell of food, its meaning is fixed by us. A plain signal, whose strength or timing the network sets, would have to gain its meaning by evolution. Trying the fixed one first shows whether the information is useful at all.
+- **Why send it.** Calling others to food costs the sender food. It could still pay if those nearby are mostly relatives. If signaling evolves, check for that.
+- **Separate from other smells,** so that a creature can tell a signal from food.
+
+`SPEC.md` lists signaling as a later layer. Best after #5 and #6.
