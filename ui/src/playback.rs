@@ -155,11 +155,11 @@ mod tests {
     }
 
     #[test]
-    fn follows_the_selected_creature_until_its_line_starves() {
+    fn follows_the_selected_creature_until_its_line_ends() {
         let mut splits = 0;
-        let mut starved = 0;
+        let mut deaths = 0;
         for i in 0..200 {
-            let mut playback = Playback::new(Config::default(), 1);
+            let mut playback = Playback::new(Config::default(), 4);
             let id = playback.world().creatures()[i].id;
             playback.select(Some(id));
             for _ in 0..500 {
@@ -171,19 +171,20 @@ mod tests {
                         splits += 1;
                     }
                     (Some(_), None) => {
-                        assert!(playback.note.as_ref().unwrap().contains("starved"));
-                        starved += 1;
+                        let note = playback.note.as_ref().unwrap();
+                        assert!(note.contains("starved") || note.contains("died of old age"));
+                        deaths += 1;
                     }
                     _ => {}
                 }
             }
         }
-        assert!(splits > 0 && starved > 0, "{splits} {starved}");
+        assert!(splits > 0 && deaths > 0, "{splits} {deaths}");
     }
 
     #[test]
     fn history_stays_small_and_ends_at_the_latest_tick() {
-        let mut playback = Playback::new(Config::default(), 2);
+        let mut playback = Playback::new(Config::default(), 4);
         playback.run_towards(9001, Duration::from_secs(60));
         let points = playback.history.creatures();
         assert!(points.len() <= MAX_POINTS + 1);

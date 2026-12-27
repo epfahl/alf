@@ -38,6 +38,7 @@
     "never_at": 80.0
   },
   "fatigue": null,
+  "lifespan": null,
   "world": {
     "food_decay": 0.0,
     "food_growth": 0.002,

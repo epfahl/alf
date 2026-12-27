@@ -14,6 +14,7 @@ Status: version 1 is built, and fatigue has been added to it. Numbers are still 
 |---|---|
 | Tick | One time step of the world |
 | Energy | A creature's stored food, one number. At 0 or below it dies |
+| Age | Ticks since the split that made a creature, or since the start. The older it is, the likelier it is to die |
 | Fatigue | How tired a creature is, one number. Too much of it forces a rest |
 | Input | A number available to the network each tick (see list below) |
 | Neuron | A unit that takes in numbers and outputs 1 with some probability, otherwise 0 |
@@ -101,13 +102,14 @@ The limit makes creatures rest more and spend less energy, and most populations 
 - The split costs 10 energy, and each of the two creatures gets half of the rest: `(E - 10) / 2`. Since `E` is above 80, each gets more than 35.
 - One of the two creatures takes the original square; the other takes a free neighboring square chosen at random.
 
-### Old age (optional)
-Off by default. With `lifespan` set, a creature can also die of age, so that one with plenty of food but no room to split doesn't live forever.
+### Old age
+A creature can also die of age, so that one with plenty of food but no room to split doesn't live forever. See `experiments/old-age`.
 
-- Lifetimes follow a Weibull distribution: a creature that never starves or splits lives to at least age `a` with probability `exp(-(a / scale)^shape)`. At `shape` 1, the chance of dying is the same at every age. Above 1, it rises with age.
+- Lifetimes follow a Weibull distribution: a creature that never starves or splits lives to at least age `a` with probability `exp(-(a / scale)^shape)`. `scale` is 1,000 ticks and `shape` is 3, so 12% would die by age 500, 63% by 1,000, and 97% by 1,500. At `shape` 1, the chance of dying would be the same at every age.
 - Age counts from the split that made the creature, so both successors start at 0.
 - One pair of settings applies to every creature. Creatures don't sense their age, and it isn't inherited.
 - The energy a creature held when it died is lost.
+- `"lifespan": null` in the configuration turns old age off.
 
 ### Mutation, at each split, separately for each of the two creatures
 - Each possible connection has a 1% chance of being redrawn by the same rule used at the start (absent with high probability, otherwise +1 or -1). Drawing -1, 0, +1 with equal chance would push networks toward being two-thirds connected, which removes most differences in path length.

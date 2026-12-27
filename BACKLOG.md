@@ -209,7 +209,7 @@ A running list of the parts the world is made of, like the systems in a video ga
 | Space: one creature to a square, a world that wraps around | built |
 | Fertile and barren ground | built, #4 |
 | Food that decays | built, #4 |
-| Old age (optional) | built |
+| Old age: death grows likelier with age | built |
 | Food left by the dead | #18 |
 | Sensing age, inherited lifespans | #19 |
 | Food that spreads, seasons | #4 |

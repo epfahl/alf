@@ -13,7 +13,8 @@ pub struct Config {
     pub mutation: MutationConfig,
     /// On by default. In JSON, `"fatigue": null` turns it off.
     pub fatigue: Option<FatigueConfig>,
-    /// Death from old age. Off if `None`, and then creatures only die by starving.
+    /// Death from old age. On by default. With `"lifespan": null` in JSON, creatures only
+    /// die by starving.
     pub lifespan: Option<LifespanConfig>,
 }
 
@@ -145,7 +146,7 @@ impl LifespanConfig {
 
 impl Default for LifespanConfig {
     fn default() -> Self {
-        Self { scale: 2000.0, shape: 3.0 }
+        Self { scale: 1000.0, shape: 3.0 }
     }
 }
 
@@ -164,7 +165,7 @@ impl Default for Config {
             splitting: SplittingConfig::default(),
             mutation: MutationConfig::default(),
             fatigue: Some(FatigueConfig::default()),
-            lifespan: None,
+            lifespan: Some(LifespanConfig::default()),
         }
     }
 }
