@@ -1,0 +1,31 @@
+[package]
+name = "alf-experiments"
+version.workspace = true
+edition.workspace = true
+autobins = false
+
+[dependencies]
+alf-core.workspace = true
+rayon = "1"
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "starting-food"
+path = "starting-food/main.rs"
+
+[[bin]]
+name = "output-neurons"
+path = "output-neurons/main.rs"
+
+[[bin]]
+name = "stamina-limit"
+path = "stamina-limit/main.rs"
+
+[[bin]]
+name = "hand-wired-pacing"
+path = "hand-wired-pacing/main.rs"
+
+[[bin]]
+name = "evolved-pacing"
+path = "evolved-pacing/main.rs"
