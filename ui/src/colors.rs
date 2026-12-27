@@ -11,6 +11,8 @@ pub const SURFACE: Color32 = rgb(0x17181a);
 pub const MAP: Color32 = rgb(0x0b0c0d);
 /// The most fertile ground. The map color stands for barren ground.
 pub const FERTILE: Color32 = rgb(0x173a22);
+/// Where food smells strongest.
+pub const SMELL: Color32 = rgb(0x5c4420);
 pub const BUTTON: Color32 = rgb(0x303338);
 pub const BORDER: Color32 = rgb(0x44484f);
 pub const TEXT: Color32 = rgb(0xf5f5f5);
@@ -61,6 +63,11 @@ const ENERGY: [Color32; 4] = [rgb(0x8455f5), rgb(0xf0559a), rgb(0xff8c3a), rgb(0
 /// The color of ground whose food grows at `fertility` times the average rate.
 pub fn ground(fertility: f64) -> Color32 {
     MAP.lerp_to_gamma(FERTILE, (fertility / 3.0).min(1.0) as f32)
+}
+
+/// The color of ground where creatures sense this much smell, from 0 to 1.
+pub fn smell(sensed: f64) -> Color32 {
+    MAP.lerp_to_gamma(SMELL, sensed as f32)
 }
 
 /// The color for an amount from 0 to 1. Anything outside gets the end color.

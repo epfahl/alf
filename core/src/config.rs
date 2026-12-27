@@ -47,8 +47,33 @@ pub struct WorldConfig {
     /// Makes growth differ from place to place. In JSON, `"fertility": null` makes it the
     /// same everywhere.
     pub fertility: Option<FertilityConfig>,
-    /// Makes ground less fertile where food is eaten. Off if `None`.
+    /// Makes ground less fertile where food is eaten. In JSON, `"wear": null` turns it off.
     pub wear: Option<WearConfig>,
+    /// How the smell of food spreads. It matters only to creatures with the sense of smell.
+    pub smell: SmellConfig,
+}
+
+/// Each piece of food adds `1 / (1 + r^2)` to the smell at distance `r`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SmellConfig {
+    /// Food farther away than this, in squares, can't be smelled.
+    pub range: f64,
+    /// The smell that is sensed as 0.5.
+    pub half: f64,
+}
+
+impl SmellConfig {
+    /// What a creature senses: 0 for no smell, leveling off towards 1.
+    pub fn sensed(&self, smell: f64) -> f64 {
+        smell / (smell + self.half)
+    }
+}
+
+impl Default for SmellConfig {
+    fn default() -> Self {
+        Self { range: 10.0, half: 4.0 }
+    }
 }
 
 /// Ground that wears out. Each square has a condition from 0 to 1, starting at 1, that
@@ -64,7 +89,7 @@ pub struct WearConfig {
 
 impl Default for WearConfig {
     fn default() -> Self {
-        Self { per_meal: 0.1, recovery_ticks: 1000.0 }
+        Self { per_meal: 0.05, recovery_ticks: 3000.0 }
     }
 }
 
@@ -199,7 +224,8 @@ impl Default for WorldConfig {
             food_growth: 0.006,
             food_decay: 0.001,
             fertility: Some(FertilityConfig::default()),
-            wear: None,
+            wear: Some(WearConfig::default()),
+            smell: SmellConfig::default(),
         }
     }
 }
@@ -213,14 +239,7 @@ impl Default for FertilityConfig {
 impl Default for NetworkConfig {
     fn default() -> Self {
         Self {
-            inputs: vec![
-                Sense::FoodHere,
-                Sense::FoodAhead,
-                Sense::FoodLeft,
-                Sense::FoodRight,
-                Sense::Energy,
-                Sense::Fatigue,
-            ],
+            inputs: vec![Sense::FoodHere, Sense::Energy, Sense::Fatigue, Sense::Smell],
             outputs: vec![Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat],
             hidden: 6,
             mean_incoming: 3.0,
@@ -291,6 +310,10 @@ impl Config {
             (
                 self.world.wear.as_ref().is_none_or(|w| is_chance(w.per_meal) && w.recovery_ticks > 0.0),
                 "wear.per_meal must be 0 to 1, and wear.recovery_ticks must be above 0",
+            ),
+            (
+                self.world.smell.range >= 0.0 && self.world.smell.half > 0.0,
+                "smell.range must not be negative, and smell.half must be above 0",
             ),
             (is_chance(self.mutation.connection_redraw), "mutation.connection_redraw must be 0 to 1"),
             (self.network.mean_incoming >= 0.0, "network.mean_incoming must not be negative"),

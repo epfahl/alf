@@ -39,20 +39,24 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 - At the start, each square has food with the probability it would settle to if nobody ate: `g / (g + d - g * d)`, where `g` is its own growth rate and `d` is the decay rate. Setting `starting_food` to a number gives every square that probability instead.
 - Some ground is more fertile. The logarithm of a square's growth rate is a random Gaussian field, new for each world: standard deviation 2 (`log_sd`), and correlation `exp(-r^2 / (2 * L^2))` between squares a distance `r` apart, with correlation length `L` = 12. Rates are scaled so that their average over the world is exactly 0.006. The field wraps around like the world. `"fertility": null` in the world's configuration makes growth the same everywhere.
 
-### Ground that wears out (optional)
-Off by default. With `wear` set in the world's configuration, eating exhausts the ground, so that a good spot can't be lived on forever.
+### Ground that wears out
+Eating exhausts the ground, so that a good spot can't be lived on forever. See `experiments/worn-ground`.
 
 - Each square has a condition from 0 to 1 that multiplies its growth rate. All start at 1.
-- When food is eaten, the square loses a share `per_meal` of its condition.
-- Every tick, condition recovers towards 1, closing 63% of the gap in `recovery_ticks` ticks.
+- When food is eaten, the square loses 5% of its condition (`per_meal`).
+- Every tick, condition recovers towards 1, closing 63% of the gap in 3,000 ticks (`recovery_ticks`).
+- `"wear": null` in the world's configuration turns this off.
 
-### Inputs (6)
+### Smell
+Each piece of food adds `1 / (1 + r^2)` to the smell of every square within 10 squares (`range`), where `r` is the distance the short way around the edges. That is 1 on its own square, 0.5 on the next, and 0.2 two squares away. Smell appears and disappears along with the food.
+
+### Inputs (4)
 1. Food on this square (0 or 1)
-2. Food on the square ahead (0 or 1)
-3. Food on the square to the left (0 or 1)
-4. Food on the square to the right (0 or 1)
-5. Own energy / 100 (usually between 0 and 1, but not capped)
-6. Own fatigue / 10 (0 when fresh, 1 at the limit; see Fatigue)
+2. Own energy / 100 (usually between 0 and 1, but not capped)
+3. Own fatigue / 10 (0 when fresh, 1 at the limit; see Fatigue)
+4. Smell on this square, as `smell / (smell + half)`. `half` is 4: the smell that is sensed as 0.5. This keeps the input between 0 and 1 however much food there is. It gives no direction.
+
+Sensors for food ahead, to the left, and to the right (0 or 1) can still be chosen in the configuration. They were part of the default until smell replaced them.
 
 ### Network
 - 10 neurons to start: 6 hidden and 4 output (turn left, turn right, move forward, eat).

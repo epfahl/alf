@@ -155,6 +155,7 @@ fn squares_and_creatures_agree() {
     config.world.width = 10;
     config.world.height = 10;
     config.world.food_growth = 0.1;
+    config.world.wear = None;
     let mut world = World::new(config, 3);
     for _ in 0..3000 {
         world.step();
@@ -309,6 +310,37 @@ fn worn_ground_grows_less_food() {
     assert!(world.creatures().is_empty());
     assert!(positions.iter().all(|&p| world.food_at(p) == 0.0));
     assert_eq!(world.stats().food, 10_000 - 400);
+}
+
+#[test]
+fn smell_adds_up_over_the_food_in_range() {
+    for (width, height, range) in [(40, 30, 6.0), (7, 5, 20.0)] {
+        let mut config = Config::default();
+        config.world.width = width;
+        config.world.height = height;
+        config.world.starting_creatures = 20;
+        config.world.smell.range = range;
+        config.validate().unwrap();
+        let mut world = World::new(config, 4);
+        for _ in 0..500 {
+            world.step();
+        }
+        assert!(world.stats().food > 0);
+        for here in 0..world.squares().len() {
+            let mut expected = 0.0;
+            for food in (0..world.squares().len()).filter(|&p| world.food_at(p) > 0.0) {
+                let (a, b) = (world.coordinates(here), world.coordinates(food));
+                let along = |p: usize, q: usize, size: usize| p.abs_diff(q).min(size - p.abs_diff(q)) as f64;
+                let r2 = along(a.0, b.0, width).powi(2) + along(a.1, b.1, height).powi(2);
+                if r2 <= range * range {
+                    expected += 1.0 / (1.0 + r2);
+                }
+            }
+            assert!((world.smell_at(here) - expected).abs() < 0.01, "{} {expected}", world.smell_at(here));
+        }
+    }
+    let smell = SmellConfig { range: 10.0, half: 4.0 };
+    assert_eq!([0.0, 4.0, 12.0].map(|s| smell.sensed(s)), [0.0, 0.5, 0.75]);
 }
 
 #[test]

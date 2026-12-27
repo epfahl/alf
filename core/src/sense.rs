@@ -12,12 +12,13 @@ pub enum Sense {
     FoodRight,
     Energy,
     Fatigue,
+    Smell,
 }
 
 type Read = fn(&World, &Creature) -> f64;
 
 /// In the same order as the variants of `Sense`.
-const TABLE: [(Sense, &str, Read); 6] = [
+const TABLE: [(Sense, &str, Read); 7] = [
     (Sense::FoodHere, "food_here", |w, c| w.food_at(c.position)),
     (Sense::FoodAhead, "food_ahead", |w, c| w.food_at(w.neighbor(c.position, c.facing))),
     (Sense::FoodLeft, "food_left", |w, c| w.food_at(w.neighbor(c.position, c.facing.left()))),
@@ -25,6 +26,8 @@ const TABLE: [(Sense, &str, Read); 6] = [
     (Sense::Energy, "energy", |w, c| c.energy() / w.config().energy.input_scale),
     // 0 when fresh, 1 when too tired to do anything. Always 0 if fatigue is off.
     (Sense::Fatigue, "fatigue", |w, c| w.config().fatigue.as_ref().map_or(0.0, |f| c.fatigue() / f.max)),
+    // The strength of the food's smell here, from 0 to nearly 1. It says nothing about direction.
+    (Sense::Smell, "smell", |w, c| w.config().world.smell.sensed(w.smell_at(c.position))),
 ];
 
 impl Sense {

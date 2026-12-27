@@ -32,6 +32,13 @@ enum ColorBy {
     Family,
 }
 
+/// What the shade of the ground shows.
+#[derive(Clone, Copy, PartialEq)]
+enum Ground {
+    Fertility,
+    Smell,
+}
+
 pub struct App {
     playback: Playback,
     origin: Option<String>,
@@ -42,6 +49,7 @@ pub struct App {
     /// Skipping ahead to this tick.
     target: Option<u64>,
     color_by: ColorBy,
+    ground: Ground,
     seed_field: u64,
     tick_field: u64,
     settings: Settings,
@@ -65,6 +73,7 @@ impl App {
             owed: 0.0,
             target: tick,
             color_by: ColorBy::Energy,
+            ground: Ground::Fertility,
         }
     }
 
@@ -202,6 +211,12 @@ impl App {
                 self.seed_field = random_seed();
                 self.restart();
             }
+            ui.separator();
+            ui.label("Ground");
+            ui.selectable_value(&mut self.ground, Ground::Fertility, "Fertility")
+                .on_hover_text("How fast food grows on each square now");
+            ui.selectable_value(&mut self.ground, Ground::Smell, "Smell")
+                .on_hover_text("How strongly a creature on each square would smell food");
             if let Some(origin) = &self.origin {
                 ui.separator();
                 ui.weak(origin);
@@ -241,9 +256,9 @@ impl App {
             }
         }
         row(colors::FOOD, "food".into());
-        let ground = &self.playback.world().config().world;
-        if ground.fertility.is_some() || ground.wear.is_some() {
-            row(colors::FERTILE, "fertile".into());
+        match self.ground {
+            Ground::Fertility => row(colors::FERTILE, "fertile".into()),
+            Ground::Smell => row(colors::SMELL, "smells".into()),
         }
         if self.color_by == ColorBy::Family {
             let since = self.playback.families.since();
@@ -357,8 +372,12 @@ impl App {
             let family = self.playback.families.founder(c.id).unwrap_or(c.ancestor);
             format!("{}  energy {:.1}  family {family}", c.id, c.energy())
         };
+        let ground = |position| match self.ground {
+            Ground::Fertility => colors::ground(world.fertility_at(position)),
+            Ground::Smell => colors::smell(world.config().world.smell.sensed(world.smell_at(position))),
+        };
         let selected = self.playback.selected().map(|c| c.id);
-        if let Some(clicked) = grid::show(ui, world, selected, color, describe) {
+        if let Some(clicked) = grid::show(ui, world, selected, ground, color, describe) {
             self.playback.select(clicked);
             // Make way for its details.
             self.settings_open &= clicked.is_none();
@@ -688,7 +707,7 @@ mod tests {
     #[test]
     fn fertile_ground_is_shown() {
         let mut config = Config::default();
-        config.world.wear = Some(WearConfig::default());
+        config.world.wear = Some(WearConfig { per_meal: 0.1, recovery_ticks: 1000.0 });
         let source = Source { config, seed: 4, origin: None };
         let mut h = Harness::builder()
             .with_size([1280.0, 900.0])
@@ -698,6 +717,10 @@ mod tests {
         h.run();
         h.get_by_label("fertile");
         screenshot(&mut h, "fertility");
+        h.get_by_role_and_label(Role::Button, "Smell").click();
+        h.run();
+        h.get_by_label("smells");
+        screenshot(&mut h, "smell");
     }
 
     #[test]
@@ -712,22 +735,23 @@ mod tests {
         h.get_by_label("These settings are running.");
 
         let on = |h: &Harness<'_, App>| h.state().settings.draft.world.wear.is_some();
-        assert!(!on(&h));
+        assert!(on(&h));
         let switch = |h: &mut Harness<'_, App>| {
             h.get_by_role_and_label(Role::CheckBox, "Ground wears out").click();
             h.run();
         };
         switch(&mut h);
-        assert!(on(&h));
+        assert!(!on(&h));
         h.get_by_label("Changed, but not running yet.");
         assert_eq!(h.state().playback.world().config(), &Config::default());
         // Turning a part off and on again keeps its values.
-        h.state_mut().settings.draft.world.wear.as_mut().unwrap().per_meal = 0.05;
+        switch(&mut h);
+        h.state_mut().settings.draft.world.wear.as_mut().unwrap().per_meal = 0.07;
         h.run();
         switch(&mut h);
         assert!(!on(&h));
         switch(&mut h);
-        assert_eq!(h.state().settings.draft.world.wear.as_ref().unwrap().per_meal, 0.05);
+        assert_eq!(h.state().settings.draft.world.wear.as_ref().unwrap().per_meal, 0.07);
         screenshot(&mut h, "settings-changed");
 
         h.get_by_label("Apply and restart").click();

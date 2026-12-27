@@ -44,7 +44,7 @@ Change how food comes back. By default, each square without food grows some with
 - **A rate for each square:** built, as a random Gaussian field, and part of the default world (`world.fertility`). Strong variation, now the default, makes creatures camp on the best ground; mild variation changes little by itself (F11).
 - **Decay:** built (`world.food_decay`). Without it, any ground nobody visits fills up in the end, however barren. With it, each square settles at a level set by its fertility, and worlds start at that level.
 - **Growth from neighbors:** not tried. The chance rises with the number of neighboring squares that have food. Food then forms patches, and an area can be eaten bare, so camping wouldn't pay for long. It needs a small base chance everywhere, or food could disappear for good.
-- **Ground that wears out:** built (`world.wear`, off by default). Each piece of food eaten lowers that square's fertility, which recovers slowly, over a lifespan or longer. Rich ground then can't be camped on for good, and creatures must move on or starve. Nobody is told to migrate; the pressure comes from what they do to the ground themselves. Tested: it ends camping, and families drift much farther, but don't yet head for better ground (F17).
+- **Ground that wears out:** built, and part of the default world (`world.wear`). Each piece of food eaten lowers that square's fertility, which recovers slowly, over a lifespan or longer. Rich ground then can't be camped on for good, and creatures must move on or starve. Nobody is told to migrate; the pressure comes from what they do to the ground themselves. Tested: it ends camping, and families drift much farther, but don't yet head for better ground (F17).
 - **Rates that change over time,** like seasons, or fertile regions that drift: not tried.
 - **Costlier living or less energy per food:** not tried. By F10, this is more likely to demand skill than a lower rate is.
 
@@ -53,6 +53,8 @@ Change how food comes back. By default, each square without food grows some with
 Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
 Replace the sensors for food ahead, left, and right with one number: how strongly food smells on the creature's own square. A creature must find its way by moving and noticing whether the smell gets stronger. Bacteria do this: they keep going while things improve and turn when they don't. "Food here" stays, since it tells a creature when to eat. Comes after #4, because smell matters most when food is sparse or patchy.
+
+**Built** as the sense `smell`, which replaced the directional sensors in the default creature. Food farther than 10 squares doesn't count, since it adds a nearly even background.
 
 - **Strength.** Each piece of food adds `1/r^2` to the smell at distance `r`, with some fixed amount at `r` = 0. The first idea was `1/r`, but it fades so slowly that distant food drowns out nearby food. With food on half the squares of a 100 x 100 world, all of it adds up to about 170 under `1/r` and about 14 under `1/r^2`, while one piece on the next square adds 1 under either. With food on 5% of squares, the totals are about 17 and 1.4.
 - **Saturation.** The input should level off, for example `smell / (smell + half)`, where `half` is the smell that gives an input of 0.5. Inside a large cluster the smell is then strong and nearly even, which gives little direction. That is a real confusion, and fine to leave in.
@@ -201,7 +203,7 @@ A running list of the parts the world is made of, like the systems in a video ga
 |---|---|
 | Energy: gained from food, spent on living and acting | built |
 | Fatigue: limits how fast energy can be used | built |
-| Inputs: food nearby, own energy, own fatigue | built |
+| Inputs: food here, smell, own energy, own fatigue | built |
 | Actions: turn, move, eat, wait | built |
 | Neurons that fire at random, with a bias and weights | built |
 | Delay: one tick from neuron to neuron | built |
@@ -213,10 +215,10 @@ A running list of the parts the world is made of, like the systems in a video ga
 | Old age: death grows likelier with age | built |
 | Food left by the dead | #18 |
 | Sensing age, inherited lifespans | #19 |
-| Ground that wears out (optional) | built, #4 |
+| Ground that wears out | built, #4 |
 | Food that spreads, seasons | #4 |
 | Weight: stored energy makes moving harder | #20 |
-| Smells and their gradients | #5 |
+| Smell of food | built, #5 |
 | Creatures sensing each other | #6 |
 | Signals | #11 |
 | Terrain | #12 |

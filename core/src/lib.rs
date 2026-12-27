@@ -6,6 +6,7 @@ mod fertility;
 mod genome;
 mod network;
 mod sense;
+mod smell;
 mod stats;
 mod world;
 

@@ -187,6 +187,15 @@ impl Settings {
             }
         });
 
+        section(ui, "Smell", w.smell != w0.smell, true, |ui| {
+            let meaning = "How far away food can be smelled, in squares. One piece adds 1 / (1 + r^2) to the \
+                smell at distance r.";
+            number(ui, "Range", meaning, &mut w.smell.range, w0.smell.range, 1.0..=70.0, true);
+            let meaning = "The smell that creatures sense as 0.5, halfway to the strongest. Lower makes them \
+                more sensitive to faint smells, and less able to tell strong ones apart.";
+            number(ui, "Half strength", meaning, &mut w.smell.half, w0.smell.half, 0.1..=20.0, true);
+        });
+
         section(ui, "Old age", draft.lifespan != defaults.lifespan, true, |ui| {
             let meaning = "Creatures can die of age. Off: they only die by starving.";
             let on = switch(

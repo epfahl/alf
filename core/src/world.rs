@@ -1,5 +1,6 @@
 //! The world and the order of events in a tick.
 
+use crate::smell::SmellMap;
 use crate::{Action, Cause, Config, Genome, Network, Rng, Sense, TickStats, fertility};
 use rand::{RngExt, SeedableRng, seq::SliceRandom};
 use serde::Serialize;
@@ -107,6 +108,7 @@ pub struct World {
     fertility: Vec<f64>,
     /// How worn each square is, from 0 (bare) to 1 (fresh). Empty if ground doesn't wear.
     condition: Vec<f64>,
+    smell: SmellMap,
     creatures: Vec<Creature>,
     next_id: CreatureId,
     stats: TickStats,
@@ -141,6 +143,7 @@ impl World {
             squares: vec![Square::default(); size],
             fertility,
             condition: vec![1.0; if config.world.wear.is_some() { size } else { 0 }],
+            smell: SmellMap::new(&config.world.smell, config.world.width, config.world.height),
             creatures: Vec::with_capacity(genomes.len()),
             next_id: 0,
             stats: TickStats::default(),
@@ -239,6 +242,11 @@ impl World {
         if growth > 0.0 { growth / (1.0 - stays_empty) } else { 0.0 }
     }
 
+    /// How strongly food smells here, before a creature's sense levels it off.
+    pub fn smell_at(&self, position: usize) -> f64 {
+        self.smell.at(position)
+    }
+
     /// 1 if the square has food, otherwise 0.
     pub fn food_at(&self, position: usize) -> f64 {
         f64::from(u8::from(self.squares[position].food.is_some()))
@@ -320,7 +328,7 @@ impl World {
 
     pub(crate) fn eat(&mut self, i: usize) {
         let position = self.creatures[i].position;
-        if self.squares[position].food.take().is_some() {
+        if self.remove_food(position) {
             if let Some(wear) = &self.config.world.wear {
                 self.condition[position] *= 1.0 - wear.per_meal;
             }
@@ -480,7 +488,7 @@ impl World {
 
     fn decay_food(&mut self) {
         for square in self.pick_squares(self.config.world.food_decay) {
-            self.squares[square].food = None;
+            self.remove_food(square);
         }
     }
 
@@ -509,7 +517,19 @@ impl World {
     }
 
     fn place_food(&mut self, square: usize) {
-        self.squares[square].food.get_or_insert(Food { kind: FoodKind::Plain });
+        if self.squares[square].food.is_none() {
+            self.squares[square].food = Some(Food { kind: FoodKind::Plain });
+            self.smell.change(square, true);
+        }
+    }
+
+    /// Returns whether there was any.
+    fn remove_food(&mut self, square: usize) -> bool {
+        let found = self.squares[square].food.take().is_some();
+        if found {
+            self.smell.change(square, false);
+        }
+        found
     }
 
     /// Picks each square independently with this chance. Draws the gaps between picked

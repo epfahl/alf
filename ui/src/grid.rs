@@ -40,6 +40,7 @@ pub fn show(
     ui: &mut Ui,
     world: &World,
     selected: Option<CreatureId>,
+    ground: impl Fn(usize) -> Color32,
     color: impl Fn(&Creature) -> Color32,
     describe: impl Fn(&Creature) -> String,
 ) -> Option<Option<CreatureId>> {
@@ -50,11 +51,9 @@ pub fn show(
     painter.rect_filled(layout.map, 0.0, colors::MAP);
 
     let mut mesh = Mesh::default();
-    if world.config().world.fertility.is_some() || world.config().world.wear.is_some() {
-        for position in 0..world.squares().len() {
-            let ground = Rect::from_center_size(layout.center(position), Vec2::splat(cell));
-            mesh.add_colored_rect(ground, colors::ground(world.fertility_at(position)));
-        }
+    for position in 0..world.squares().len() {
+        let square = Rect::from_center_size(layout.center(position), Vec2::splat(cell));
+        mesh.add_colored_rect(square, ground(position));
     }
     for (position, square) in world.squares().iter().enumerate() {
         if square.food.is_some() {
