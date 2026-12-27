@@ -617,7 +617,7 @@ mod tests {
     #[test]
     fn fertile_ground_is_shown() {
         let mut config = Config::default();
-        config.world.fertility = Some(FertilityConfig { patch_size: 8.0, contrast: 1.0 });
+        config.world.fertility = Some(FertilityConfig { correlation_length: 8.0, log_sd: 1.0 });
         let source = Source { config, seed: 3, origin: None };
         let mut h = Harness::builder()
             .with_size([1280.0, 900.0])

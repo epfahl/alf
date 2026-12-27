@@ -10,7 +10,9 @@ Rules for this file:
 - **Say how strong the evidence is,** and include results that showed nothing.
 - **Say where it came from:** a committed program and the commit it ran on.
 
-Two worlds are mentioned below. The **original world** is `experiments/original-config.json`, with no fatigue. The **default world** has fatigue, as of commit `59fcf5b`.
+Two worlds are mentioned below. The **original world** is `experiments/original-config.json`, with no fatigue. The **default world** has fatigue, as of commit `59fcf5b`: even ground, and food on 60% of squares at the start. The default has since changed to uneven ground and 80%.
+
+Uneven ground is a random Gaussian field for the logarithm of the growth rate. F11 to F13 call its two settings "patch size" and "contrast". They are now `correlation_length` and `log_sd`; nothing has a fixed size.
 
 "Ahead" means that more than half of the creatures alive at the end of a shared world came from that side. Equal sides would each be ahead about half the time.
 

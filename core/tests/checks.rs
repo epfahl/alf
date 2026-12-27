@@ -169,6 +169,7 @@ fn squares_and_creatures_agree() {
 #[test]
 fn food_grows_at_the_configured_rate() {
     let mut config = small(0);
+    config.world.fertility = None;
     config.world.starting_food = 0.05;
     let mut total = 0;
     for seed in 0..100 {
@@ -187,7 +188,7 @@ fn food_grows_at_the_configured_rate() {
 fn food_grows_in_proportion_to_fertility() {
     let mut config = small(0);
     config.world.starting_food = 0.0;
-    config.world.fertility = Some(FertilityConfig { patch_size: 4.0, contrast: 1.0 });
+    config.world.fertility = Some(FertilityConfig { correlation_length: 4.0, log_sd: 1.0 });
     config.validate().unwrap();
     // Food in squares grouped by fertility, against what independent growth gives.
     let mut groups = [(0.0, 0.0); 4];

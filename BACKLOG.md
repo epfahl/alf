@@ -38,10 +38,10 @@ Three output neurons per action tied eating more closely to food, but those crea
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
-Change how food comes back. By default, each square without food grows some with the same chance per tick (0.002), wherever it is and whatever is around it.
+Change how food comes back. By default, each square without food grows some with a small chance per tick, 0.002 on average, higher on fertile ground.
 
 - **A lower rate everywhere:** tested. It only makes the population smaller, not life harder (F10).
-- **A rate for each square:** built, as fertile and barren regions (`world.fertility`, off by default), and tested. Strong contrast makes creatures camp on the best ground; mild contrast changes little by itself (F11).
+- **A rate for each square:** built, as a random Gaussian field, and part of the default world (`world.fertility`). Strong variation makes creatures camp on the best ground; mild variation, the default, changes little by itself (F11).
 - **Growth from neighbors:** not tried. The chance rises with the number of neighboring squares that have food. Food then forms patches, and an area can be eaten bare, so camping wouldn't pay for long. It needs a small base chance everywhere, or food could disappear for good.
 - **Rates that change over time,** like seasons: not tried.
 - **Costlier living or less energy per food:** not tried. By F10, this is more likely to demand skill than a lower rate is.
@@ -206,7 +206,7 @@ A running list of the parts the world is made of, like the systems in a video ga
 | Memory: loops of connections | built |
 | Inheritance: splitting, with mutated wiring | built |
 | Space: one creature to a square, a world that wraps around | built |
-| Fertile and barren regions (optional) | built, #4 |
+| Fertile and barren ground | built, #4 |
 | Food that spreads, seasons | #4 |
 | Smells and their gradients | #5 |
 | Creatures sensing each other | #6 |

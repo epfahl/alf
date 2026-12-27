@@ -10,7 +10,7 @@ pub const SURFACE: Color32 = rgb(0x17181a);
 /// Behind the map, darker than the panels so that food and creatures stand out.
 pub const MAP: Color32 = rgb(0x0b0c0d);
 /// The most fertile ground. The map color stands for barren ground.
-pub const FERTILE: Color32 = rgb(0x5c4420);
+pub const FERTILE: Color32 = rgb(0x4e3a1c);
 pub const BUTTON: Color32 = rgb(0x303338);
 pub const BORDER: Color32 = rgb(0x44484f);
 pub const TEXT: Color32 = rgb(0xf5f5f5);
