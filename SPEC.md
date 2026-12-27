@@ -6,7 +6,7 @@ A small artificial-life world. Simple creatures, each controlled by a small rand
 
 Build version 1 only. The data structures must leave room for the later layers listed below, but none of those layers should be built yet.
 
-Status: nothing has been built or tested. All numbers are first guesses to be tuned.
+Status: the simulation and command-line runner are built; the viewer is not. Numbers are still open to tuning.
 
 ## Terms
 
@@ -33,7 +33,7 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 - 100 x 100 grid, edges wrap around.
 - Each square holds at most one food item and at most one creature.
 - Each creature faces one of four directions, chosen at random at birth. Neighboring squares are the 4 that share an edge.
-- At the start, each square has food with probability 0.05.
+- At the start, each square has food with probability 0.6, as if food had already been growing for about 450 ticks. This matters: random creatures are poor at finding food, and with probability 0.05 every population starved within a few hundred ticks.
 - Each tick, every square without food gains food with probability 0.002.
 - Start: 200 creatures with random genomes, 50 energy each. Each possible connection exists with probability 3 / (number of possible senders), so a neuron starts with about 3 incoming connections; its weight is +1 or -1 with equal chance. Biases are Gaussian, mean 0, standard deviation 1.
 
@@ -110,8 +110,8 @@ No learning during life. Weights and biases are fixed from birth to death.
 | Richer neuron types | Give each neuron a kind; version 1 has one |
 
 ## What to record
-- Per tick: number of creatures, amount of food, births, deaths, total energy by cause.
-- Per creature: parent, birth tick, death tick, genome.
+- Per tick: number of creatures, amount of food, births, splits, deaths, total energy by cause. A split ends one creature and starts two; it counts as two births and no death.
+- Per creature: parent, birth tick, the tick it ended and whether it starved or split, genome.
 - Action counts, split by what the creature sensed: how often creatures eat with and without food on their square, and how often they move forward with and without food ahead.
 - For a sample of creatures every so often: the shortest path from each input to each action, and the number of neurons and connections.
 - A random seed for each run, so that any run can be repeated exactly. All randomness, including random orderings, comes from this seed. Never loop over a standard Rust `HashMap` or `HashSet`, whose order varies between runs; use ordered collections.
@@ -122,7 +122,7 @@ No learning during life. Weights and biases are fixed from birth to death.
 3. A creature with no connections and very negative biases waits until it starves, on schedule: 100 ticks from 50 energy.
 
 ## Questions version 1 should answer
-1. Does the population persist across many seeds without constant tuning?
+1. Does the population persist across many seeds without constant tuning? Measure this by time to extinction, including the tick by which half the populations have died out, not only by whether they last to a chosen tick.
 2. After many generations, do creatures placed in a fresh copy of the world live longer than random creatures placed in the same world?
 3. What do they do? Describe this from watching and from measured action counts.
 4. Do actions become more closely tied to inputs over generations? For example, does eating become more likely with food present than without it?

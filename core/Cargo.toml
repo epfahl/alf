@@ -1,0 +1,12 @@
+[package]
+name = "alf-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rand = "0.10"
+rand_xoshiro = "0.8"
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

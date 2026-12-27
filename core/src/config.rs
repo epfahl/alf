@@ -1,0 +1,168 @@
+//! Every tunable number. Defaults are the values in `SPEC.md`.
+
+use crate::{Action, Sense};
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Config {
+    pub world: WorldConfig,
+    pub network: NetworkConfig,
+    pub energy: EnergyConfig,
+    pub splitting: SplittingConfig,
+    pub mutation: MutationConfig,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct WorldConfig {
+    pub width: usize,
+    pub height: usize,
+    pub starting_creatures: usize,
+    /// Chance that a square has food at the start.
+    pub starting_food: f64,
+    /// Chance per tick that a square without food gains some.
+    pub food_growth: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct NetworkConfig {
+    /// Inputs of a starting genome. Repeats are allowed.
+    pub inputs: Vec<Sense>,
+    /// Actions of a starting genome's output neurons. Repeats are allowed.
+    pub outputs: Vec<Action>,
+    pub hidden: usize,
+    /// Average number of incoming connections per neuron in a random genome.
+    pub mean_incoming: f64,
+    /// Standard deviation of biases in a random genome.
+    pub bias_sd: f64,
+    /// The 4 in `p = 1 / (1 + exp(-4 * (total + b)))`.
+    pub steepness: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct EnergyConfig {
+    pub start: f64,
+    pub food: f64,
+    /// Charged every tick, on top of the cost of the action.
+    pub tick_cost: f64,
+    pub wait_cost: f64,
+    pub turn_cost: f64,
+    pub eat_cost: f64,
+    pub move_cost: f64,
+    /// The energy input is energy divided by this.
+    pub input_scale: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SplittingConfig {
+    /// At or below this energy a creature never splits.
+    pub never_at: f64,
+    /// At or above this energy a creature with room always splits.
+    pub always_at: f64,
+    pub cost: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct MutationConfig {
+    /// Chance that each possible connection is redrawn.
+    pub connection_redraw: f64,
+    /// Standard deviation of the noise added to each bias.
+    pub bias_sd: f64,
+}
+
+impl Default for WorldConfig {
+    fn default() -> Self {
+        Self { width: 100, height: 100, starting_creatures: 200, starting_food: 0.6, food_growth: 0.002 }
+    }
+}
+
+impl Default for NetworkConfig {
+    fn default() -> Self {
+        Self {
+            inputs: vec![Sense::FoodHere, Sense::FoodAhead, Sense::FoodLeft, Sense::FoodRight, Sense::Energy],
+            outputs: vec![Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat],
+            hidden: 6,
+            mean_incoming: 3.0,
+            bias_sd: 1.0,
+            steepness: 4.0,
+        }
+    }
+}
+
+impl Default for EnergyConfig {
+    fn default() -> Self {
+        Self {
+            start: 50.0,
+            food: 10.0,
+            tick_cost: 0.5,
+            wait_cost: 0.0,
+            turn_cost: 0.5,
+            eat_cost: 0.5,
+            move_cost: 1.0,
+            input_scale: 100.0,
+        }
+    }
+}
+
+impl Default for SplittingConfig {
+    fn default() -> Self {
+        Self { never_at: 80.0, always_at: 120.0, cost: 10.0 }
+    }
+}
+
+impl Default for MutationConfig {
+    fn default() -> Self {
+        Self { connection_redraw: 0.01, bias_sd: 0.1 }
+    }
+}
+
+impl NetworkConfig {
+    /// Chance that a possible connection exists when it is drawn.
+    pub fn connection_chance(&self, possible_senders: usize) -> f64 {
+        (self.mean_incoming / possible_senders as f64).min(1.0)
+    }
+}
+
+impl SplittingConfig {
+    /// Chance per tick that a creature with room splits.
+    pub fn chance(&self, energy: f64) -> f64 {
+        ((energy - self.never_at) / (self.always_at - self.never_at)).clamp(0.0, 1.0)
+    }
+}
+
+impl Config {
+    pub fn validate(&self) -> Result<(), String> {
+        let is_chance = |p: f64| (0.0..=1.0).contains(&p);
+        let rules = [
+            (self.world.width >= 2 && self.world.height >= 2, "the world must be at least 2 x 2"),
+            (
+                self.world.starting_creatures <= self.world.width * self.world.height,
+                "more starting creatures than squares",
+            ),
+            (is_chance(self.world.starting_food), "world.starting_food must be 0 to 1"),
+            (is_chance(self.world.food_growth), "world.food_growth must be 0 to 1"),
+            (is_chance(self.mutation.connection_redraw), "mutation.connection_redraw must be 0 to 1"),
+            (self.network.mean_incoming >= 0.0, "network.mean_incoming must not be negative"),
+            (
+                self.network.bias_sd >= 0.0 && self.mutation.bias_sd >= 0.0,
+                "standard deviations must not be negative",
+            ),
+            (self.energy.start > 0.0, "energy.start must be above 0"),
+            (self.energy.input_scale > 0.0, "energy.input_scale must be above 0"),
+            (
+                self.splitting.always_at > self.splitting.never_at,
+                "splitting.always_at must be above splitting.never_at",
+            ),
+            (self.splitting.never_at >= self.splitting.cost, "splitting.never_at must cover splitting.cost"),
+        ];
+        match rules.iter().find(|(ok, _)| !ok) {
+            Some((_, message)) => Err(message.to_string()),
+            None => Ok(()),
+        }
+    }
+}

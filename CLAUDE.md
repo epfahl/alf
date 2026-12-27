@@ -9,6 +9,11 @@ A small artificial-life world in Rust. Creatures with small random networks live
 
 When a decision changes, update the file that covers it in the same change.
 
+## Commands
+
+- Test: `cargo test --release`
+- Run: `cargo run --release -p alf-cli -- sweep` (or `run`, `compare`, `config`; add `--help` for options)
+
 ## Conventions
 
 - Build version 1 only. Leave room for the later layers in `SPEC.md`, but don't build them.

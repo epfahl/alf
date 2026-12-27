@@ -1,0 +1,195 @@
+//! The checks in `SPEC.md`, plus the rules most likely to be broken by a change.
+
+use alf_core::*;
+
+fn small(starting_creatures: usize) -> Config {
+    let mut config = Config::default();
+    config.world.starting_creatures = starting_creatures;
+    config
+}
+
+/// A creature that almost always takes one action, whatever it senses.
+fn single_minded(action: Option<Action>) -> Genome {
+    let neurons = (5..)
+        .zip([Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat])
+        .map(|(id, a)| NeuronGene {
+            id,
+            kind: NeuronKind::Random,
+            action: Some(a),
+            bias: if Some(a) == action { 100.0 } else { -100.0 },
+        })
+        .collect();
+    let inputs = (0..).zip(Sense::all()).map(|(id, sense)| InputGene { id, sense }).collect();
+    Genome { inputs, neurons, connections: vec![] }
+}
+
+#[test]
+fn check_1_same_seed_same_run() {
+    let run = |seed| {
+        let mut world = World::new(Config::default(), seed);
+        let mut stats = vec![];
+        let mut ended = vec![];
+        for _ in 0..2000 {
+            world.step();
+            stats.push(world.stats().clone());
+            ended.extend(world.take_ended());
+        }
+        (stats, ended)
+    };
+    let first = run(7);
+    assert!(first == run(7));
+    assert!(first != run(8));
+}
+
+#[test]
+fn check_2_energy_adds_up() {
+    let mut splits = 0;
+    let mut deaths = 0;
+    for seed in 0..5 {
+        let mut world = World::new(Config::default(), seed);
+        let mut before = 0.0;
+        assert_eq!(world.stats().energy_changes.get(Cause::Start), world.stats().energy);
+        before += world.stats().energy;
+        for _ in 0..3000 {
+            world.step();
+            let s = world.stats();
+            assert!((s.energy - before - s.energy_changes.total()).abs() < 1e-6, "tick {}", s.tick);
+            assert_eq!(s.energy_changes.get(Cause::Split), -10.0 * s.splits as f64);
+            assert!(s.energy_changes.get(Cause::Inherit).abs() < 1e-9);
+            splits += s.splits;
+            deaths += s.deaths;
+            before = s.energy;
+        }
+    }
+    assert!(splits > 0 && deaths > 0, "the check needs both: {splits} splits, {deaths} deaths");
+}
+
+#[test]
+fn check_3_a_creature_that_only_waits_starves_on_schedule() {
+    let mut world = World::with_genomes(small(1), 1, vec![single_minded(None)]);
+    for _ in 0..99 {
+        world.step();
+        assert_eq!(world.creatures().len(), 1);
+    }
+    world.step();
+    assert_eq!(world.creatures().len(), 0);
+    let ended = world.take_ended();
+    assert_eq!((ended[0].end_tick, ended[0].end), (Some(100), Some(End::Starved)));
+}
+
+#[test]
+fn actions_cost_what_the_spec_says() {
+    let cases = [
+        (None, 0.5),
+        (Some(Action::TurnLeft), 1.0),
+        (Some(Action::Eat), 1.0),
+        (Some(Action::MoveForward), 1.5),
+    ];
+    for (action, cost) in cases {
+        let mut config = small(1);
+        config.world.starting_food = 0.0;
+        config.world.food_growth = 0.0;
+        let mut world = World::with_genomes(config, 1, vec![single_minded(action)]);
+        world.step();
+        assert_eq!(world.creatures()[0].energy(), 50.0 - cost, "{action:?}");
+    }
+}
+
+#[test]
+fn eating_removes_the_food_and_gives_its_energy() {
+    let mut config = small(1);
+    config.world.starting_food = 1.0;
+    config.world.food_growth = 0.0;
+    let mut world = World::with_genomes(config, 1, vec![single_minded(Some(Action::Eat))]);
+    let before = world.stats().food;
+    world.step();
+    assert_eq!(world.stats().food, before - 1);
+    assert_eq!(world.creatures()[0].energy(), 59.0);
+    world.step();
+    assert_eq!(world.creatures()[0].energy(), 58.0);
+}
+
+#[test]
+fn moving_goes_one_square_the_way_it_faces_and_wraps() {
+    let mut world = World::with_genomes(small(1), 1, vec![single_minded(Some(Action::MoveForward))]);
+    let (start, facing) = (world.creatures()[0].position, world.creatures()[0].facing);
+    world.step();
+    assert_eq!(world.creatures()[0].position, world.neighbor(start, facing));
+    for direction in Direction::ALL {
+        let mut position = start;
+        for _ in 0..100 {
+            position = world.neighbor(position, direction);
+        }
+        assert_eq!(position, start);
+        let back = world.neighbor(world.neighbor(start, direction), direction.left().left());
+        assert_eq!(back, start);
+    }
+}
+
+#[test]
+fn a_split_shares_what_is_left_after_the_cost() {
+    let mut config = small(1);
+    config.energy.start = 121.0;
+    let mut world = World::with_genomes(config, 1, vec![single_minded(None)]);
+    world.step();
+    let energies: Vec<_> = world.creatures().iter().map(|c| c.energy()).collect();
+    assert_eq!(energies, [55.25, 55.25]);
+    let [a, b] = world.creatures() else { panic!() };
+    assert!(Direction::ALL.iter().any(|&d| world.neighbor(a.position, d) == b.position));
+    assert_eq!((a.parent, b.parent, a.generation), (Some(0), Some(0), 1));
+}
+
+#[test]
+fn split_chance_is_a_straight_line() {
+    let s = SplittingConfig::default();
+    let chances = [50.0, 80.0, 90.0, 100.0, 120.0, 150.0].map(|e| s.chance(e));
+    assert_eq!(chances, [0.0, 0.0, 0.25, 0.5, 1.0, 1.0]);
+}
+
+/// Squares and creatures must agree about who is where, even in a crowd.
+#[test]
+fn squares_and_creatures_agree() {
+    let mut config = small(60);
+    config.world.width = 10;
+    config.world.height = 10;
+    config.world.food_growth = 0.1;
+    let mut world = World::new(config, 3);
+    for _ in 0..3000 {
+        world.step();
+        let occupied = world.squares().iter().filter(|s| s.creature.is_some()).count();
+        assert_eq!(occupied, world.creatures().len());
+        for (i, c) in world.creatures().iter().enumerate() {
+            assert_eq!(world.squares()[c.position].creature, Some(i));
+            assert!(c.energy() > 0.0);
+        }
+    }
+    assert!(!world.creatures().is_empty());
+}
+
+#[test]
+fn food_grows_at_the_configured_rate() {
+    let mut config = small(0);
+    config.world.starting_food = 0.05;
+    let mut total = 0;
+    for seed in 0..100 {
+        let mut world = World::new(config.clone(), seed);
+        total += world.stats().food;
+        for _ in 0..100 {
+            world.step();
+        }
+        let expected = 10_000.0 * (1.0 - 0.95 * 0.998f64.powi(100));
+        assert!((world.stats().food as f64 - expected).abs() < 250.0);
+    }
+    assert!((total as f64 / 100.0 - 500.0).abs() < 10.0, "{total}");
+}
+
+#[test]
+fn configuration_survives_json_and_fills_in_defaults() {
+    let config = Config::default();
+    config.validate().unwrap();
+    let json = serde_json::to_string(&config).unwrap();
+    assert_eq!(serde_json::from_str::<Config>(&json).unwrap(), config);
+    let partial: Config = serde_json::from_str(r#"{"energy": {"food": 20}}"#).unwrap();
+    assert_eq!((partial.energy.food, partial.energy.start), (20.0, 50.0));
+    assert!(serde_json::from_str::<Config>(r#"{"enery": {}}"#).is_err());
+}

@@ -1,0 +1,142 @@
+//! What is recorded each tick.
+
+use crate::{ACTION_COUNT, Action};
+use serde::{Serialize, Serializer};
+
+/// Why a creature's energy changed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cause {
+    /// Energy given to the starting creatures.
+    Start,
+    /// The cost of being alive for a tick.
+    Tick,
+    Wait,
+    Turn,
+    Eat,
+    Move,
+    Food,
+    Split,
+    /// Passing from a splitting creature to its two successors. Sums to zero.
+    Inherit,
+    /// Writes off the balance, at or below 0, of a creature that starved.
+    Death,
+}
+
+const CAUSES: [(Cause, &str); 10] = [
+    (Cause::Start, "start"),
+    (Cause::Tick, "tick"),
+    (Cause::Wait, "wait"),
+    (Cause::Turn, "turn"),
+    (Cause::Eat, "eat"),
+    (Cause::Move, "move"),
+    (Cause::Food, "food"),
+    (Cause::Split, "split"),
+    (Cause::Inherit, "inherit"),
+    (Cause::Death, "death"),
+];
+
+/// Energy changes added up by cause.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ByCause([f64; CAUSES.len()]);
+
+impl ByCause {
+    pub fn get(&self, cause: Cause) -> f64 {
+        self.0[cause as usize]
+    }
+
+    pub fn total(&self) -> f64 {
+        self.0.iter().sum()
+    }
+
+    pub(crate) fn add(&mut self, cause: Cause, amount: f64) {
+        self.0[cause as usize] += amount;
+    }
+}
+
+impl Serialize for ByCause {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_map(CAUSES.iter().map(|&(cause, name)| (name, self.get(cause))))
+    }
+}
+
+/// How many times each action was taken.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ByAction([u64; ACTION_COUNT]);
+
+impl ByAction {
+    pub fn get(&self, action: Action) -> u64 {
+        self.0[action as usize]
+    }
+
+    pub fn total(&self) -> u64 {
+        self.0.iter().sum()
+    }
+
+    /// The share of all actions that were this one, or `None` if there were none.
+    pub fn share(&self, action: Action) -> Option<f64> {
+        let total = self.total();
+        (total > 0).then(|| self.get(action) as f64 / total as f64)
+    }
+
+    pub(crate) fn add(&mut self, action: Action) {
+        self.0[action as usize] += 1;
+    }
+
+    fn merge(&mut self, other: &Self) {
+        self.0.iter_mut().zip(other.0).for_each(|(a, b)| *a += b);
+    }
+}
+
+impl Serialize for ByAction {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_map(Action::all().map(|a| (a.name(), self.get(a))))
+    }
+}
+
+/// Action counts, split by whether there was food on or ahead of the creature
+/// when it chose. Each action is counted once under "here" and once under "ahead".
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct SensedActions {
+    pub food_here: ByAction,
+    pub no_food_here: ByAction,
+    pub food_ahead: ByAction,
+    pub no_food_ahead: ByAction,
+}
+
+impl SensedActions {
+    pub fn merge(&mut self, other: &Self) {
+        self.food_here.merge(&other.food_here);
+        self.no_food_here.merge(&other.no_food_here);
+        self.food_ahead.merge(&other.food_ahead);
+        self.no_food_ahead.merge(&other.no_food_ahead);
+    }
+}
+
+/// One tick. Counts of creatures and food are taken at the end of it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct TickStats {
+    pub tick: u64,
+    pub creatures: usize,
+    pub food: usize,
+    /// New creatures: two for every split.
+    pub births: usize,
+    pub splits: usize,
+    /// Creatures that starved. A creature that splits is not counted as a death.
+    pub deaths: usize,
+    /// Energy held by all creatures.
+    pub energy: f64,
+    pub energy_changes: ByCause,
+    pub actions: SensedActions,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn table_matches_variants() {
+        for (i, row) in CAUSES.iter().enumerate() {
+            assert_eq!(row.0 as usize, i);
+        }
+    }
+}

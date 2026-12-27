@@ -2,7 +2,7 @@
 
 `SPEC.md` defines the rules of the world. This file covers how the code is organized and how we run and view it.
 
-Status: nothing described here has been built yet.
+Status: `core` and `cli` are built. `ui` is not.
 
 ## Crates
 
@@ -30,7 +30,18 @@ The `alf-` prefix keeps the simulation crate from clashing with Rust's built-in 
 - One top-level `Config` holds smaller structs by topic: world, network, energy, splitting, mutation. Functions take the part they need as an argument.
 - `Default` gives the values in `SPEC.md`. All configuration structs derive `serde`'s `Serialize` and `Deserialize`.
 
-## Output of `cli`
+## Commands of `cli`
+
+| Command | Purpose |
+|---|---|
+| `alf run --name <name>` | Run one world and record everything. `--repeat <run.json>` repeats an earlier run |
+| `alf sweep` | Run many seeds and print one line for each (question 1 in `SPEC.md`) |
+| `alf compare` | Compare evolved and random creatures in fresh worlds (question 2) |
+| `alf config` | Print the default configuration |
+
+`sweep` and `compare` print results and write no files.
+
+## Output of `alf run`
 
 JSON throughout, written with `serde`. Files that grow during a run use JSON Lines (one JSON object per line), so they can be written as the run goes and read without loading the whole file.
 
@@ -40,7 +51,7 @@ Each run writes to its own folder under `runs/`, which git ignores:
 |---|---|
 | `run.json` | Configuration, seed, number of ticks, and the git commit of the code that ran it |
 | `ticks.jsonl` | One line per tick: the per-tick numbers and action counts in `SPEC.md` |
-| `creatures.jsonl` | One line per creature: id, parent, original ancestor, birth tick, death tick, genome |
+| `creatures.jsonl` | One line per creature: id, parent, original ancestor, birth tick, end tick, how it ended (starved or split), genome |
 | `networks.jsonl` | For sampled creatures: shortest input-to-action paths, neuron and connection counts |
 
 ### What to commit

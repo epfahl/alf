@@ -1,0 +1,15 @@
+[package]
+name = "alf-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "alf"
+path = "src/main.rs"
+
+[dependencies]
+alf-core.workspace = true
+clap = { version = "4", features = ["derive"] }
+rayon = "1"
+serde.workspace = true
+serde_json.workspace = true
