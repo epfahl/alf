@@ -291,8 +291,12 @@ impl World {
             let cost = action.cost(&self.config.energy);
             self.change_energy(i, action.cause(), -cost);
             if let Some(stamina) = &self.config.stamina {
-                let gain = if action == Action::Wait { stamina.rest_gain } else { 0.0 };
                 let creature = &mut self.creatures[i];
+                let gain = match action {
+                    Action::Wait if creature.too_tired_for.is_some() => stamina.exhausted_gain,
+                    Action::Wait => stamina.rest_gain,
+                    _ => 0.0,
+                };
                 creature.stamina = (creature.stamina - cost + gain).min(stamina.max);
             }
         }

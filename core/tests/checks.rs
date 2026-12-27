@@ -189,12 +189,12 @@ fn a_tired_creature_must_rest() {
     config.stamina = Some(StaminaConfig::default());
     config.energy.start = 60.0;
     let mut world = World::with_genomes(config, 1, vec![single_minded(Some(Action::MoveForward))]);
-    // Ten moves, then a forced rest regains enough for two more, over and over.
+    // Ten moves, then each forced rest regains enough for only one more.
     for tick in 1..=30 {
         let before = world.creatures()[0].position;
         world.step();
         let c = &world.creatures()[0];
-        let rests = tick > 10 && (tick - 11) % 3 == 0;
+        let rests = tick > 10 && (tick - 11) % 2 == 0;
         assert_eq!(c.position == before, rests, "tick {tick}");
         assert_eq!(c.last_action, if rests { Action::Wait } else { Action::MoveForward });
         assert_eq!(c.too_tired_for, rests.then_some(Action::MoveForward));
@@ -205,15 +205,48 @@ fn a_tired_creature_must_rest() {
 }
 
 #[test]
+fn chosen_rest_regains_more_than_forced_rest() {
+    let after_forced_rest = {
+        let mut config = small(1);
+        config.stamina = Some(StaminaConfig { max: 1.0, ..StaminaConfig::default() });
+        let mut world = World::with_genomes(config, 1, vec![single_minded(Some(Action::MoveForward))]);
+        world.step();
+        assert_eq!(world.creatures()[0].stamina(), 0.0);
+        world.step();
+        world.creatures()[0].stamina()
+    };
+    assert_eq!(after_forced_rest, StaminaConfig::default().exhausted_gain);
+
+    // One that turns about half the time and otherwise rests by choice.
+    let mut config = small(1);
+    config.stamina = Some(StaminaConfig { max: 4.0, rest_gain: 2.0, exhausted_gain: 1.0 });
+    let mut genome = single_minded(None);
+    genome.neurons[0].bias = 0.0;
+    let mut world = World::with_genomes(config, 1, vec![genome]);
+    let mut chosen = 0;
+    for _ in 0..40 {
+        let before = world.creatures()[0].stamina();
+        world.step();
+        let c = &world.creatures()[0];
+        if c.last_action == Action::Wait && c.too_tired_for.is_none() {
+            assert_eq!(c.stamina(), (before + 2.0).min(4.0));
+            chosen += usize::from(before < 4.0);
+        }
+    }
+    assert!(chosen > 0);
+}
+
+#[test]
 fn stamina_stays_in_range_and_is_not_refilled_by_a_split() {
     let mut config = Config { stamina: Some(StaminaConfig::default()), ..Config::default() };
-    config.network.inputs.push(Sense::Stamina);
+    config.network.inputs.push(Sense::Fatigue);
     let mut world = World::new(config, 4);
     let mut checked = 0;
     for _ in 0..3000 {
         world.step();
         for c in world.creatures() {
             assert!((0.0..=10.0).contains(&c.stamina()));
+            assert_eq!(Sense::Fatigue.read(&world, c), 1.0 - c.stamina() / 10.0);
             let sibling = world.creatures().iter().find(|o| o.id == c.id + 1 && o.parent == c.parent);
             if let Some(sibling) = sibling.filter(|_| c.parent.is_some() && c.birth_tick == world.tick()) {
                 assert_eq!(c.stamina(), sibling.stamina());

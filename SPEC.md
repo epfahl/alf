@@ -101,11 +101,39 @@ A limit on how long a creature can keep acting, separate from energy. It is off 
 
 - Each creature has stamina from 0 to 10. Starting creatures begin full.
 - An action uses as much stamina as it costs in energy. Without enough, the action fails and the creature waits instead, paying only the cost of the tick.
-- Each tick spent waiting, by choice or from exhaustion, regains 2.
+- A tick spent waiting by choice regains 2. A tick of forced rest, when the creature was too tired for the action it chose, regains only 1, so running out is worse than stopping early.
 - After a split, both creatures have the stamina their parent had.
-- Stamina / 10 is available as an input. It isn't among the default inputs, so add `"stamina"` to `network.inputs` to use it.
+- Fatigue, `1 - stamina / 10`, is available as an input: 0 when fresh, 1 when stamina is used up. It isn't among the default inputs, so add `"fatigue"` to `network.inputs` to use it.
 
-First result (40 seeds, 20,000 ticks): the limit makes creatures rest more and spend less, but being able to sense stamina gave no advantage in shared worlds (ahead in 18 of 39 against creatures that can't sense it). One likely reason is that running out costs no more than resting by choice.
+**Sensing stamina directly.** The input was first stamina / 10 instead of fatigue. Over 40 seeds and 20,000 ticks, the limit makes creatures rest more and spend less, but being able to sense stamina has given no clear advantage, in shared worlds against creatures that can't sense it:
+
+| Regained per forced rest | Sensing creatures ahead | Populations that survived, not sensing / sensing |
+|---|---|---|
+| 2 (same as chosen rest) | 18 of 39 | 39 / 40 |
+| 1 (now the default) | 15 of 37 | 38 / 39 |
+| 0.25 | too few survivors to compare | 11 / 17 |
+
+Sensing stamina can pay, but evolution didn't find the wiring in that time. Evolved creatures were given a +1 connection from stamina to "move forward" by hand and put in a world with unmodified copies of themselves, without mutation (75 populations, 5,000 ticks):
+
+| Change to "move forward" | Ahead of their copies |
+|---|---|
+| Connection alone | 22 of 75 |
+| Connection, and bias lowered by 0.2 | 39 of 75 |
+| Connection, and bias lowered by 0.5 | 54 of 75 |
+| Connection, and bias lowered by 0.8 | 58 of 75 |
+| Bias lowered by 0.35, no connection | 25 of 75 |
+
+Each step hurts by itself; only both together help. The connection alone makes creatures move more at every stamina level, because the input is never negative.
+
+**Sensing fatigue.** With this input, a single -1 connection to "move forward" holds a creature back as it tires and has no effect when it is fresh. Creatures evolved normally with it, over 60 seeds, 58 of which survived:
+
+| Ticks | Populations where most creatures have fatigue to "move forward" at -1 | At +1 | Ahead of creatures without the input |
+|---|---|---|---|
+| 20,000 | 13 of 58 | 0 | 28 of 53 |
+| 50,000 | 24 of 58 | 0 | 29 of 53 |
+| 100,000 | 41 of 58 | 0 | 36 of 53 |
+
+So evolution does find pacing, but slowly. The stamina input wasn't run for 100,000 ticks, so how much faster fatigue is hasn't been measured.
 
 ## Room for later layers
 

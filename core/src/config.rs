@@ -95,13 +95,15 @@ pub struct MutationConfig {
 #[serde(default, deny_unknown_fields)]
 pub struct StaminaConfig {
     pub max: f64,
-    /// Regained on each tick that a creature waits, by choice or from exhaustion.
+    /// Regained on each tick that a creature chooses to wait.
     pub rest_gain: f64,
+    /// Regained on each tick that it has to wait because it was too tired to act.
+    pub exhausted_gain: f64,
 }
 
 impl Default for StaminaConfig {
     fn default() -> Self {
-        Self { max: 10.0, rest_gain: 2.0 }
+        Self { max: 10.0, rest_gain: 2.0, exhausted_gain: 1.0 }
     }
 }
 
@@ -191,8 +193,10 @@ impl Config {
             ),
             (self.splitting.never_at >= self.splitting.cost, "splitting.never_at must cover splitting.cost"),
             (
-                self.stamina.as_ref().is_none_or(|s| s.max >= dearest && s.max > 0.0 && s.rest_gain > 0.0),
-                "stamina.max must cover every action, and stamina.rest_gain must be above 0",
+                self.stamina.as_ref().is_none_or(|s| {
+                    s.max >= dearest && s.max > 0.0 && s.rest_gain > 0.0 && s.exhausted_gain > 0.0
+                }),
+                "stamina.max must cover every action, and both gains must be above 0",
             ),
         ];
         match rules.iter().find(|(ok, _)| !ok) {
