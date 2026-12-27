@@ -47,6 +47,25 @@ pub struct WorldConfig {
     /// Makes growth differ from place to place. In JSON, `"fertility": null` makes it the
     /// same everywhere.
     pub fertility: Option<FertilityConfig>,
+    /// Makes ground less fertile where food is eaten. Off if `None`.
+    pub wear: Option<WearConfig>,
+}
+
+/// Ground that wears out. Each square has a condition from 0 to 1, starting at 1, that
+/// multiplies its growth rate.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct WearConfig {
+    /// The share of its condition that a square loses each time food is eaten there.
+    pub per_meal: f64,
+    /// Ticks for a square left alone to regain 63% of what it has lost.
+    pub recovery_ticks: f64,
+}
+
+impl Default for WearConfig {
+    fn default() -> Self {
+        Self { per_meal: 0.1, recovery_ticks: 1000.0 }
+    }
 }
 
 /// Fertile and barren ground. The logarithm of the growth rate is a random Gaussian
@@ -180,6 +199,7 @@ impl Default for WorldConfig {
             food_growth: 0.006,
             food_decay: 0.001,
             fertility: Some(FertilityConfig::default()),
+            wear: None,
         }
     }
 }
@@ -267,6 +287,10 @@ impl Config {
             (
                 self.world.fertility.as_ref().is_none_or(|f| f.correlation_length > 0.0 && f.log_sd >= 0.0),
                 "fertility.correlation_length must be above 0, and fertility.log_sd must not be negative",
+            ),
+            (
+                self.world.wear.as_ref().is_none_or(|w| is_chance(w.per_meal) && w.recovery_ticks > 0.0),
+                "wear.per_meal must be 0 to 1, and wear.recovery_ticks must be above 0",
             ),
             (is_chance(self.mutation.connection_redraw), "mutation.connection_redraw must be 0 to 1"),
             (self.network.mean_incoming >= 0.0, "network.mean_incoming must not be negative"),

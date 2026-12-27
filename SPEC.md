@@ -39,6 +39,13 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 - At the start, each square has food with the probability it would settle to if nobody ate: `g / (g + d - g * d)`, where `g` is its own growth rate and `d` is the decay rate. Setting `starting_food` to a number gives every square that probability instead.
 - Some ground is more fertile. The logarithm of a square's growth rate is a random Gaussian field, new for each world: standard deviation 2 (`log_sd`), and correlation `exp(-r^2 / (2 * L^2))` between squares a distance `r` apart, with correlation length `L` = 12. Rates are scaled so that their average over the world is exactly 0.006. The field wraps around like the world. `"fertility": null` in the world's configuration makes growth the same everywhere.
 
+### Ground that wears out (optional)
+Off by default. With `wear` set in the world's configuration, eating exhausts the ground, so that a good spot can't be lived on forever.
+
+- Each square has a condition from 0 to 1 that multiplies its growth rate. All start at 1.
+- When food is eaten, the square loses a share `per_meal` of its condition.
+- Every tick, condition recovers towards 1, closing 63% of the gap in `recovery_ticks` ticks.
+
 ### Inputs (6)
 1. Food on this square (0 or 1)
 2. Food on the square ahead (0 or 1)
@@ -71,7 +78,7 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 3. Actions are carried out in random order. Moving into an occupied square fails but still costs energy and adds fatigue. An action the creature is too tired for isn't tried.
 4. Costs are charged, fatigue rises for those that acted and falls for those that waited, and dead creatures are removed.
 5. In random order, each creature with a free neighboring square may split (see Splitting).
-6. Food decays, then grows.
+6. Worn ground recovers a little, food decays, and then food grows.
 
 ### Energy
 | Event | Change |

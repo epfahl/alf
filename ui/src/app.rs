@@ -520,7 +520,7 @@ fn chart(ui: &mut Ui, name: &str, points: Vec<[f64; 2]>, color: Color32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use alf_core::FertilityConfig;
+    use alf_core::WearConfig;
     use egui_kittest::{Harness, kittest::Queryable};
 
     fn harness(tick: Option<u64>) -> Harness<'static, App> {
@@ -623,8 +623,8 @@ mod tests {
     #[test]
     fn fertile_ground_is_shown() {
         let mut config = Config::default();
-        config.world.fertility = Some(FertilityConfig { correlation_length: 8.0, log_sd: 1.0 });
-        let source = Source { config, seed: 3, origin: None };
+        config.world.wear = Some(WearConfig::default());
+        let source = Source { config, seed: 4, origin: None };
         let mut h = Harness::builder()
             .with_size([1280.0, 900.0])
             .with_max_steps(2000)

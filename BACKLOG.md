@@ -44,7 +44,7 @@ Change how food comes back. By default, each square without food grows some with
 - **A rate for each square:** built, as a random Gaussian field, and part of the default world (`world.fertility`). Strong variation, now the default, makes creatures camp on the best ground; mild variation changes little by itself (F11).
 - **Decay:** built (`world.food_decay`). Without it, any ground nobody visits fills up in the end, however barren. With it, each square settles at a level set by its fertility, and worlds start at that level.
 - **Growth from neighbors:** not tried. The chance rises with the number of neighboring squares that have food. Food then forms patches, and an area can be eaten bare, so camping wouldn't pay for long. It needs a small base chance everywhere, or food could disappear for good.
-- **Ground that wears out:** not tried. Each piece of food eaten lowers that square's fertility, which recovers slowly, over a lifespan or longer. Rich ground then can't be camped on for good, and creatures must move on or starve. Nobody is told to migrate; the pressure comes from what they do to the ground themselves.
+- **Ground that wears out:** built (`world.wear`, off by default). Each piece of food eaten lowers that square's fertility, which recovers slowly, over a lifespan or longer. Rich ground then can't be camped on for good, and creatures must move on or starve. Nobody is told to migrate; the pressure comes from what they do to the ground themselves.
 - **Rates that change over time,** like seasons, or fertile regions that drift: not tried.
 - **Costlier living or less energy per food:** not tried. By F10, this is more likely to demand skill than a lower rate is.
 
@@ -213,7 +213,8 @@ A running list of the parts the world is made of, like the systems in a video ga
 | Old age: death grows likelier with age | built |
 | Food left by the dead | #18 |
 | Sensing age, inherited lifespans | #19 |
-| Ground that wears out, food that spreads, seasons | #4 |
+| Ground that wears out (optional) | built, #4 |
+| Food that spreads, seasons | #4 |
 | Weight: stored energy makes moving harder | #20 |
 | Smells and their gradients | #5 |
 | Creatures sensing each other | #6 |

@@ -105,6 +105,8 @@ pub struct World {
     squares: Vec<Square>,
     /// Growth rate of each square relative to the average. Empty if all are the same.
     fertility: Vec<f64>,
+    /// How worn each square is, from 0 (bare) to 1 (fresh). Empty if ground doesn't wear.
+    condition: Vec<f64>,
     creatures: Vec<Creature>,
     next_id: CreatureId,
     stats: TickStats,
@@ -138,6 +140,7 @@ impl World {
             tick: 0,
             squares: vec![Square::default(); size],
             fertility,
+            condition: vec![1.0; if config.world.wear.is_some() { size } else { 0 }],
             creatures: Vec::with_capacity(genomes.len()),
             next_id: 0,
             stats: TickStats::default(),
@@ -214,9 +217,14 @@ impl World {
         y * width + x
     }
 
-    /// How fast food grows on a square relative to the average square.
+    /// How fast food grows on a square now, relative to the average fresh square.
     pub fn fertility_at(&self, position: usize) -> f64 {
-        self.fertility.get(position).copied().unwrap_or(1.0)
+        self.fertility.get(position).copied().unwrap_or(1.0) * self.condition_at(position)
+    }
+
+    /// How much of its fertility a square has now: 1 if it is fresh, less if worn.
+    pub fn condition_at(&self, position: usize) -> f64 {
+        self.condition.get(position).copied().unwrap_or(1.0)
     }
 
     /// Chance per tick that this square gains food if it has none.
@@ -246,6 +254,7 @@ impl World {
         self.charge_costs();
         self.remove_dead();
         self.split();
+        self.recover_ground();
         self.decay_food();
         self.grow_food();
         self.count();
@@ -310,7 +319,11 @@ impl World {
     }
 
     pub(crate) fn eat(&mut self, i: usize) {
-        if self.squares[self.creatures[i].position].food.take().is_some() {
+        let position = self.creatures[i].position;
+        if self.squares[position].food.take().is_some() {
+            if let Some(wear) = &self.config.world.wear {
+                self.condition[position] *= 1.0 - wear.per_meal;
+            }
             self.change_energy(i, Cause::Food, self.config.energy.food);
         }
     }
@@ -456,6 +469,15 @@ impl World {
         }
     }
 
+    fn recover_ground(&mut self) {
+        if let Some(wear) = &self.config.world.wear {
+            let share = 1.0 - (-1.0 / wear.recovery_ticks).exp();
+            for condition in &mut self.condition {
+                *condition += (1.0 - *condition) * share;
+            }
+        }
+    }
+
     fn decay_food(&mut self) {
         for square in self.pick_squares(self.config.world.food_decay) {
             self.squares[square].food = None;
@@ -464,11 +486,12 @@ impl World {
 
     fn grow_food(&mut self) {
         let average = self.config.world.food_growth;
-        if self.fertility.is_empty() {
+        if self.fertility.is_empty() && self.condition.is_empty() {
             return self.add_food(average);
         }
-        // Try every square at the rate of the most fertile, and reject to match its own.
-        let most = self.fertility.iter().copied().fold(0.0, f64::max);
+        // Try every square at the rate of the most fertile when fresh, and reject to match
+        // its own.
+        let most = self.fertility.iter().copied().reduce(f64::max).unwrap_or(1.0);
         let highest = (average * most).min(1.0);
         for square in self.pick_squares(highest) {
             let chance = self.growth_at(square) / highest;

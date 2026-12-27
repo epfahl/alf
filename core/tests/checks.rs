@@ -271,6 +271,47 @@ fn lifespans_follow_the_weibull_curve() {
 }
 
 #[test]
+fn ground_wears_where_food_is_eaten_and_recovers() {
+    let mut config = small(1);
+    config.world.starting_food = Some(1.0);
+    config.world.food_growth = 0.0;
+    config.world.food_decay = 0.0;
+    config.world.wear = Some(WearConfig { per_meal: 0.4, recovery_ticks: 50.0 });
+    config.validate().unwrap();
+    let mut world = World::with_genomes(config, 1, vec![single_minded(Some(Action::Eat))]);
+    let eaten = world.creatures()[0].position;
+    let fresh = world.fertility_at(eaten);
+    for tick in 1..=80 {
+        world.step();
+        // One meal, on the first tick, and then recovery on every tick.
+        let expected = 1.0 - 0.4 * (-f64::from(tick) / 50.0).exp();
+        assert!((world.condition_at(eaten) - expected).abs() < 1e-9, "tick {tick}");
+        assert!((world.fertility_at(eaten) - fresh * expected).abs() < 1e-9);
+    }
+    assert!((0..world.squares().len()).all(|p| p == eaten || world.condition_at(p) == 1.0));
+}
+
+#[test]
+fn worn_ground_grows_less_food() {
+    let mut config = small(400);
+    config.world.fertility = None;
+    config.world.starting_food = Some(1.0);
+    config.world.food_growth = 0.01;
+    config.world.food_decay = 0.0;
+    // Bare after one meal, and hardly recovering.
+    config.world.wear = Some(WearConfig { per_meal: 1.0, recovery_ticks: 1e12 });
+    let genomes = vec![single_minded(Some(Action::Eat)); 400];
+    let mut world = World::with_genomes(config, 1, genomes);
+    let positions: Vec<_> = world.creatures().iter().map(|c| c.position).collect();
+    for _ in 0..1000 {
+        world.step();
+    }
+    assert!(world.creatures().is_empty());
+    assert!(positions.iter().all(|&p| world.food_at(p) == 0.0));
+    assert_eq!(world.stats().food, 10_000 - 400);
+}
+
+#[test]
 fn a_tired_creature_must_rest() {
     let mut config = small(1);
     config.fatigue = Some(FatigueConfig::default());

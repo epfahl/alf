@@ -50,7 +50,7 @@ pub fn show(
     painter.rect_filled(layout.map, 0.0, colors::MAP);
 
     let mut mesh = Mesh::default();
-    if world.config().world.fertility.is_some() {
+    if world.config().world.fertility.is_some() || world.config().world.wear.is_some() {
         for position in 0..world.squares().len() {
             let ground = Rect::from_center_size(layout.center(position), Vec2::splat(cell));
             mesh.add_colored_rect(ground, colors::ground(world.fertility_at(position)));

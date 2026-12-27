@@ -46,6 +46,7 @@
     "starting_creatures": 200,
     "starting_food": 0.6,
     "width": 100,
-    "fertility": null
+    "fertility": null,
+    "wear": null
   }
 }

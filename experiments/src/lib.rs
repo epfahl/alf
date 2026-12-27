@@ -77,6 +77,11 @@ pub fn uneven() -> Config {
     serde_json::from_str(include_str!("../uneven-config.json")).expect("uneven-config.json is valid")
 }
 
+/// The default world once it had old age as well. Also read from a file.
+pub fn aging() -> Config {
+    serde_json::from_str(include_str!("../aging-config.json")).expect("aging-config.json is valid")
+}
+
 /// The original world with fatigue on.
 pub fn with_fatigue() -> Config {
     Config {

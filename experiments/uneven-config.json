@@ -9,7 +9,8 @@
     "fertility": {
       "correlation_length": 12.0,
       "log_sd": 2.0
-    }
+    },
+    "wear": null
   },
   "network": {
     "inputs": [
