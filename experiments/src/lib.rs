@@ -99,6 +99,10 @@ pub struct Habits {
     /// Squares with food.
     pub food: f64,
     pub chose_rest: f64,
+    /// Share of creature-ticks spent trying to move, whether or not they were too tired.
+    pub chose_move: f64,
+    /// Average growth rate under a creature, relative to the whole world's average.
+    pub fertility_here: f64,
     pub too_tired: f64,
     /// Energy spent per creature per tick.
     pub energy: f64,
@@ -163,6 +167,7 @@ struct Watch {
     actions: SensedActions,
     creature_ticks: f64,
     food: f64,
+    fertility: f64,
     too_tired: f64,
     spent: f64,
     /// (creature-ticks, chosen rests) by fatigue.
@@ -183,6 +188,9 @@ impl Watch {
         self.actions.merge(&stats.actions);
         self.creature_ticks += (stats.actions.food_here.total() + stats.actions.no_food_here.total()) as f64;
         self.food += stats.food as f64;
+        let living = world.creatures();
+        self.fertility +=
+            living.iter().map(|c| world.fertility_at(c.position)).sum::<f64>() / living.len().max(1) as f64;
         self.too_tired += stats.too_tired.total() as f64;
         for cause in [Cause::Tick, Cause::Wait, Cause::Turn, Cause::Eat, Cause::Move] {
             self.spent -= stats.energy_changes.get(cause);
@@ -198,11 +206,15 @@ impl Watch {
     }
 
     fn habits(&self, ticks: u64) -> Habits {
+        let moves = self.actions.food_here.get(Action::MoveForward)
+            + self.actions.no_food_here.get(Action::MoveForward);
         let rests = self.actions.food_here.get(Action::Wait) + self.actions.no_food_here.get(Action::Wait);
         Habits {
             creatures: self.creature_ticks / ticks as f64,
             food: self.food / ticks as f64,
             chose_rest: rests as f64 / self.creature_ticks,
+            chose_move: moves as f64 / self.creature_ticks,
+            fertility_here: self.fertility / ticks as f64,
             too_tired: self.too_tired / self.creature_ticks,
             energy: self.spent / self.creature_ticks,
             eat_on_food: self.actions.food_here.share(Action::Eat),
@@ -363,12 +375,14 @@ pub fn describe_habits(group: &[Evolved]) -> String {
     let alive: Vec<_> = group.iter().filter_map(|e| e.habits.as_ref()).collect();
     let average = |f: &dyn Fn(&Habits) -> Option<f64>| mean(alive.iter().filter_map(|h| f(h)));
     let mut line = format!(
-        "{} of {} survived; creatures {:.0}, food {:.0}, chose rest {:.3}, too tired {:.3}, energy {:.3}, eat on/off food {:.3}/{:.3}",
+        "{} of {} survived; creatures {:.0}, food {:.0}, chose rest {:.3}, chose move {:.3}, fertility underfoot {:.2}, too tired {:.3}, energy {:.3}, eat on/off food {:.3}/{:.3}",
         alive.len(),
         group.len(),
         average(&|h| Some(h.creatures)),
         average(&|h| Some(h.food)),
         average(&|h| Some(h.chose_rest)),
+        average(&|h| Some(h.chose_move)),
+        average(&|h| Some(h.fertility_here)),
         average(&|h| Some(h.too_tired)),
         average(&|h| Some(h.energy)),
         average(&|h| h.eat_on_food),
