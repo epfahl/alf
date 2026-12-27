@@ -1,0 +1,20 @@
+# alf
+
+A small artificial-life world in Rust. Creatures with small random networks live on a grid, spend and gain energy, die, and split with mutation. There is no goal or score; we watch for what behavior emerges.
+
+## Where things are
+
+- `SPEC.md`: the rules of the world, what to record, the checks, and the questions version 1 should answer. It laid the initial groundwork and may be outgrown.
+- `ARCHITECTURE.md`: crates, configuration, run output, the viewer, and build order.
+
+When a decision changes, update the file that covers it in the same change.
+
+## Conventions
+
+- Build version 1 only. Leave room for the later layers in `SPEC.md`, but don't build them.
+- Tunable numbers live in configuration structs passed as values, not in module constants.
+- All randomness comes from the run's seed. Never loop over a `HashMap` or `HashSet` in the simulation.
+- Every energy change goes through the one function that records its cause.
+- Don't name neurons after behaviors.
+- `core` has no graphics or file code. The viewer only reads the world.
+- Serialize with `serde`: JSON, or JSON Lines for growing files. No CSV.

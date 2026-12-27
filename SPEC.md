@@ -1,0 +1,140 @@
+# Evolving creatures: build spec
+
+## Purpose
+
+A small artificial-life world. Simple creatures, each controlled by a small random network, live on a grid, spend and gain energy, die, and split with mutation. There is no goal, no score, and no central controller. We want to see what organized behavior emerges.
+
+Build version 1 only. The data structures must leave room for the later layers listed below, but none of those layers should be built yet.
+
+Status: nothing has been built or tested. All numbers are first guesses to be tuned.
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| Tick | One time step of the world |
+| Energy | A creature's stored food, one number. At 0 or below it dies |
+| Input | A number available to the network each tick (see list below) |
+| Neuron | A unit that takes in numbers and outputs 1 with some probability, otherwise 0 |
+| Output neuron | A neuron labelled with one action |
+| Hidden neuron | Any other neuron |
+| Connection | A one-way link from an input or neuron to a neuron, with a weight |
+| Weight | +1 or -1. No connection is the same as weight 0 |
+| Bias | One inherited real number per neuron, added to its total |
+| Genome | Everything inherited: the neuron list, the connection list, and the biases |
+
+Do not name neurons after behaviors. A neuron has no purpose; behavior is described only after watching creatures.
+
+## Version 1
+
+Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs are viewed.
+
+### World
+- 100 x 100 grid, edges wrap around.
+- Each square holds at most one food item and at most one creature.
+- Each creature faces one of four directions, chosen at random at birth. Neighboring squares are the 4 that share an edge.
+- At the start, each square has food with probability 0.05.
+- Each tick, every square without food gains food with probability 0.002.
+- Start: 200 creatures with random genomes, 50 energy each. Each possible connection exists with probability 3 / (number of possible senders), so a neuron starts with about 3 incoming connections; its weight is +1 or -1 with equal chance. Biases are Gaussian, mean 0, standard deviation 1.
+
+### Inputs (5)
+1. Food on this square (0 or 1)
+2. Food on the square ahead (0 or 1)
+3. Food on the square to the left (0 or 1)
+4. Food on the square to the right (0 or 1)
+5. Own energy / 100 (usually between 0 and 1, but not capped)
+
+### Network
+- 10 neurons to start: 6 hidden and 4 output (turn left, turn right, move forward, eat).
+- Any neuron may receive any input and any neuron's output from the previous tick, including its own. At birth, all previous outputs are 0.
+- Each neuron outputs 1 with probability `p = 1 / (1 + exp(-4 * (total + b)))`, where `total` is the sum of weight x incoming number and `b` is the bias.
+- The randomness is how creatures explore.
+
+### Timing
+- Input to neuron: no delay. Neurons use the current tick's inputs.
+- Neuron to neuron, including a neuron to itself: exactly one tick.
+- Output neuron to action: no delay. The action happens in the same tick.
+- So a direct input-to-output connection can act in the same tick, and each extra neuron along the path adds one tick. Reaction time is never set directly; it follows from the wiring.
+- A chain of neurons can carry a signal for as many ticks as it has links. A loop of connections is the only way a network can hold information indefinitely.
+
+### Choosing an action
+- For each action, count how many of its output neurons output 1.
+- The action with the highest count is taken. Ties are broken at random. If all counts are 0, the creature waits.
+- Several output neurons may share a label. This is deliberate: it allows redundancy.
+
+### Order of events in a tick
+1. All creatures read their inputs from the same world state.
+2. All networks update.
+3. Actions are carried out in random order. Moving into an occupied square fails but still costs energy.
+4. Costs are charged and dead creatures removed.
+5. In random order, each creature with a free neighboring square may split (see Splitting).
+6. Food grows.
+
+### Energy
+| Event | Change |
+|---|---|
+| Each tick, whatever the action | -0.5 |
+| Waiting | 0 |
+| Turning left or right | -0.5 |
+| Trying to eat, whether or not food is there | -0.5 |
+| Trying to move forward, whether or not the square is free | -1 |
+| Eating food | +10 |
+| Splitting | -10 |
+
+Action costs are added to the cost of the tick. There is no upper limit on energy.
+
+### Splitting
+- Each tick, a creature with energy `E` and a free neighboring square splits with probability `p`: 0 at `E` = 80 or below, rising in a straight line to 1 at `E` = 120 or above. In between, `p = (E - 80) / 40`.
+- The split costs 10 energy, and each of the two creatures gets half of the rest: `(E - 10) / 2`. Since `E` is above 80, each gets more than 35.
+- One of the two creatures takes the original square; the other takes a free neighboring square chosen at random.
+
+### Mutation, at each split, separately for each of the two creatures
+- Each possible connection has a 1% chance of being redrawn by the same rule used at the start (absent with high probability, otherwise +1 or -1). Drawing -1, 0, +1 with equal chance would push networks toward being two-thirds connected, which removes most differences in path length.
+- Each bias gains Gaussian noise with standard deviation 0.1.
+
+### Not in version 1
+No learning during life. Weights and biases are fixed from birth to death.
+
+## Room for later layers
+
+| Later layer | What version 1 must do now |
+|---|---|
+| Adding and removing neurons, inputs, and outputs | Store the genome as lists with stable ids, not a fixed-size matrix |
+| Redundancy | Allow several inputs of the same kind and several output neurons with the same label |
+| Sensing other creatures | Keep inputs in a table of functions from (world, creature) to a number |
+| Signaling | Let a square hold extra values besides food; keep actions in a table |
+| Richer energy: cost per neuron and connection, food left by the dead, transfers between creatures | Route every energy change through one function that records its cause |
+| Different foods, and foods that change value | Give each food item a kind |
+| Learning during life | Store each weight twice: at birth and now. In version 1 they are always equal |
+| Inheriting learned weights | Same as above |
+| Richer neuron types | Give each neuron a kind; version 1 has one |
+
+## What to record
+- Per tick: number of creatures, amount of food, births, deaths, total energy by cause.
+- Per creature: parent, birth tick, death tick, genome.
+- Action counts, split by what the creature sensed: how often creatures eat with and without food on their square, and how often they move forward with and without food ahead.
+- For a sample of creatures every so often: the shortest path from each input to each action, and the number of neurons and connections.
+- A random seed for each run, so that any run can be repeated exactly. All randomness, including random orderings, comes from this seed. Never loop over a standard Rust `HashMap` or `HashSet`, whose order varies between runs; use ordered collections.
+
+## Checks
+1. The same seed gives the same run.
+2. Energy adds up: every change in total creature energy is explained by a recorded cause, including the 10 charged at each split.
+3. A creature with no connections and very negative biases waits until it starves, on schedule: 100 ticks from 50 energy.
+
+## Questions version 1 should answer
+1. Does the population persist across many seeds without constant tuning?
+2. After many generations, do creatures placed in a fresh copy of the world live longer than random creatures placed in the same world?
+3. What do they do? Describe this from watching and from measured action counts.
+4. Do actions become more closely tied to inputs over generations? For example, does eating become more likely with food present than without it?
+
+If the answer to 1 or 2 is no, fix that before adding any layer.
+
+## Order for later layers (a suggestion)
+1. Sensing other creatures
+2. Adding and removing neurons, with an energy cost for each
+3. Foods that change value
+4. Learning during life
+5. Signaling
+
+## Open decisions
+- Whether biases should later be learned as well as inherited.

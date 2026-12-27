@@ -1,0 +1,72 @@
+# Architecture
+
+`SPEC.md` defines the rules of the world. This file covers how the code is organized and how we run and view it.
+
+Status: nothing described here has been built yet.
+
+## Crates
+
+A Cargo workspace with three crates.
+
+| Folder | Package | Job | Depends on |
+|---|---|---|---|
+| `core/` | `alf-core` | The simulation: world, genomes, networks, energy, statistics | No graphics or file code |
+| `cli/` | `alf-cli` | Large runs without a display; writes results to files | `alf-core` |
+| `ui/` | `alf-ui` | The viewer | `alf-core`, `eframe` / `egui` |
+
+The `alf-` prefix keeps the simulation crate from clashing with Rust's built-in `core`.
+
+## Runs and repeatability
+
+- A run is defined by its configuration and its seed.
+- The same build, configuration, and seed give the same run in `cli` and `ui`.
+- Use a fast, seedable generator: `Xoshiro256PlusPlus` from `rand_xoshiro`. We don't need cryptographic quality, or identical runs across library versions.
+- The world owns its generator. Statistics and the viewer never draw from it.
+- Energy is stored as `f64`. Repeated halving at splits eventually rounds, so the energy check in `SPEC.md` allows a tiny tolerance.
+
+## Configuration
+
+- Every number in `SPEC.md` that we may tune is a field of a configuration struct, not a module constant.
+- One top-level `Config` holds smaller structs by topic: world, network, energy, splitting, mutation. Functions take the part they need as an argument.
+- `Default` gives the values in `SPEC.md`. All configuration structs derive `serde`'s `Serialize` and `Deserialize`.
+
+## Output of `cli`
+
+JSON throughout, written with `serde`. Files that grow during a run use JSON Lines (one JSON object per line), so they can be written as the run goes and read without loading the whole file.
+
+Each run writes to its own folder under `runs/`, which git ignores:
+
+| File | Contents |
+|---|---|
+| `run.json` | Configuration, seed, number of ticks, and the git commit of the code that ran it |
+| `ticks.jsonl` | One line per tick: the per-tick numbers and action counts in `SPEC.md` |
+| `creatures.jsonl` | One line per creature: id, parent, original ancestor, birth tick, death tick, genome |
+| `networks.jsonl` | For sampled creatures: shortest input-to-action paths, neuron and connection counts |
+
+### What to commit
+
+Raw output is not committed, because a run can be repeated from its `run.json`. For runs worth keeping, copy `run.json` into `experiments/<name>/` and commit it with a short `notes.md` saying what we saw.
+
+A code change can alter what a seed produces, so repeating an old run exactly means checking out the commit in its `run.json`. `cli` marks the run if there were uncommitted changes, since such a run may not be repeatable. `Cargo.lock` is committed, to fix library versions.
+
+### Larger data
+
+If the per-tick files get too large or slow to analyze, move them to Parquet, a compact column-based format suited to time series.
+
+## Viewer
+
+Built with `egui`, run through `eframe`. Most of the viewer is controls, charts, and inspection, which `egui` handles well, and the grid is small enough to draw simply. If we later need a much larger world, `eframe` can draw through `wgpu`, so custom GPU drawing can be added without starting over.
+
+The viewer only reads the world. To look at a moment from a large run, give it that run's `run.json` and a tick; it runs to that point without drawing.
+
+First version:
+- Play, pause, single step, speed, and "go to tick".
+- The grid, showing food and which way each creature faces. Creatures are colored by energy or by original ancestor (which of the starting creatures they descend from).
+- Click a creature to see its energy, inputs, last action, and network, with firing neurons lit up.
+- Charts of population and food over time.
+
+## Build order
+
+1. `core`, with the three checks in `SPEC.md` as automated tests.
+2. `cli`, then runs across many seeds to answer question 1 in `SPEC.md`.
+3. `ui`.
