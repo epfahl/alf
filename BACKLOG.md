@@ -42,3 +42,40 @@ Let creatures sense each other, by sight on neighboring squares as with food, by
 ## Several output neurons per action
 
 Three output neurons per action tied eating more closely to food, but those creatures lost to the one-neuron design. The reason isn't known. The test ran for only 20,000 ticks, which may be too short, so a longer one could be worthwhile. See `experiments/output-neurons/notes.md`.
+
+## Studying evolved networks
+
+Four questions that build on each other.
+
+### When to look: detecting equilibrium
+
+Runs often seem to settle into a steady number of creatures and amount of food. That may be the time to measure diversity and pick out strong networks: after some minimum number of ticks, once the trailing means of both counts are stable.
+
+- **What counts as stable.** One option: the means of two back-to-back windows differ by less than some fraction. The windows must be longer than the population's natural swings.
+- **How often it happens.** Unknown. Many seeds would tell.
+- **Steady counts don't mean evolution has stopped.** In `experiments/evolved-pacing`, wiring was still spreading between 50,000 and 100,000 ticks. So also measure at fixed ticks, to see what the equilibrium rule misses.
+
+### How diverse is a population?
+
+Compare networks at one moment. There are two kinds of difference, and they can disagree:
+
+- **Wiring:** how many connections differ between two genomes, and by how much the biases differ. This is simple between relatives, because neurons keep their ids. Between unrelated creatures, hidden neuron 7 in one has nothing to do with hidden neuron 7 in the other, so the hidden neurons must be matched up first, or only inputs and outputs compared.
+- **Behavior:** give every network the same set of input sequences and compare how often each takes each action. This avoids the matching problem, and it ignores wiring that has no effect.
+
+Average difference between pairs gives one number for a population. The number of separate families is a simpler companion to it.
+
+### Which parts of networks matter?
+
+Look for small structures, such as a direct connection from "food here" to "eat", a loop, or a neuron connected to itself, that go along with survival or many descendants.
+
+- **Correlation isn't enough.** Every descendant inherits all of its ancestor's wiring, so useless parts spread along with useful ones. Stronger evidence is the same structure spreading in many separate seeds, as in `evolved-pacing`.
+- **To test one,** add it to or remove it from evolved networks and have them compete with unchanged copies, as in `hand-wired-pacing`.
+
+### Which networks are worth keeping?
+
+Save strong networks and use them to seed new worlds.
+
+- **Saving is mostly solved.** Genomes already convert to and from JSON, `alf run` writes one for every creature, and a world can be started from a list of genomes. What's missing is a file format for a named collection, recording where each genome came from (seed, tick, configuration, commit), and options to save and load it.
+- **What "high-performing" means.** Number of living descendants is easy to count but depends on luck. Competing in fresh worlds against a fixed set of opponents is slower and fairer. How well a network does also depends on the world's rules and on who else is there.
+- **Keep a varied set,** not just the winners, by using the diversity measure. Otherwise a new world would start with near copies.
+- **This is our choice, not the world's.** Choosing which networks continue adds a goal from outside, which the project has avoided so far. That's fine for experiments, but should be kept apart from runs meant to show what emerges unaided.
