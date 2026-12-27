@@ -143,3 +143,13 @@ Status: holds | Date: 2026-12-27 | Source: `experiments/old-age`
 With Weibull lifespans of scale 1,000 and shape 3, births on the richest ground tripled (0.6 to 1.8 per 1,000 creature-ticks), and more generations passed in 27 of 32 seeds. Population size, starvation, and crowding barely changed, and 36 of 40 populations survived, against 34 without old age. After 30,000 ticks, populations that evolved with old age did no better in shared worlds than those without: ahead in 16 of 29 and 16 of 28.
 
 **Evidence:** strong for turnover. Weak on competition: only a large advantage would have shown.
+
+## F17. Ground that wears out ends camping and makes families travel
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/worn-ground`
+
+In the default world with old age, eating was made to lower a square's growth rate, with slow recovery. When recovery took 1,000 ticks or more, packed clusters and large energy stores disappeared. Families moved 15 to 24 squares in 1,000 ticks, against 9 without wear, and crowded places shifted over time. It costs population size (381 creatures down to 109 at the slowest recovery) and survival (20 to 31 of 40, against 36).
+
+It looks like drifting, not travel towards better ground. Populations that evolved on worn ground were no better there than ones that hadn't: ahead in 81 of 160 shared worlds.
+
+**Evidence:** strong for travel and the end of camping. Moderate for no adaptation: a small advantage could have been missed, and runs lasted 20,000 ticks (see F8).

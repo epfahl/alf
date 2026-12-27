@@ -44,7 +44,7 @@ Change how food comes back. By default, each square without food grows some with
 - **A rate for each square:** built, as a random Gaussian field, and part of the default world (`world.fertility`). Strong variation, now the default, makes creatures camp on the best ground; mild variation changes little by itself (F11).
 - **Decay:** built (`world.food_decay`). Without it, any ground nobody visits fills up in the end, however barren. With it, each square settles at a level set by its fertility, and worlds start at that level.
 - **Growth from neighbors:** not tried. The chance rises with the number of neighboring squares that have food. Food then forms patches, and an area can be eaten bare, so camping wouldn't pay for long. It needs a small base chance everywhere, or food could disappear for good.
-- **Ground that wears out:** built (`world.wear`, off by default). Each piece of food eaten lowers that square's fertility, which recovers slowly, over a lifespan or longer. Rich ground then can't be camped on for good, and creatures must move on or starve. Nobody is told to migrate; the pressure comes from what they do to the ground themselves.
+- **Ground that wears out:** built (`world.wear`, off by default). Each piece of food eaten lowers that square's fertility, which recovers slowly, over a lifespan or longer. Rich ground then can't be camped on for good, and creatures must move on or starve. Nobody is told to migrate; the pressure comes from what they do to the ground themselves. Tested: it ends camping, and families drift much farther, but don't yet head for better ground (F17).
 - **Rates that change over time,** like seasons, or fertile regions that drift: not tried.
 - **Costlier living or less energy per food:** not tried. By F10, this is more likely to demand skill than a lower rate is.
 
@@ -295,7 +295,7 @@ Status: open | Created: 2026-12-27
 
 Storing energy is free and unlimited, so creatures boxed in on rich ground pile up hundreds. When space opens, one of them can split several times in a row, which may let wealth and location matter more than a good network.
 
-Give stored energy a cost. For example, moving could cost more the more a creature carries: `move_cost * (1 + energy / 100)`. An action adds as much fatigue as it costs, so heavy creatures would also be slower with no extra rule. With 500 energy, a move would cost 6 and take three ticks of rest to recover from.
+Give stored energy a cost. For example, moving could cost more the more a creature carries: `move_cost * (1 + energy / 100)`. An action adds as much fatigue as it costs, so heavy creatures would also be slower with no extra rule. With 500 energy, a move would cost 6 and take three ticks of rest to recover from. The shape is open: `(1 + energy / 100)^exponent`, with 1 for linear and less for a gentler cost. Try 1 first, then 0.75 and 0.5.
 
 - It is a trade-off, not a punishment: reserves are also what carries a creature across barren ground. That matters most once ground wears out (#4).
 - It doesn't affect a creature that never moves. A cost per tick for storing energy would.
