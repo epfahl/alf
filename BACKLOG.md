@@ -56,10 +56,10 @@ Replace the sensors for food ahead, left, and right with one number: how strongl
 - **Saturation.** The input should level off, for example `S / (S + K)`, where `S` is the total smell and `K` sets the halfway point. Inside a large cluster the smell is then strong and nearly even, which gives little direction. That is a real confusion, and fine to leave in.
 - **Noticing change.** Climbing needs a comparison with the last tick. Three ways to get it, from least to most built in:
   1. **Let it emerge.** The network can already do this, because a signal takes one tick to pass through a hidden neuron. If smell feeds "move forward" directly with weight +1, and also through a hidden neuron with weight -1, the second path subtracts the previous smell from the current one. But the hidden neuron passes on only fired or not, so the effect is weak. With the hidden neuron's bias at -0.5, the output's bias at 0, no other connections, and a smell of 0.5 now, the creature moves 54% of the time if the smell was 0.45 a tick ago, and 46% if it was 0.55.
-  2. **A neuron type that adapts:** it responds to its input minus its own recent average. This is close to what bacteria do, and would work for any input. `SPEC.md` lists richer neuron types as a later layer.
+  2. **A neuron type that adapts:** it keeps a slow running average of its input and responds to the difference from it. How fast the average moves could be inherited and mutate, so that evolution sets how long the memory lasts. Bacteria and many sensory neurons work much like this. It is a general building block, not tied to smell. `SPEC.md` lists richer neuron types as a later layer.
   3. **An input for the change in smell since the last tick.** It helps only if scaled up, for example to relative change: the raw change of 0.05 in the example gives 55% and 45%, no better than the first way.
 
-  Start with the first. Try the others if climbing doesn't evolve.
+  Start with the first. If climbing doesn't evolve, try the second. The third hands creatures the answer, so it is mainly useful as a comparison.
 
 To test: smell alone against today's directional sensors, then against the other ways of noticing change if needed.
 
@@ -73,7 +73,7 @@ The old `boids` simulations made flocks from three local rules: don't crowd, fac
 
 - **Sensing.** A smell that every creature gives off, separate from the smell of food and built the same way (#5). It is already a combined measure of everyone nearby, which suits boids, where each one responds to the average of its neighbors.
 - **Crowding and staying near** could both come from its strength: turn back when it weakens, turn away when it gets too strong.
-- **Moving together** could come from its change over time, a kind of velocity sense. If a creature moves and the smell stays the same, its neighbors are probably moving with it. The change shows whether others are getting closer or farther, but not in which direction, so a creature would have to turn and try. If that isn't enough, add the neighbors' average facing, relative to its own, as an input.
+- **Moving together** could come from its change over time, a kind of velocity sense. If a creature moves and the smell stays the same, its neighbors are probably moving with it. The change shows whether others are getting closer or farther, but not in which direction, so a creature would have to turn and try. Climbing the smell leads toward the flock, mostly toward its nearest members, since they smell strongest. Don't add an input for which way neighbors face: the point is to see whether flocking emerges from simpler parts.
 - **Reasons to group.** Others nearby may mean food nearby. Successors start next to each other, so neighbors are often relatives.
 - **Reasons to flee.** There are no predators, because creatures can't harm each other. Attacking or eating another creature would have to be added first, with energy passing between creatures. `SPEC.md` lists such transfers as a later layer.
 - **How to tell.** Compare the spacing and facing of neighbors with what chance gives, and with creatures that can't sense each other.
@@ -148,6 +148,6 @@ Status: open | Created: 2026-12-27
 
 Give the world lasting features that differ from place to place. The first is fertility, a growth rate for each cell (#4). Later, add regions that creatures can't enter, such as walls and mountains, so that they must find their way around to food and other things that attract them.
 
-- **Walls and smell.** If smell passes through walls, the strongest smell can lead to a dead end, and a creature must move away from it to get around. If smell goes around walls, following it leads to the food. The first is simpler and harder on creatures; the second needs smell to spread from square to square.
+- **Walls and smell.** If smell passes through walls, the strongest smell can lead to a dead end, and a creature must move away from it to get around. If smell goes around walls, following it leads to the food. Start with smell passing through: it is simpler to build and harder on creatures. The other way needs smell to spread from square to square.
 - **Sensing walls.** Bumping into one would cost energy, like moving into an occupied square. Creatures may need an input for whether the square ahead is blocked, or could notice that their smell didn't change.
 - **Making it.** Generate the terrain from the run's seed, with its settings in the configuration.

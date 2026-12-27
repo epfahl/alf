@@ -20,6 +20,7 @@ When a decision changes, update the file that covers it in the same change.
 
 ## Conventions
 
+- The core question is whether complex behavior can emerge from simple building blocks. Add general mechanisms (kinds of neurons, ways to mutate, pressures from the world), not inputs or rules that hand creatures a behavior.
 - Version 1 is built. Add later layers one at a time, only when asked, and test each in `experiments/`.
 - Tunable numbers live in configuration structs passed as values, not in module constants.
 - All randomness comes from the run's seed. Never loop over a `HashMap` or `HashSet` in the simulation.
