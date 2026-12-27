@@ -18,7 +18,7 @@ pub enum Cause {
     Split,
     /// Passing from a splitting creature to its two successors. Sums to zero.
     Inherit,
-    /// Writes off the balance, at or below 0, of a creature that starved.
+    /// Writes off what a creature had when it died: at or below 0 if it starved.
     Death,
 }
 
@@ -121,8 +121,10 @@ pub struct TickStats {
     /// New creatures: two for every split.
     pub births: usize,
     pub splits: usize,
-    /// Creatures that starved. A creature that splits is not counted as a death.
+    /// Creatures that starved or died of age. A creature that splits is not counted.
     pub deaths: usize,
+    /// The deaths that were from age.
+    pub deaths_of_age: usize,
     /// Energy held by all creatures.
     pub energy: f64,
     pub energy_changes: ByCause,

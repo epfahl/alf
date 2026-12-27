@@ -87,6 +87,8 @@ fn survival(config: &Config, seed: u64, genomes: Vec<Genome>, limit: u64) -> Sur
     let mut no_splits = config.clone();
     no_splits.splitting.never_at = 1e300;
     no_splits.splitting.always_at = 2e300;
+    // Only starving should end a life here.
+    no_splits.lifespan = None;
     let mut lifetimes: Vec<u64> =
         follow(no_splits, seed, genomes.clone(), limit).into_iter().map(|(tick, _)| tick).collect();
     lifetimes.resize(count, limit);

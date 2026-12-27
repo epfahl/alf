@@ -246,6 +246,31 @@ fn food_starts_and_stays_at_its_settled_level() {
 }
 
 #[test]
+fn lifespans_follow_the_weibull_curve() {
+    for shape in [1.0, 3.0] {
+        let mut config = small(2000);
+        config.energy.start = 1e6;
+        config.splitting.never_at = 1e300;
+        config.splitting.always_at = 2e300;
+        config.lifespan = Some(LifespanConfig { scale: 200.0, shape });
+        config.validate().unwrap();
+        let mut world = World::new(config, 5);
+        let mut held = world.stats().energy;
+        for age in 1..=400 {
+            world.step();
+            let stats = world.stats();
+            assert_eq!(stats.deaths, stats.deaths_of_age);
+            assert!((stats.energy - held - stats.energy_changes.total()).abs() < 1e-3);
+            held = stats.energy;
+            let expected = (-(f64::from(age) / 200.0).powf(shape)).exp();
+            let alive = world.creatures().len() as f64 / 2000.0;
+            assert!((alive - expected).abs() < 0.04, "shape {shape}, age {age}: {alive} {expected}");
+        }
+        assert!(world.take_ended().iter().all(|e| e.end == Some(End::OldAge)));
+    }
+}
+
+#[test]
 fn a_tired_creature_must_rest() {
     let mut config = small(1);
     config.fatigue = Some(FatigueConfig::default());

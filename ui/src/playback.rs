@@ -68,6 +68,9 @@ impl Playback {
             };
             self.note = Some(match self.selected {
                 Some(next) => format!("{} split at tick {tick}. Now following {next}.", ended.id),
+                None if ended.end == Some(End::OldAge) => {
+                    format!("{} died of old age at tick {tick}.", ended.id)
+                }
                 None => format!("{} starved at tick {tick}.", ended.id),
             });
         }

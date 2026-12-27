@@ -101,6 +101,14 @@ The limit makes creatures rest more and spend less energy, and most populations 
 - The split costs 10 energy, and each of the two creatures gets half of the rest: `(E - 10) / 2`. Since `E` is above 80, each gets more than 35.
 - One of the two creatures takes the original square; the other takes a free neighboring square chosen at random.
 
+### Old age (optional)
+Off by default. With `lifespan` set, a creature can also die of age, so that one with plenty of food but no room to split doesn't live forever.
+
+- Lifetimes follow a Weibull distribution: a creature that never starves or splits lives to at least age `a` with probability `exp(-(a / scale)^shape)`. At `shape` 1, the chance of dying is the same at every age. Above 1, it rises with age.
+- Age counts from the split that made the creature, so both successors start at 0.
+- One pair of settings applies to every creature. Creatures don't sense their age, and it isn't inherited.
+- The energy a creature held when it died is lost.
+
 ### Mutation, at each split, separately for each of the two creatures
 - Each possible connection has a 1% chance of being redrawn by the same rule used at the start (absent with high probability, otherwise +1 or -1). Drawing -1, 0, +1 with equal chance would push networks toward being two-thirds connected, which removes most differences in path length.
 - Each bias gains Gaussian noise with standard deviation 0.1.
@@ -124,7 +132,7 @@ No learning during life. Weights and biases are fixed from birth to death.
 
 ## What to record
 - Per tick: number of creatures, amount of food, births, splits, deaths, total energy by cause, and actions that failed because the creature was too tired. A split ends one creature and starts two; it counts as two births and no death.
-- Per creature: parent, birth tick, the tick it ended and whether it starved or split, genome.
+- Per creature: parent, birth tick, the tick it ended and whether it starved, died of age, or split, genome.
 - Action counts, split by what the creature sensed: how often creatures eat with and without food on their square, and how often they move forward with and without food ahead.
 - For a sample of creatures every so often: the shortest path from each input to each action, and the number of neurons and connections.
 - A random seed for each run, so that any run can be repeated exactly. All randomness, including random orderings, comes from this seed. Never loop over a standard Rust `HashMap` or `HashSet`, whose order varies between runs; use ordered collections.

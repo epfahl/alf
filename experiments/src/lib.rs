@@ -144,7 +144,7 @@ pub fn evolve(config: &Config, seed: u64, sample_at: &[u64]) -> Evolved {
 }
 
 /// Evenly spaced living creatures, repeating some if there are too few.
-fn sample(world: &World) -> Vec<Genome> {
+pub fn sample(world: &World) -> Vec<Genome> {
     let living = world.creatures();
     (0..SAMPLE).map(|i| living[i * living.len() / SAMPLE].genome.clone()).collect()
 }
@@ -277,6 +277,7 @@ fn lifetime(config: &Config, seed: u64, genomes: Vec<Genome>, limit: u64) -> u64
     let mut config = config.clone();
     config.splitting.never_at = 1e300;
     config.splitting.always_at = 2e300;
+    config.lifespan = None;
     let mut world = World::with_genomes(config, seed, genomes);
     while world.tick() < limit && world.creatures().len() > count / 2 {
         world.step();

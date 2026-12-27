@@ -80,6 +80,7 @@ impl Creature {
 #[serde(rename_all = "snake_case")]
 pub enum End {
     Starved,
+    OldAge,
     Split,
 }
 
@@ -243,7 +244,7 @@ impl World {
         self.update_networks();
         self.carry_out_actions();
         self.charge_costs();
-        self.remove_starved();
+        self.remove_dead();
         self.split();
         self.decay_food();
         self.grow_food();
@@ -332,12 +333,20 @@ impl World {
         }
     }
 
-    fn remove_starved(&mut self) {
+    fn remove_dead(&mut self) {
         // Backwards, so that filling a gap from the end never skips a creature.
         for i in (0..self.creatures.len()).rev() {
-            if self.creatures[i].energy > 0.0 {
+            let age = self.tick - self.creatures[i].birth_tick;
+            let end = if self.creatures[i].energy <= 0.0 {
+                End::Starved
+            } else if let Some(lifespan) = &self.config.lifespan
+                && self.rng.random::<f64>() < lifespan.chance_of_death(age)
+            {
+                self.stats.deaths_of_age += 1;
+                End::OldAge
+            } else {
                 continue;
-            }
+            };
             self.change_energy(i, Cause::Death, -self.creatures[i].energy);
             let creature = self.creatures.swap_remove(i);
             self.squares[creature.position].creature = None;
@@ -345,7 +354,7 @@ impl World {
                 self.squares[moved.position].creature = Some(i);
             }
             self.stats.deaths += 1;
-            self.ended.push(record(&creature, Some((self.tick, End::Starved))));
+            self.ended.push(record(&creature, Some((self.tick, end))));
         }
     }
 

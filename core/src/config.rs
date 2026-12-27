@@ -13,6 +13,8 @@ pub struct Config {
     pub mutation: MutationConfig,
     /// On by default. In JSON, `"fatigue": null` turns it off.
     pub fatigue: Option<FatigueConfig>,
+    /// Death from old age. Off if `None`, and then creatures only die by starving.
+    pub lifespan: Option<LifespanConfig>,
 }
 
 /// Everything needed to repeat a run.
@@ -121,6 +123,32 @@ pub struct FatigueConfig {
     pub exhausted_recovery: f64,
 }
 
+/// Weibull lifetimes: a creature that never starves or splits lives to at least age `a`
+/// with probability `exp(-(a / scale)^shape)`. Age counts from the split that made it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct LifespanConfig {
+    /// The age, in ticks, that 37% live to.
+    pub scale: f64,
+    /// At 1, the chance of dying is the same at every age. Above 1, it rises with age.
+    pub shape: f64,
+}
+
+impl LifespanConfig {
+    /// Chance that a creature alive at the end of the last tick dies on the tick that
+    /// brings it to this age.
+    pub fn chance_of_death(&self, age: u64) -> f64 {
+        let hazard = |age: u64| (age as f64 / self.scale).powf(self.shape);
+        1.0 - (hazard(age.saturating_sub(1)) - hazard(age)).exp()
+    }
+}
+
+impl Default for LifespanConfig {
+    fn default() -> Self {
+        Self { scale: 2000.0, shape: 3.0 }
+    }
+}
+
 impl Default for FatigueConfig {
     fn default() -> Self {
         Self { max: 10.0, rest_recovery: 2.0, exhausted_recovery: 1.0 }
@@ -136,6 +164,7 @@ impl Default for Config {
             splitting: SplittingConfig::default(),
             mutation: MutationConfig::default(),
             fatigue: Some(FatigueConfig::default()),
+            lifespan: None,
         }
     }
 }
@@ -256,6 +285,10 @@ impl Config {
                     f.max >= dearest && f.max > 0.0 && f.rest_recovery > 0.0 && f.exhausted_recovery > 0.0
                 }),
                 "fatigue.max must cover every action, and both recoveries must be above 0",
+            ),
+            (
+                self.lifespan.as_ref().is_none_or(|l| l.scale > 0.0 && l.shape > 0.0),
+                "lifespan.scale and lifespan.shape must be above 0",
             ),
         ];
         match rules.iter().find(|(ok, _)| !ok) {

@@ -209,6 +209,9 @@ A running list of the parts the world is made of, like the systems in a video ga
 | Space: one creature to a square, a world that wraps around | built |
 | Fertile and barren ground | built, #4 |
 | Food that decays | built, #4 |
+| Old age (optional) | built |
+| Food left by the dead | #18 |
+| Sensing age, inherited lifespans | #19 |
 | Food that spreads, seasons | #4 |
 | Smells and their gradients | #5 |
 | Creatures sensing each other | #6 |
@@ -262,3 +265,23 @@ Let mutations add and remove neurons, inputs, and outputs, so that offspring can
 - **A cost for size.** Charge energy for each neuron, and perhaps each connection. Otherwise nothing holds back useless growth.
 - **Small steps.** A new neuron should change behavior little at first, for example by starting with no outgoing connections or by being placed in the middle of an existing one.
 - **Ids.** The genome already stores neurons as lists with ids. A new neuron needs an id that is unique in its world, so that relatives can still be compared (#8).
+
+## 18. The dead leave food behind
+
+Status: open | Created: 2026-12-27
+
+When a creature dies of age, the energy it held is lost. Leave it behind as food instead, on its square and those around it. A creature with 100 energy is worth ten pieces of food. This matters only once creatures can die with energy left, as with old age.
+
+- Energy would then pass between creatures, a first step towards food chains (#6).
+- A death in a packed clump would feed the neighbors, and open a square to split into.
+- Smell (#5) would point to the dead with no extra rule.
+- To decide: whether all the energy is returned or only a share, and what happens when the squares around already have food. Each square holds one piece today.
+
+## 19. Sensing age, and lifespans that evolve
+
+Status: open | Created: 2026-12-27
+
+Lifespans are the same for every creature, and creatures can't sense their age. Two later steps:
+
+- **Age as an input,** like energy and fatigue. Something like an age-related drive to eat or to reproduce could emerge. Reproduction isn't a choice today: splitting happens by chance above an energy level, if there is room. So an old creature could only prepare for it, by eating more or moving to where there is room. Splitting as an action (#1) would let age affect it directly.
+- **Lifespan as an inherited trait.** It needs a cost for living longer, or evolution will probably just push it upward.

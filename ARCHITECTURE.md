@@ -52,7 +52,7 @@ Each run writes to its own folder under `runs/`, which git ignores:
 |---|---|
 | `run.json` | Configuration, seed, number of ticks, and the git commit of the code that ran it |
 | `ticks.jsonl` | One line per tick: the per-tick numbers and action counts in `SPEC.md` |
-| `creatures.jsonl` | One line per creature: id, parent, original ancestor, birth tick, end tick, how it ended (starved or split), genome |
+| `creatures.jsonl` | One line per creature: id, parent, original ancestor, birth tick, end tick, how it ended (starved, died of age, or split), genome |
 | `networks.jsonl` | For sampled creatures: shortest input-to-action paths, neuron and connection counts |
 
 ### What to commit
