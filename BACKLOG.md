@@ -43,7 +43,7 @@ Change how food comes back. This is the simplest way to make the world more host
 Today each square without food grows some with the same chance per tick (0.002), wherever it is and whatever is around it. Ideas, from simplest:
 
 - **A lower rate everywhere.** Only a changed setting.
-- **A rate for each cell.** Every cell keeps its own chance of growing food while it has none, so some regions are fertile and others barren. Rates could also change over time, like seasons.
+- **A rate for each cell** (a first kind of terrain, see #12). Every cell keeps its own chance of growing food while it has none, so some regions are fertile and others barren. Rates could also change over time, like seasons.
 - **Growth from neighbors.** The chance rises with the number of neighboring squares that have food. Food then forms patches, and an area can be eaten bare. It needs a small base chance everywhere, or food could disappear for good.
 
 ## 5. Smelling food from a distance
@@ -52,13 +52,16 @@ Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
 Replace the sensors for food ahead, left, and right with one number: how strongly food smells on the creature's own square. A creature must find its way by moving and noticing whether the smell gets stronger. Bacteria do this: they keep going while things improve and turn when they don't. "Food here" stays, since it tells a creature when to eat. Comes after #4, because smell matters most when food is sparse or patchy.
 
-- **Strength.** Each piece of food adds to the smell, less with distance `r`. The first idea is `1/r`, since the world is two-dimensional.
-- **Range.** `1/r` fades so slowly that distant food can drown out nearby food. With food on half the squares of a 100 x 100 world, all of it together adds up to about 170, and one piece on the next square adds 1. A faster decline or a cutoff keeps smell local.
+- **Strength.** Each piece of food adds `1/r^2` to the smell at distance `r`, with some fixed amount at `r` = 0. The first idea was `1/r`, but it fades so slowly that distant food drowns out nearby food. With food on half the squares of a 100 x 100 world, all of it adds up to about 170 under `1/r` and about 14 under `1/r^2`, while one piece on the next square adds 1 under either. With food on 5% of squares, the totals are about 17 and 1.4.
 - **Saturation.** The input should level off, for example `S / (S + K)`, where `S` is the total smell and `K` sets the halfway point. Inside a large cluster the smell is then strong and nearly even, which gives little direction. That is a real confusion, and fine to leave in.
-- **Remembering the last smell.** Climbing needs a comparison with the previous tick. A neuron connected to itself does keep a memory, but only fired or not, and it fades at random: with bias -0.5 and weight +1, it repeats its last state 88% of the time. One step changes the smell only slightly, so that is probably too coarse.
-- **So probably add a second input: the change in smell since the last tick.** One connection from it to "move forward" could then be enough to climb. Relative change is better than absolute, so that it works in both weak and strong smells.
+- **Noticing change.** Climbing needs a comparison with the last tick. Three ways to get it, from least to most built in:
+  1. **Let it emerge.** The network can already do this, because a signal takes one tick to pass through a hidden neuron. If smell feeds "move forward" directly with weight +1, and also through a hidden neuron with weight -1, the second path subtracts the previous smell from the current one. But the hidden neuron passes on only fired or not, so the effect is weak. With the hidden neuron's bias at -0.5, the output's bias at 0, no other connections, and a smell of 0.5 now, the creature moves 54% of the time if the smell was 0.45 a tick ago, and 46% if it was 0.55.
+  2. **A neuron type that adapts:** it responds to its input minus its own recent average. This is close to what bacteria do, and would work for any input. `SPEC.md` lists richer neuron types as a later layer.
+  3. **An input for the change in smell since the last tick.** It helps only if scaled up, for example to relative change: the raw change of 0.05 in the example gives 55% and 45%, no better than the first way.
 
-To test: strength alone, strength and change, and today's directional sensors, against each other.
+  Start with the first. Try the others if climbing doesn't evolve.
+
+To test: smell alone against today's directional sensors, then against the other ways of noticing change if needed.
 
 ## 6. Creature interaction
 
@@ -68,7 +71,9 @@ Nothing about interaction has been explored yet. Creatures only block each other
 
 The old `boids` simulations made flocks from three local rules: don't crowd, face the way your neighbors face, and stay near them. There the rules were written by hand. Here the question is whether anything like them emerges, shaped by finding food and avoiding danger.
 
-- **Sensing.** A smell that every creature gives off, separate from the smell of food and built the same way (#5), covers crowding and staying near. Facing the same way also needs a sense of which way neighbors face.
+- **Sensing.** A smell that every creature gives off, separate from the smell of food and built the same way (#5). It is already a combined measure of everyone nearby, which suits boids, where each one responds to the average of its neighbors.
+- **Crowding and staying near** could both come from its strength: turn back when it weakens, turn away when it gets too strong.
+- **Moving together** could come from its change over time, a kind of velocity sense. If a creature moves and the smell stays the same, its neighbors are probably moving with it. The change shows whether others are getting closer or farther, but not in which direction, so a creature would have to turn and try. If that isn't enough, add the neighbors' average facing, relative to its own, as an input.
 - **Reasons to group.** Others nearby may mean food nearby. Successors start next to each other, so neighbors are often relatives.
 - **Reasons to flee.** There are no predators, because creatures can't harm each other. Attacking or eating another creature would have to be added first, with energy passing between creatures. `SPEC.md` lists such transfers as a later layer.
 - **How to tell.** Compare the spacing and facing of neighbors with what chance gives, and with creatures that can't sense each other.
@@ -136,3 +141,13 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 - **Separate from other smells,** so that a creature can tell a signal from food.
 
 `SPEC.md` lists signaling as a later layer. Best after #5 and #6.
+
+## 12. Terrain
+
+Status: open | Created: 2026-12-27
+
+Give the world lasting features that differ from place to place. The first is fertility, a growth rate for each cell (#4). Later, add regions that creatures can't enter, such as walls and mountains, so that they must find their way around to food and other things that attract them.
+
+- **Walls and smell.** If smell passes through walls, the strongest smell can lead to a dead end, and a creature must move away from it to get around. If smell goes around walls, following it leads to the food. The first is simpler and harder on creatures; the second needs smell to spread from square to square.
+- **Sensing walls.** Bumping into one would cost energy, like moving into an occupied square. Creatures may need an input for whether the square ahead is blocked, or could notice that their smell didn't change.
+- **Making it.** Generate the terrain from the run's seed, with its settings in the configuration.
