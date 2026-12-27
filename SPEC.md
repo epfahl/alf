@@ -64,6 +64,9 @@ Sensors for food ahead, to the left, and to the right (0 or 1) can still be chos
 - Each neuron outputs 1 with probability `p = 1 / (1 + exp(-4 * (total + b)))`, where `total` is the sum of weight x incoming number and `b` is the bias.
 - The randomness is how creatures explore.
 
+### Senses wired in (optional)
+Off by default. With `network.input_to_hidden` set, for example to 1, each possible connection from an input to a hidden neuron exists with that chance, instead of the usual one. It applies at the start and whenever such a connection is redrawn, so mutation doesn't thin them out. Signs are still random.
+
 ### Neurons that adapt (optional)
 Off by default. Each neuron has a rate from 0 to 1 and keeps a running average of its total, which starts at 0 at birth. It fires according to `total - average + b`, and then the average moves toward the total by the rate: `average = rate * total + (1 - rate) * average`. So it gets used to what is steady and responds to change. At a rate of 0 it is an ordinary neuron.
 

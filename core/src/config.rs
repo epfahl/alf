@@ -116,6 +116,9 @@ pub struct NetworkConfig {
     pub hidden: usize,
     /// Average number of incoming connections per neuron in a random genome.
     pub mean_incoming: f64,
+    /// Chance that a connection from an input to a hidden neuron exists when it is drawn, at
+    /// the start or by mutation. `None` treats it like any other connection.
+    pub input_to_hidden: Option<f64>,
     /// Standard deviation of biases in a random genome.
     pub bias_sd: f64,
     /// The 4 in `p = 1 / (1 + exp(-4 * (total + b)))`.
@@ -262,6 +265,7 @@ impl Default for NetworkConfig {
             outputs: vec![Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat],
             hidden: 6,
             mean_incoming: 3.0,
+            input_to_hidden: None,
             bias_sd: 1.0,
             steepness: 4.0,
             adapting: 0.0,
@@ -343,6 +347,7 @@ impl Config {
                 "smell.range must not be negative, and smell.half must be above 0",
             ),
             (is_chance(self.mutation.connection_redraw), "mutation.connection_redraw must be 0 to 1"),
+            (self.network.input_to_hidden.is_none_or(is_chance), "network.input_to_hidden must be 0 to 1"),
             (is_chance(self.network.adapting), "network.adapting must be 0 to 1"),
             (
                 self.network.slowest_rate > 0.0 && self.network.slowest_rate <= 1.0,

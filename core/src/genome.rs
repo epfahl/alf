@@ -86,9 +86,11 @@ impl Genome {
         let exists = config.connection_chance(senders.len());
         self.connections.clear();
         for neuron in &self.neurons {
-            for &from in &senders {
+            for (i, &from) in senders.iter().enumerate() {
                 let weight = if rng.random_bool(chance) {
-                    draw_weight(exists, rng)
+                    let sensing = i < self.inputs.len() && neuron.action.is_none();
+                    let special = config.input_to_hidden.filter(|_| sensing);
+                    draw_weight(special.unwrap_or(exists), rng)
                 } else {
                     old.get(&(neuron.id, from)).copied()
                 };
@@ -191,6 +193,21 @@ mod tests {
             })
             .sum();
         assert!((mean - 30.0).abs() < 3.0, "{mean}");
+    }
+
+    #[test]
+    fn inputs_can_be_connected_to_every_hidden_neuron() {
+        let mut rng = Rng::seed_from_u64(5);
+        let network = NetworkConfig { input_to_hidden: Some(1.0), ..Default::default() };
+        let mut g = Genome::random(&network, &mut rng);
+        for _ in 0..200 {
+            g = g.mutated(&MutationConfig::default(), &network, &mut rng);
+        }
+        for hidden in g.neurons.iter().filter(|n| n.action.is_none()) {
+            for input in &g.inputs {
+                assert!(g.connections.iter().any(|c| c.0 == input.id && c.1 == hidden.id));
+            }
+        }
     }
 
     #[test]

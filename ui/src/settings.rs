@@ -37,6 +37,7 @@ struct Parked {
     lifespan: LifespanConfig,
     fatigue: FatigueConfig,
     large: LargeMutationConfig,
+    input_to_hidden: f64,
 }
 
 impl Settings {
@@ -48,6 +49,7 @@ impl Settings {
             lifespan: LifespanConfig::default(),
             fatigue: FatigueConfig::default(),
             large: LargeMutationConfig::default(),
+            input_to_hidden: 1.0,
         };
         Self { draft, message: None, defaults: Config::default(), parked }
     }
@@ -311,6 +313,20 @@ impl Settings {
             let meaning = "Average number of incoming connections per neuron.";
             let (incoming, d) = (&mut n.mean_incoming, n0.mean_incoming);
             number(ui, "Incoming connections", meaning, incoming, d, 0.0..=20.0, false);
+            let meaning = "On: connections from senses to hidden neurons have their own chance, at the start \
+                and when mutation redraws one. Off: they are like any other.";
+            let on = switch(
+                ui,
+                "Senses wired in",
+                meaning,
+                &mut n.input_to_hidden,
+                &mut parked.input_to_hidden,
+                &n0.input_to_hidden,
+            );
+            if let Some(chance) = on {
+                let meaning = "Chance that each sense connects to each hidden neuron. At 1 all do.";
+                number(ui, "Sense to hidden", meaning, chance, 1.0, 0.0..=1.0, false);
+            }
             let meaning = "Standard deviation of the biases.";
             number(ui, "Spread of biases", meaning, &mut n.bias_sd, n0.bias_sd, 0.0..=5.0, false);
             let meaning = "How sharply a neuron's chance of firing rises with its total input. Applies \
