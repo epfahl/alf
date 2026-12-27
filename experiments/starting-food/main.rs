@@ -17,7 +17,7 @@ fn main() {
     );
     for level in LEVELS {
         let mut config = base.clone();
-        config.world.starting_food = level;
+        config.world.starting_food = Some(level);
         let runs: Vec<_> = (1..=SEEDS).into_par_iter().map(|seed| (seed, run(&config, seed))).collect();
         for (seed, (half, extinct)) in &runs {
             output.row(&json!({

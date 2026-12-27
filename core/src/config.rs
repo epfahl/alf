@@ -33,10 +33,14 @@ pub struct WorldConfig {
     pub width: usize,
     pub height: usize,
     pub starting_creatures: usize,
-    /// Chance that a square has food at the start.
-    pub starting_food: f64,
+    /// Chance that a square has food at the start. If `None` (`null` in JSON), each square
+    /// starts at the level its own growth and decay lead to when nobody eats, so fertile
+    /// ground starts full and barren ground nearly empty.
+    pub starting_food: Option<f64>,
     /// Chance per tick that a square without food gains some, averaged over the squares.
     pub food_growth: f64,
+    /// Chance per tick that a piece of food disappears. At 0, food stays until it is eaten.
+    pub food_decay: f64,
     /// Makes growth differ from place to place. In JSON, `"fertility": null` makes it the
     /// same everywhere.
     pub fertility: Option<FertilityConfig>,
@@ -142,8 +146,9 @@ impl Default for WorldConfig {
             width: 100,
             height: 100,
             starting_creatures: 200,
-            starting_food: 0.8,
-            food_growth: 0.002,
+            starting_food: None,
+            food_growth: 0.006,
+            food_decay: 0.001,
             fertility: Some(FertilityConfig::default()),
         }
     }
@@ -151,7 +156,7 @@ impl Default for WorldConfig {
 
 impl Default for FertilityConfig {
     fn default() -> Self {
-        Self { correlation_length: 12.0, log_sd: 1.0 }
+        Self { correlation_length: 12.0, log_sd: 2.0 }
     }
 }
 
@@ -226,8 +231,9 @@ impl Config {
                 self.world.starting_creatures <= self.world.width * self.world.height,
                 "more starting creatures than squares",
             ),
-            (is_chance(self.world.starting_food), "world.starting_food must be 0 to 1"),
+            (self.world.starting_food.is_none_or(is_chance), "world.starting_food must be 0 to 1"),
             (is_chance(self.world.food_growth), "world.food_growth must be 0 to 1"),
+            (is_chance(self.world.food_decay), "world.food_decay must be 0 to 1"),
             (
                 self.world.fertility.as_ref().is_none_or(|f| f.correlation_length > 0.0 && f.log_sd >= 0.0),
                 "fertility.correlation_length must be above 0, and fertility.log_sd must not be negative",

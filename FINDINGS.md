@@ -10,7 +10,7 @@ Rules for this file:
 - **Say how strong the evidence is,** and include results that showed nothing.
 - **Say where it came from:** a committed program and the commit it ran on.
 
-Two worlds are mentioned below. The **original world** is `experiments/original-config.json`, with no fatigue. The **default world** has fatigue, as of commit `59fcf5b`: even ground, and food on 60% of squares at the start. The default has since changed to uneven ground and 80%.
+Two worlds are mentioned below. The **original world** is `experiments/original-config.json`, with no fatigue. The **default world** has fatigue, as of commit `59fcf5b`: even ground, and food on 60% of squares at the start. The default has since changed twice: to uneven ground and 80%, then to more strongly uneven ground where food also decays (F14).
 
 Uneven ground is a random Gaussian field for the logarithm of the growth rate. F11 to F13 call its two settings "patch size" and "contrast". They are now `correlation_length` and `log_sd`; nothing has a fixed size.
 
@@ -119,3 +119,11 @@ Status: holds | Date: 2026-12-27 | Source: `alf sweep --seeds 200 --ticks 5000` 
 With patch size 12, 168 of 200 populations survived 5,000 ticks with 60% starting food, and 196 with 80%. With patch size 5, 166 and 194.
 
 **Evidence:** strong.
+
+## F14. Decay and strong contrast make lasting barren areas, at some cost in survival
+
+Status: holds | Date: 2026-12-27 | Source: `alf sweep`, at the commit that added `food_decay`
+
+Settings: `log_sd` 2, correlation length 12, and worlds that start at their settled level of food. With growth 0.002 and decay 0.001, 12 of 100 populations survived 5,000 ticks. With growth 0.004, 52 did, and with 0.006, 82. Less decay also helps: at growth 0.002, 49 survived with decay 0.0002. Growth 0.006 with decay 0.001 is now the default; there, 165 of 200 survived 20,000 ticks.
+
+**Evidence:** strong for survival. How creatures behave in this world has not been studied yet.

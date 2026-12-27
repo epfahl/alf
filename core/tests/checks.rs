@@ -87,7 +87,8 @@ fn actions_cost_what_the_spec_says() {
     ];
     for (action, cost) in cases {
         let mut config = small(1);
-        config.world.starting_food = 0.0;
+        config.world.starting_food = Some(0.0);
+        config.world.food_decay = 0.0;
         config.world.food_growth = 0.0;
         let mut world = World::with_genomes(config, 1, vec![single_minded(action)]);
         world.step();
@@ -98,7 +99,8 @@ fn actions_cost_what_the_spec_says() {
 #[test]
 fn eating_removes_the_food_and_gives_its_energy() {
     let mut config = small(1);
-    config.world.starting_food = 1.0;
+    config.world.starting_food = Some(1.0);
+    config.world.food_decay = 0.0;
     config.world.food_growth = 0.0;
     let mut world = World::with_genomes(config, 1, vec![single_minded(Some(Action::Eat))]);
     let before = world.stats().food;
@@ -170,7 +172,9 @@ fn squares_and_creatures_agree() {
 fn food_grows_at_the_configured_rate() {
     let mut config = small(0);
     config.world.fertility = None;
-    config.world.starting_food = 0.05;
+    config.world.starting_food = Some(0.05);
+    config.world.food_decay = 0.0;
+    config.world.food_growth = 0.002;
     let mut total = 0;
     for seed in 0..100 {
         let mut world = World::new(config.clone(), seed);
@@ -187,7 +191,9 @@ fn food_grows_at_the_configured_rate() {
 #[test]
 fn food_grows_in_proportion_to_fertility() {
     let mut config = small(0);
-    config.world.starting_food = 0.0;
+    config.world.starting_food = Some(0.0);
+    config.world.food_decay = 0.0;
+    config.world.food_growth = 0.002;
     config.world.fertility = Some(FertilityConfig { correlation_length: 4.0, log_sd: 1.0 });
     config.validate().unwrap();
     // Food in squares grouped by fertility, against what independent growth gives.
@@ -206,6 +212,36 @@ fn food_grows_in_proportion_to_fertility() {
     }
     for (food, expected) in groups {
         assert!(expected > 1000.0 && (food / expected - 1.0).abs() < 0.03, "{groups:?}");
+    }
+}
+
+#[test]
+fn food_starts_and_stays_at_its_settled_level() {
+    let config = small(0);
+    assert!(config.world.starting_food.is_none() && config.world.food_decay > 0.0);
+    // Squares grouped by the level they should settle to: food at the start, food after
+    // 3,000 ticks, and what is expected.
+    let mut groups = [[0.0; 3]; 3];
+    for seed in 0..40 {
+        let mut world = World::new(config.clone(), seed);
+        let mut record = |world: &World, column: usize| {
+            for position in 0..world.squares().len() {
+                let level = world.settled_food_at(position);
+                let group = &mut groups[[0.1, 0.5].iter().filter(|&&l| level > l).count()];
+                group[column] += world.food_at(position);
+                group[2] += level / 2.0;
+            }
+        };
+        record(&world, 0);
+        for _ in 0..3000 {
+            world.step();
+        }
+        record(&world, 1);
+    }
+    for [start, later, expected] in groups {
+        assert!(expected > 1000.0, "{groups:?}");
+        assert!((start / expected - 1.0).abs() < 0.05, "{groups:?}");
+        assert!((later / expected - 1.0).abs() < 0.05, "{groups:?}");
     }
 }
 

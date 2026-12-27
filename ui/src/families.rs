@@ -116,7 +116,13 @@ mod tests {
 
     #[test]
     fn families_follow_descent_and_restart_when_one_is_left() {
-        let mut world = World::new(Config::default(), 3);
+        // On even ground one family soon takes over.
+        let mut config = Config::default();
+        config.world.fertility = None;
+        config.world.starting_food = Some(0.6);
+        config.world.food_growth = 0.002;
+        config.world.food_decay = 0.0;
+        let mut world = World::new(config, 3);
         let mut families = Families::new(&world);
         let mut restarts = 0;
         for _ in 0..6000 {

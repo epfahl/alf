@@ -34,10 +34,9 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 - 100 x 100 grid, edges wrap around.
 - Each square holds at most one food item and at most one creature.
 - Each creature faces one of four directions, chosen at random at birth. Neighboring squares are the 4 that share an edge.
-- At the start, each square has food with probability 0.8. This matters: random creatures are poor at finding food, and most populations die out in the first few thousand ticks if they start with too little (findings F1 and F13).
-- Each tick, every square without food gains food with a small probability, 0.002 on average.
-- Some ground is more fertile. The logarithm of a square's growth rate is a random Gaussian field, new for each world: standard deviation 1, and correlation `exp(-r^2 / (2 * L^2))` between squares a distance `r` apart, with correlation length `L` = 12. Rates are scaled so that their average over the world is exactly 0.002. The field wraps around like the world. `"fertility": null` in the world's configuration makes growth the same everywhere.
-- Starting food doesn't depend on fertility.
+- Each tick, every piece of food disappears with probability 0.001 (`food_decay`). Then every square without food gains some with a small probability, 0.006 on average (`food_growth`).
+- At the start, each square has food with the probability it would settle to if nobody ate: `g / (g + d - g * d)`, where `g` is its own growth rate and `d` is the decay rate. Setting `starting_food` to a number gives every square that probability instead.
+- Some ground is more fertile. The logarithm of a square's growth rate is a random Gaussian field, new for each world: standard deviation 2 (`log_sd`), and correlation `exp(-r^2 / (2 * L^2))` between squares a distance `r` apart, with correlation length `L` = 12. Rates are scaled so that their average over the world is exactly 0.006. The field wraps around like the world. `"fertility": null` in the world's configuration makes growth the same everywhere.
 
 ### Inputs (6)
 1. Food on this square (0 or 1)
@@ -71,7 +70,7 @@ Language: Rust. See `ARCHITECTURE.md` for how the code is organized and how runs
 3. Actions are carried out in random order. Moving into an occupied square fails but still costs energy and adds fatigue. An action the creature is too tired for isn't tried.
 4. Costs are charged, fatigue rises for those that acted and falls for those that waited, and dead creatures are removed.
 5. In random order, each creature with a free neighboring square may split (see Splitting).
-6. Food grows.
+6. Food decays, then grows.
 
 ### Energy
 | Event | Change |

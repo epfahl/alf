@@ -143,7 +143,10 @@ impl World {
             ended: Vec::new(),
             config,
         };
-        world.add_food(world.config.world.starting_food);
+        match world.config.world.starting_food {
+            Some(chance) => world.add_food(chance),
+            None => world.add_settled_food(),
+        }
         for genome in genomes {
             let position = loop {
                 let position = world.rng.random_range(0..size);
@@ -215,6 +218,18 @@ impl World {
         self.fertility.get(position).copied().unwrap_or(1.0)
     }
 
+    /// Chance per tick that this square gains food if it has none.
+    fn growth_at(&self, position: usize) -> f64 {
+        (self.config.world.food_growth * self.fertility_at(position)).min(1.0)
+    }
+
+    /// The share of time this square has food in the long run if nobody eats.
+    pub fn settled_food_at(&self, position: usize) -> f64 {
+        let growth = self.growth_at(position);
+        let stays_empty = (1.0 - growth) * (1.0 - self.config.world.food_decay);
+        if growth > 0.0 { growth / (1.0 - stays_empty) } else { 0.0 }
+    }
+
     /// 1 if the square has food, otherwise 0.
     pub fn food_at(&self, position: usize) -> f64 {
         f64::from(u8::from(self.squares[position].food.is_some()))
@@ -230,6 +245,7 @@ impl World {
         self.charge_costs();
         self.remove_starved();
         self.split();
+        self.decay_food();
         self.grow_food();
         self.count();
     }
@@ -423,6 +439,20 @@ impl World {
         self.stats.energy_changes.add(cause, amount);
     }
 
+    fn add_settled_food(&mut self) {
+        for square in 0..self.squares.len() {
+            if self.rng.random::<f64>() < self.settled_food_at(square) {
+                self.place_food(square);
+            }
+        }
+    }
+
+    fn decay_food(&mut self) {
+        for square in self.pick_squares(self.config.world.food_decay) {
+            self.squares[square].food = None;
+        }
+    }
+
     fn grow_food(&mut self) {
         let average = self.config.world.food_growth;
         if self.fertility.is_empty() {
@@ -432,7 +462,7 @@ impl World {
         let most = self.fertility.iter().copied().fold(0.0, f64::max);
         let highest = (average * most).min(1.0);
         for square in self.pick_squares(highest) {
-            let chance = (average * self.fertility[square]).min(1.0) / highest;
+            let chance = self.growth_at(square) / highest;
             if self.rng.random::<f64>() < chance {
                 self.place_food(square);
             }
