@@ -45,7 +45,7 @@ Three output neurons per action tied eating more closely to food, but those crea
 
 ## Studying evolved networks
 
-Four questions that build on each other.
+Four questions that build on each other. None is worth acting on yet: the world probably needs to be more hostile first, so that differences between networks matter more.
 
 ### When to look: detecting equilibrium
 
@@ -59,8 +59,8 @@ Runs often seem to settle into a steady number of creatures and amount of food. 
 
 Compare networks at one moment. There are two kinds of difference, and they can disagree:
 
-- **Wiring:** how many connections differ between two genomes, and by how much the biases differ. This is simple between relatives, because neurons keep their ids. Between unrelated creatures, hidden neuron 7 in one has nothing to do with hidden neuron 7 in the other, so the hidden neurons must be matched up first, or only inputs and outputs compared.
-- **Behavior:** give every network the same set of input sequences and compare how often each takes each action. This avoids the matching problem, and it ignores wiring that has no effect.
+- **Wiring:** while the inputs and neurons are fixed, a genome is a list of numbers of fixed length: one weight (-1, 0, or +1) for each possible connection, and one bias for each neuron. Two genomes can be compared entry by entry. This works well within a population once all its creatures descend from one starting creature, because each neuron then has the same origin in all of them. Between separate lines, hidden neurons are in arbitrary order, but with 6 of them there are only 720 orders, so the closest match can be found by trying all. It gets harder once neurons can be added and removed.
+- **Behavior:** give every network the same set of input sequences and compare how often each takes each action. This works for networks of any size, and it ignores wiring that has no effect. Probably the place to start.
 
 Average difference between pairs gives one number for a population. The number of separate families is a simpler companion to it.
 
@@ -76,6 +76,6 @@ Look for small structures, such as a direct connection from "food here" to "eat"
 Save strong networks and use them to seed new worlds.
 
 - **Saving is mostly solved.** Genomes already convert to and from JSON, `alf run` writes one for every creature, and a world can be started from a list of genomes. What's missing is a file format for a named collection, recording where each genome came from (seed, tick, configuration, commit), and options to save and load it.
-- **What "high-performing" means.** Number of living descendants is easy to count but depends on luck. Competing in fresh worlds against a fixed set of opponents is slower and fairer. How well a network does also depends on the world's rules and on who else is there.
+- **What "high-performing" means.** Fitness measures from biology and evolutionary computation are a starting point: lifetime, number of descendants, food eaten, energy gained per energy spent. Each is partly luck for a single creature, so average over many: close relatives, or copies of one genome in fresh worlds. Design this once the environment is hostile enough to separate networks clearly.
 - **Keep a varied set,** not just the winners, by using the diversity measure. Otherwise a new world would start with near copies.
-- **This is our choice, not the world's.** Choosing which networks continue adds a goal from outside, which the project has avoided so far. That's fine for experiments, but should be kept apart from runs meant to show what emerges unaided.
+- **This is us playing god.** Choosing who seeds the next world is selection from outside, on purpose. Keep those runs apart from ones meant to show what emerges unaided.
