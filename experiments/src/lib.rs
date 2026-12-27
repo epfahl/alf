@@ -82,6 +82,11 @@ pub fn aging() -> Config {
     serde_json::from_str(include_str!("../aging-config.json")).expect("aging-config.json is valid")
 }
 
+/// The default world once it had worn ground and smell. Also read from a file.
+pub fn smelling() -> Config {
+    serde_json::from_str(include_str!("../smell-config.json")).expect("smell-config.json is valid")
+}
+
 /// The original world with fatigue on.
 pub fn with_fatigue() -> Config {
     Config {

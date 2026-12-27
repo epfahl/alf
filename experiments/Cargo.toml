@@ -15,6 +15,10 @@ name = "starting-food"
 path = "starting-food/main.rs"
 
 [[bin]]
+name = "smell"
+path = "smell/main.rs"
+
+[[bin]]
 name = "worn-ground"
 path = "worn-ground/main.rs"
 
