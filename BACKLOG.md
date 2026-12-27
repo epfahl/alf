@@ -234,6 +234,8 @@ Status: open | Created: 2026-12-27
 
 For much later: let creatures see things at a distance and in a direction. Smell is dominated by whatever is nearest, so sight could be better for following the center of a group (#6). It needs a line of sight, which walls would block (#12).
 
+The same question applies to all senses: which ones should tell a creature the direction something comes from, such as a signal (#11), and which only its strength?
+
 ## 16. Delays that evolve
 
 Status: open | Created: 2026-12-27
