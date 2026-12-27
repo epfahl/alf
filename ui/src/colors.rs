@@ -10,14 +10,14 @@ pub const SURFACE: Color32 = rgb(0x17181a);
 /// Behind the map, darker than the panels so that food and creatures stand out.
 pub const MAP: Color32 = rgb(0x0b0c0d);
 /// The most fertile ground. The map color stands for barren ground.
-pub const FERTILE: Color32 = rgb(0x4e3a1c);
+pub const FERTILE: Color32 = rgb(0x173a22);
 pub const BUTTON: Color32 = rgb(0x303338);
 pub const BORDER: Color32 = rgb(0x44484f);
 pub const TEXT: Color32 = rgb(0xf5f5f5);
 pub const MUTED_TEXT: Color32 = rgb(0xb8bcc2);
 /// Behind white text: the main button and the chosen option.
 pub const ACCENT: Color32 = rgb(0x1f6fcc);
-pub const FOOD: Color32 = rgb(0x2c5a36);
+pub const FOOD: Color32 = rgb(0x3b7a48);
 pub const FOOD_LINE: Color32 = rgb(0x62c077);
 pub const CREATURES_LINE: Color32 = rgb(0x5aabff);
 pub const POSITIVE: Color32 = rgb(0x5aabff);

@@ -347,7 +347,13 @@ impl eframe::App for App {
 
 fn legend_item(ui: &mut Ui, color: Color32, text: &str) -> Response {
     let (dot, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
-    ui.painter().circle_filled(dot.center(), 5.0, color);
+    // The outline keeps dark colors visible.
+    ui.painter().circle(
+        dot.center(),
+        5.0,
+        color,
+        egui::Stroke::new(1.0, colors::MUTED_TEXT.gamma_multiply(0.5)),
+    );
     ui.label(RichText::new(text).color(colors::MUTED_TEXT))
 }
 
