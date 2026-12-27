@@ -2,6 +2,7 @@
 
 mod action;
 mod config;
+mod fertility;
 mod genome;
 mod network;
 mod sense;

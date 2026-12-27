@@ -190,6 +190,9 @@ impl App {
             }
         }
         row(colors::FOOD, "food".into());
+        if self.playback.world().config().world.fertility.is_some() {
+            row(colors::FERTILE, "fertile ground".into());
+        }
         if self.color_by == ColorBy::Family {
             let since = self.playback.families.since();
             ui.weak(format!("Family number (creatures alive), since tick {}", grouped(since as f64)))
@@ -511,6 +514,7 @@ fn chart(ui: &mut Ui, name: &str, points: Vec<[f64; 2]>, color: Color32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alf_core::FertilityConfig;
     use egui_kittest::{Harness, kittest::Queryable};
 
     fn harness(tick: Option<u64>) -> Harness<'static, App> {
@@ -608,6 +612,21 @@ mod tests {
         h.state_mut().color_by = ColorBy::Energy;
         h.run();
         screenshot(&mut h, "definitions");
+    }
+
+    #[test]
+    fn fertile_ground_is_shown() {
+        let mut config = Config::default();
+        config.world.fertility = Some(FertilityConfig { patch_size: 8.0, contrast: 1.0 });
+        let source = Source { config, seed: 3, origin: None };
+        let mut h = Harness::builder()
+            .with_size([1280.0, 900.0])
+            .with_max_steps(2000)
+            .wgpu()
+            .build_eframe(|cc| App::new(cc, source, Some(5000)));
+        h.run();
+        h.get_by_label("fertile ground");
+        screenshot(&mut h, "fertility");
     }
 
     #[test]

@@ -35,8 +35,22 @@ pub struct WorldConfig {
     pub starting_creatures: usize,
     /// Chance that a square has food at the start.
     pub starting_food: f64,
-    /// Chance per tick that a square without food gains some.
+    /// Chance per tick that a square without food gains some, averaged over the squares.
     pub food_growth: f64,
+    /// Makes growth differ from place to place. The same everywhere if `None`.
+    pub fertility: Option<FertilityConfig>,
+}
+
+/// Fertile and barren regions, drawn at random for each world.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct FertilityConfig {
+    /// How far fertility stays alike, in squares. Squares this far apart have a
+    /// correlation of 0.61, and twice as far 0.14.
+    pub patch_size: f64,
+    /// Standard deviation of the logarithm of the growth rate. At 1, a square one
+    /// standard deviation above the middle grows food 2.7 times as fast as the middle.
+    pub contrast: f64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -122,7 +136,20 @@ impl Default for Config {
 
 impl Default for WorldConfig {
     fn default() -> Self {
-        Self { width: 100, height: 100, starting_creatures: 200, starting_food: 0.6, food_growth: 0.002 }
+        Self {
+            width: 100,
+            height: 100,
+            starting_creatures: 200,
+            starting_food: 0.6,
+            food_growth: 0.002,
+            fertility: None,
+        }
+    }
+}
+
+impl Default for FertilityConfig {
+    fn default() -> Self {
+        Self { patch_size: 5.0, contrast: 1.0 }
     }
 }
 
@@ -199,6 +226,10 @@ impl Config {
             ),
             (is_chance(self.world.starting_food), "world.starting_food must be 0 to 1"),
             (is_chance(self.world.food_growth), "world.food_growth must be 0 to 1"),
+            (
+                self.world.fertility.as_ref().is_none_or(|f| f.patch_size > 0.0 && f.contrast >= 0.0),
+                "fertility.patch_size must be above 0, and fertility.contrast must not be negative",
+            ),
             (is_chance(self.mutation.connection_redraw), "mutation.connection_redraw must be 0 to 1"),
             (self.network.mean_incoming >= 0.0, "network.mean_incoming must not be negative"),
             (

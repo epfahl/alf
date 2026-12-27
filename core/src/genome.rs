@@ -126,7 +126,7 @@ fn draw_weight(exists: f64, rng: &mut Rng) -> Option<i8> {
 }
 
 /// Mean 0, standard deviation 1 (Box-Muller method).
-fn gaussian(rng: &mut Rng) -> f64 {
+pub(crate) fn gaussian(rng: &mut Rng) -> f64 {
     let radius = (-2.0 * (1.0 - rng.random::<f64>()).ln()).sqrt();
     radius * (std::f64::consts::TAU * rng.random::<f64>()).cos()
 }

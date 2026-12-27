@@ -1,6 +1,6 @@
 //! The world and the order of events in a tick.
 
-use crate::{Action, Cause, Config, Genome, Network, Rng, Sense, TickStats};
+use crate::{Action, Cause, Config, Genome, Network, Rng, Sense, TickStats, fertility};
 use rand::{RngExt, SeedableRng, seq::SliceRandom};
 use serde::Serialize;
 
@@ -102,6 +102,8 @@ pub struct World {
     rng: Rng,
     tick: u64,
     squares: Vec<Square>,
+    /// Growth rate of each square relative to the average. Empty if all are the same.
+    fertility: Vec<f64>,
     creatures: Vec<Creature>,
     next_id: CreatureId,
     stats: TickStats,
@@ -122,13 +124,19 @@ impl World {
         Self::start(config, Rng::seed_from_u64(seed), genomes)
     }
 
-    fn start(config: Config, rng: Rng, genomes: Vec<Genome>) -> Self {
+    fn start(config: Config, mut rng: Rng, genomes: Vec<Genome>) -> Self {
         let size = config.world.width * config.world.height;
         assert!(genomes.len() <= size, "more creatures than squares");
+        let area = &config.world;
+        let fertility = area
+            .fertility
+            .as_ref()
+            .map_or(Vec::new(), |f| fertility::map(f, area.width, area.height, &mut rng));
         let mut world = Self {
             rng,
             tick: 0,
             squares: vec![Square::default(); size],
+            fertility,
             creatures: Vec::with_capacity(genomes.len()),
             next_id: 0,
             stats: TickStats::default(),
@@ -202,6 +210,11 @@ impl World {
         y * width + x
     }
 
+    /// How fast food grows on a square relative to the average square.
+    pub fn fertility_at(&self, position: usize) -> f64 {
+        self.fertility.get(position).copied().unwrap_or(1.0)
+    }
+
     /// 1 if the square has food, otherwise 0.
     pub fn food_at(&self, position: usize) -> f64 {
         f64::from(u8::from(self.squares[position].food.is_some()))
@@ -217,7 +230,7 @@ impl World {
         self.charge_costs();
         self.remove_starved();
         self.split();
-        self.add_food(self.config.world.food_growth);
+        self.grow_food();
         self.count();
     }
 
@@ -410,13 +423,39 @@ impl World {
         self.stats.energy_changes.add(cause, amount);
     }
 
-    /// Gives each square without food this chance of gaining some.
-    ///
-    /// Rather than drawing once per square, it draws the gap to the next chosen
-    /// square, which has the same distribution and is much faster when rare.
+    fn grow_food(&mut self) {
+        let average = self.config.world.food_growth;
+        if self.fertility.is_empty() {
+            return self.add_food(average);
+        }
+        // Try every square at the rate of the most fertile, and reject to match its own.
+        let most = self.fertility.iter().copied().fold(0.0, f64::max);
+        let highest = (average * most).min(1.0);
+        for square in self.pick_squares(highest) {
+            let chance = (average * self.fertility[square]).min(1.0) / highest;
+            if self.rng.random::<f64>() < chance {
+                self.place_food(square);
+            }
+        }
+    }
+
+    /// Gives every square without food this chance of gaining some.
     fn add_food(&mut self, chance: f64) {
+        for square in self.pick_squares(chance) {
+            self.place_food(square);
+        }
+    }
+
+    fn place_food(&mut self, square: usize) {
+        self.squares[square].food.get_or_insert(Food { kind: FoodKind::Plain });
+    }
+
+    /// Picks each square independently with this chance. Draws the gaps between picked
+    /// squares, which is faster than drawing for every square when the chance is small.
+    fn pick_squares(&mut self, chance: f64) -> Vec<usize> {
+        let mut picked = Vec::new();
         if chance <= 0.0 {
-            return;
+            return picked;
         }
         let log_miss = (1.0 - chance).ln();
         let mut next = 0;
@@ -424,8 +463,10 @@ impl World {
             // In (0, 1], so the logarithm is finite. A gap too large saturates.
             let u = 1.0 - self.rng.random::<f64>();
             next = usize::saturating_add(next, (u.ln() / log_miss) as usize);
-            let Some(square) = self.squares.get_mut(next) else { return };
-            square.food.get_or_insert(Food { kind: FoodKind::Plain });
+            if next >= self.squares.len() {
+                return picked;
+            }
+            picked.push(next);
             next += 1;
         }
     }

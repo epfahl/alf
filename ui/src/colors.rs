@@ -9,6 +9,8 @@ const fn rgb(hex: u32) -> Color32 {
 pub const SURFACE: Color32 = rgb(0x17181a);
 /// Behind the map, darker than the panels so that food and creatures stand out.
 pub const MAP: Color32 = rgb(0x0b0c0d);
+/// The most fertile ground. The map color stands for barren ground.
+pub const FERTILE: Color32 = rgb(0x5c4420);
 pub const BUTTON: Color32 = rgb(0x303338);
 pub const BORDER: Color32 = rgb(0x44484f);
 pub const TEXT: Color32 = rgb(0xf5f5f5);
@@ -55,6 +57,11 @@ pub const FAMILY: [Color32; 7] =
 /// Violet, magenta, orange, yellow. It gets steadily lighter, so the order still
 /// reads without telling the hues apart.
 const ENERGY: [Color32; 4] = [rgb(0x8455f5), rgb(0xf0559a), rgb(0xff8c3a), rgb(0xfff066)];
+
+/// The color of ground whose food grows at `fertility` times the average rate.
+pub fn ground(fertility: f64) -> Color32 {
+    MAP.lerp_to_gamma(FERTILE, (fertility / 3.0).min(1.0) as f32)
+}
 
 /// The color for an amount from 0 to 1. Anything outside gets the end color.
 pub fn energy(amount: f64) -> Color32 {

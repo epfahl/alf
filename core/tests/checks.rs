@@ -184,6 +184,31 @@ fn food_grows_at_the_configured_rate() {
 }
 
 #[test]
+fn food_grows_in_proportion_to_fertility() {
+    let mut config = small(0);
+    config.world.starting_food = 0.0;
+    config.world.fertility = Some(FertilityConfig { patch_size: 4.0, contrast: 1.0 });
+    config.validate().unwrap();
+    // Food in squares grouped by fertility, against what independent growth gives.
+    let mut groups = [(0.0, 0.0); 4];
+    for seed in 0..40 {
+        let mut world = World::new(config.clone(), seed);
+        for _ in 0..200 {
+            world.step();
+        }
+        for position in 0..world.squares().len() {
+            let fertility = world.fertility_at(position);
+            let group = &mut groups[[0.3, 0.8, 2.0].iter().filter(|&&f| fertility > f).count()];
+            group.0 += world.food_at(position);
+            group.1 += 1.0 - (1.0 - (0.002 * fertility).min(1.0)).powi(200);
+        }
+    }
+    for (food, expected) in groups {
+        assert!(expected > 1000.0 && (food / expected - 1.0).abs() < 0.03, "{groups:?}");
+    }
+}
+
+#[test]
 fn a_tired_creature_must_rest() {
     let mut config = small(1);
     config.fatigue = Some(FatigueConfig::default());

@@ -80,6 +80,11 @@ pub fn with_fatigue() -> Config {
     }
 }
 
+/// The original world with fatigue on and sensed.
+pub fn sensing_fatigue() -> Config {
+    with_input(&with_fatigue(), Sense::Fatigue)
+}
+
 /// The same configuration with one more input.
 pub fn with_input(config: &Config, sense: Sense) -> Config {
     let mut config = config.clone();
@@ -91,6 +96,8 @@ pub fn with_input(config: &Config, sense: Sense) -> Config {
 #[derive(Clone, Debug, Serialize)]
 pub struct Habits {
     pub creatures: f64,
+    /// Squares with food.
+    pub food: f64,
     pub chose_rest: f64,
     pub too_tired: f64,
     /// Energy spent per creature per tick.
@@ -107,6 +114,7 @@ pub struct Evolved {
     pub samples: Vec<Vec<Genome>>,
     /// `None` if it died out.
     pub habits: Option<Habits>,
+    pub extinct_tick: Option<u64>,
 }
 
 /// Evolves a random population and samples it at the given ticks. Ends at the last one.
@@ -127,7 +135,8 @@ pub fn evolve(config: &Config, seed: u64, sample_at: &[u64]) -> Evolved {
         }
     }
     let habits = (!world.creatures().is_empty()).then(|| watch.habits(ticks / 10));
-    Evolved { seed, samples, habits }
+    let extinct_tick = world.creatures().is_empty().then(|| world.tick());
+    Evolved { seed, samples, habits, extinct_tick }
 }
 
 /// Evenly spaced living creatures, repeating some if there are too few.
@@ -153,6 +162,7 @@ pub fn evolve_all(configs: &[Config], seeds: u64, sample_at: &[u64]) -> Vec<Vec<
 struct Watch {
     actions: SensedActions,
     creature_ticks: f64,
+    food: f64,
     too_tired: f64,
     spent: f64,
     /// (creature-ticks, chosen rests) by fatigue.
@@ -172,6 +182,7 @@ impl Watch {
         let stats = world.stats();
         self.actions.merge(&stats.actions);
         self.creature_ticks += (stats.actions.food_here.total() + stats.actions.no_food_here.total()) as f64;
+        self.food += stats.food as f64;
         self.too_tired += stats.too_tired.total() as f64;
         for cause in [Cause::Tick, Cause::Wait, Cause::Turn, Cause::Eat, Cause::Move] {
             self.spent -= stats.energy_changes.get(cause);
@@ -190,6 +201,7 @@ impl Watch {
         let rests = self.actions.food_here.get(Action::Wait) + self.actions.no_food_here.get(Action::Wait);
         Habits {
             creatures: self.creature_ticks / ticks as f64,
+            food: self.food / ticks as f64,
             chose_rest: rests as f64 / self.creature_ticks,
             too_tired: self.too_tired / self.creature_ticks,
             energy: self.spent / self.creature_ticks,
@@ -246,6 +258,94 @@ pub fn compete_all(
         .collect()
 }
 
+/// Median ticks until these creatures starve in a fresh world where nobody splits, up
+/// to `limit`.
+fn lifetime(config: &Config, seed: u64, genomes: Vec<Genome>, limit: u64) -> u64 {
+    let count = genomes.len();
+    let mut config = config.clone();
+    config.splitting.never_at = 1e300;
+    config.splitting.always_at = 2e300;
+    let mut world = World::with_genomes(config, seed, genomes);
+    while world.tick() < limit && world.creatures().len() > count / 2 {
+        world.step();
+        world.take_ended();
+    }
+    world.tick()
+}
+
+/// How a kind of world treats its populations.
+#[derive(Clone, Debug, Serialize)]
+pub struct WorldTrial {
+    pub seeds: u64,
+    pub ticks: u64,
+    pub lifetime_limit: u64,
+    pub contest_ticks: u64,
+    /// Each population meets the one this many seeds later, for each of these.
+    pub opponents: Vec<usize>,
+}
+
+impl WorldTrial {
+    /// Evolves populations in this world and measures how many last, how much longer
+    /// they live than random creatures, and how clearly they differ in strength. For the
+    /// last, each pair of populations competes in two worlds. If one is truly stronger
+    /// it should win both; if winning is luck, the two agree half the time.
+    pub fn run(&self, output: &mut Output, name: &str, config: &Config) {
+        let evolved = evolve_all(std::slice::from_ref(config), self.seeds, &[self.ticks]).remove(0);
+        let lifetimes: Vec<_> = evolved
+            .par_iter()
+            .map(|e| {
+                let genomes = e.samples.first()?.clone();
+                let random = World::new(config.clone(), 2_000_000 + e.seed);
+                let random = random.creatures().iter().take(SAMPLE).map(|c| c.genome.clone()).collect();
+                let live = |genomes| lifetime(config, 1_000_000 + e.seed, genomes, self.lifetime_limit);
+                Some((live(genomes), live(random)))
+            })
+            .collect();
+        for (e, lifetimes) in evolved.iter().zip(&lifetimes) {
+            output.row(&serde_json::json!({
+                "world": name, "seed": e.seed, "habits": e.habits, "extinct_tick": e.extinct_tick,
+                "evolved_lifetime": lifetimes.map(|l| l.0), "random_lifetime": lifetimes.map(|l| l.1),
+            }));
+        }
+
+        let pairs: Vec<_> =
+            self.opponents.iter().flat_map(|&k| (0..evolved.len()).map(move |i| (i, k))).collect();
+        let contests: Vec<_> = pairs
+            .into_par_iter()
+            .filter_map(|(i, k)| {
+                let (a, b) = (&evolved[i], &evolved[(i + k) % evolved.len()]);
+                let (ours, theirs) = (a.samples.first()?, b.samples.first()?);
+                let world_seed = 6_000_000 + 1000 * k as u64 + i as u64;
+                let shares = [world_seed, world_seed + 500_000]
+                    .map(|seed| compete(config, seed, ours, theirs, self.contest_ticks));
+                Some((a.seed, b.seed, shares))
+            })
+            .collect();
+        for (first, second, shares) in &contests {
+            output.row(&serde_json::json!({
+                "world": name, "first_seed": first, "second_seed": second, "first_shares": shares,
+            }));
+        }
+
+        println!("{name}: {}", describe_habits(&evolved));
+        let median = |mut values: Vec<u64>| {
+            values.sort_unstable();
+            values.get(values.len() / 2).copied()
+        };
+        let known: Vec<_> = lifetimes.iter().flatten().collect();
+        println!(
+            "  median lifetime: evolved {:?}, random {:?}; evolved longer in {} of {}",
+            median(known.iter().map(|l| l.0).collect()),
+            median(known.iter().map(|l| l.1).collect()),
+            known.iter().filter(|l| l.0 > l.1).count(),
+            known.len()
+        );
+        let decided: Vec<_> = contests.iter().filter_map(|c| Some((c.2[0]? > 0.5, c.2[1]? > 0.5))).collect();
+        let same = decided.iter().filter(|(a, b)| a == b).count();
+        println!("  same winner in both worlds for {same} of {} pairs", decided.len());
+    }
+}
+
 /// "ahead in 20 of 40, mean share 0.51"
 pub fn summary(shares: impl Iterator<Item = Option<f64>>) -> String {
     let shares: Vec<f64> = shares.flatten().collect();
@@ -263,10 +363,11 @@ pub fn describe_habits(group: &[Evolved]) -> String {
     let alive: Vec<_> = group.iter().filter_map(|e| e.habits.as_ref()).collect();
     let average = |f: &dyn Fn(&Habits) -> Option<f64>| mean(alive.iter().filter_map(|h| f(h)));
     let mut line = format!(
-        "{} of {} survived; creatures {:.0}, chose rest {:.3}, too tired {:.3}, energy {:.3}, eat on/off food {:.3}/{:.3}",
+        "{} of {} survived; creatures {:.0}, food {:.0}, chose rest {:.3}, too tired {:.3}, energy {:.3}, eat on/off food {:.3}/{:.3}",
         alive.len(),
         group.len(),
         average(&|h| Some(h.creatures)),
+        average(&|h| Some(h.food)),
         average(&|h| Some(h.chose_rest)),
         average(&|h| Some(h.too_tired)),
         average(&|h| Some(h.energy)),

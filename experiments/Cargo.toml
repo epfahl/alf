@@ -15,6 +15,14 @@ name = "starting-food"
 path = "starting-food/main.rs"
 
 [[bin]]
+name = "scarce-food"
+path = "scarce-food/main.rs"
+
+[[bin]]
+name = "patchy-food"
+path = "patchy-food/main.rs"
+
+[[bin]]
 name = "output-neurons"
 path = "output-neurons/main.rs"
 

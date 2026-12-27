@@ -50,6 +50,12 @@ pub fn show(
     painter.rect_filled(layout.map, 0.0, colors::MAP);
 
     let mut mesh = Mesh::default();
+    if world.config().world.fertility.is_some() {
+        for position in 0..world.squares().len() {
+            let ground = Rect::from_center_size(layout.center(position), Vec2::splat(cell));
+            mesh.add_colored_rect(ground, colors::ground(world.fertility_at(position)));
+        }
+    }
     for (position, square) in world.squares().iter().enumerate() {
         if square.food.is_some() {
             let food = Rect::from_center_size(layout.center(position), Vec2::splat(cell * 0.6));
