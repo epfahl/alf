@@ -53,7 +53,7 @@ Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 Replace the sensors for food ahead, left, and right with one number: how strongly food smells on the creature's own square. A creature must find its way by moving and noticing whether the smell gets stronger. Bacteria do this: they keep going while things improve and turn when they don't. "Food here" stays, since it tells a creature when to eat. Comes after #4, because smell matters most when food is sparse or patchy.
 
 - **Strength.** Each piece of food adds `1/r^2` to the smell at distance `r`, with some fixed amount at `r` = 0. The first idea was `1/r`, but it fades so slowly that distant food drowns out nearby food. With food on half the squares of a 100 x 100 world, all of it adds up to about 170 under `1/r` and about 14 under `1/r^2`, while one piece on the next square adds 1 under either. With food on 5% of squares, the totals are about 17 and 1.4.
-- **Saturation.** The input should level off, for example `S / (S + K)`, where `S` is the total smell and `K` sets the halfway point. Inside a large cluster the smell is then strong and nearly even, which gives little direction. That is a real confusion, and fine to leave in.
+- **Saturation.** The input should level off, for example `smell / (smell + half)`, where `half` is the smell that gives an input of 0.5. Inside a large cluster the smell is then strong and nearly even, which gives little direction. That is a real confusion, and fine to leave in.
 - **Noticing change.** Climbing needs a comparison with the last tick. Three ways to get it, from least to most built in:
   1. **Let it emerge.** The network can already do this, because a signal takes one tick to pass through a hidden neuron. If smell feeds "move forward" directly with weight +1, and also through a hidden neuron with weight -1, the second path subtracts the previous smell from the current one. But the hidden neuron passes on only fired or not, so the effect is weak. With the hidden neuron's bias at -0.5, the output's bias at 0, no other connections, and a smell of 0.5 now, the creature moves 54% of the time if the smell was 0.45 a tick ago, and 46% if it was 0.55.
   2. **Neurons that adapt,** a general building block that responds to change in whatever it receives. See #13.
@@ -75,7 +75,7 @@ The old `boids` simulations made flocks from three local rules: don't crowd, fac
 - **Crowding and staying near** could both come from its strength: turn back when it weakens, turn away when it gets too strong.
 - **Moving together** could come from its change over time, a kind of velocity sense. If a creature moves and the smell stays the same, its neighbors are probably moving with it. The change shows whether others are getting closer or farther, but not in which direction, so a creature would have to turn and try. Climbing the smell leads toward the flock, mostly toward its nearest members, since they smell strongest. Don't add an input for which way neighbors face: the point is to see whether flocking emerges from simpler parts.
 - **Reasons to group.** Others nearby may mean food nearby. Successors start next to each other, so neighbors are often relatives.
-- **It has been done with signals.** [Witkowski and Ikegami (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4847771/) evolved agents that couldn't sense food, only each other's signals. They formed swarms and found food better than silent ones, and the swarms broke up when signals were switched off. Their networks had a form of memory. See #11.
+- **It has been done with signals.** [Witkowski and Ikegami (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4847771/) evolved agents that couldn't sense food, only each other's signals. Agents near food gained energy without knowing it, and lived to signal; those far away died. So a crowd tended to mark food, and creatures that stayed with the crowd did better than ones that wandered. See #11.
 - **Reasons to flee.** [Olson and others (2013)](https://arxiv.org/abs/1209.3330) found that predators confused by many targets were pressure enough for prey to evolve swarming. Here there are no predators yet, because creatures can't harm each other. Attacking or eating another creature would have to be added first, with energy passing between creatures. `SPEC.md` lists such transfers as a later layer.
 - **How to tell.** Compare the spacing and facing of neighbors with what chance gives, and with creatures that can't sense each other.
 
@@ -139,7 +139,7 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 - **Sent by choice or always.** If it is an action, evolution decides when to signal. But a creature takes only one action per tick, so signaling would replace moving or eating. A separate output that doesn't compete with actions avoids that.
 - **What it carries.** Tied to the smell of food, its meaning is fixed by us. A plain signal, whose strength or timing the network sets, would have to gain its meaning by evolution. Trying the fixed one first shows whether the information is useful at all.
 - **Why send it.** Calling others to food costs the sender food. It could still pay if those nearby are mostly relatives. If signaling evolves, check for that.
-- **What others found.** In [Witkowski and Ikegami (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4847771/), agents chose a signal's strength at a small energy cost, separately from moving, and signaling evolved and helped them find food. Theirs were placed at random at birth, so nearness to relatives wasn't what kept it going.
+- **What others found.** In Witkowski and Ikegami (2016, see #6), each agent's network set the strength of its signal, at a small energy cost, separately from moving. Others received the strength divided by distance. Nothing gave the signal a meaning, yet signaling evolved, and agents gathered around food only with it on. Silent agents added to a signaling population took over, and the swarming ended, so watch for freeloaders here too. Newborns were placed at random, so nearness to relatives wasn't what kept signaling going.
 - **Separate from other smells,** so that a creature can tell a signal from food.
 
 `SPEC.md` lists signaling as a later layer. Best after #5 and #6.
@@ -163,21 +163,31 @@ Give each neuron a slow memory of what it has been receiving, and let it respond
 Each tick, a neuron adds up its weighted inputs (its total) and keeps one extra number, a running average of that total:
 
 - It fires with a chance based on `total - average + bias`, where today it uses `total + bias`.
-- Then the average moves part of the way toward the total: `average += k * (total - average)`.
+- Then the average is updated by exponential smoothing: `new average = rate * total + (1 - rate) * old average`.
 
-`k` is between 0 and 1. The average reaches back about `1 / k` ticks: `k` = 1 compares with the last tick only, and `k` = 0.2 with roughly the last 5. Recent ticks count most and older ones fade, so there is no sharp window and only one number to store.
+`rate` is a number from 0 to 1. With a rate of 0.2, the latest total makes up 20% of the average, the one before it 16%, then 12.8%, and so on, each 0.8 times the last. The newest 5 totals together make up 67%. So a low rate gives a long memory and a high rate a short one, and only one number has to be stored.
 
-- **`k` is inherited and mutates,** one for each neuron, so evolution sets how long each memory lasts. With `k` = 0 and an average starting at 0, a neuron works exactly as it does today, so adapting is something evolution can take up gradually.
-- **A slow average makes steady trends stand out.** If a smell rises by 0.05 every tick, the raw change is always 0.05. With `k` = 0.2 the gap between total and average grows to 0.25. A neuron with weight +1 from smell, bias 0, and nothing else then fires 73% of the time while climbing and 27% while descending, compared with 55% and 45% for `k` = 1.
+Example, with a rate of 0.2, bias 0, and a total that has long been 0.5 and then jumps to 0.7 and stays there:
+
+| Tick after the jump | Total | Average so far | Difference | Fires |
+|---|---|---|---|---|
+| before | 0.5 | 0.5 | 0 | 50% |
+| 1 | 0.7 | 0.5 | 0.2 | 69% |
+| 2 | 0.7 | 0.54 | 0.16 | 65% |
+| 3 | 0.7 | 0.572 | 0.128 | 63% |
+| much later | 0.7 | 0.7 | 0 | 50% |
+
+- **The rate is inherited and mutates,** one for each neuron, so evolution sets how long each memory lasts. With a rate of 0 and an average starting at 0, a neuron works exactly as it does today, so adapting is something evolution can take up gradually.
+- **A long memory makes steady trends stand out.** Take a neuron with weight +1 from smell, bias 0, and nothing else, while the smell changes by 0.05 every tick. With a rate of 1 it compares with the last tick only, and fires 55% of the time while climbing and 45% while descending. With a rate of 0.2 the difference builds up to 0.25, and it fires 73% and 27%.
 - **A variant driven by firing.** The average follows the neuron's own firing instead of its total, so firing makes it less likely to fire again. Many real neurons do this. It could lead to habituation and rhythms.
-- **To settle:** what the average starts at after a split, how `k` mutates, and whether all neurons can adapt or only a separate kind.
-- **To test:** whether nonzero `k` spreads in many seeds, first with smell (#5), and whether those creatures beat ones fixed at `k` = 0.
+- **To settle:** what the average starts at after a split, how the rate mutates, and whether all neurons can adapt or only a separate kind.
+- **To test:** whether rates above 0 spread in many seeds, first with smell (#5), and whether those creatures beat ones fixed at 0. Then compare with delays (#16).
 
 From research:
 
 - Bacteria compare the last second with about the 3 seconds before it, and mutants without the slow chemical step lose the comparison ([Segall, Block, and Berg, 1986](https://pmc.ncbi.nlm.nih.gov/articles/PMC387059)).
 - Neurons that adapt gave simulated spiking networks a much longer working memory ([Bellec and others, 2018](https://arxiv.org/abs/1803.09574); [Salaj and others, 2021](https://elifesciences.org/articles/65459)).
-- In small evolved spiking networks, timing mattered more than weights: evolved delays and time constants solved logic tasks with all weights equal, and delays helped most ([Habashy and others, 2024](https://arxiv.org/abs/2404.14325)). That suggests another simple part to try: **a delay for each connection** that can evolve, where every connection between neurons now takes exactly one tick.
+- In small evolved spiking networks, timing mattered more than weights: evolved delays and time constants solved logic tasks with all weights equal, and delays helped most ([Habashy and others, 2024](https://arxiv.org/abs/2404.14325)). See #16.
 
 ## 14. Core mechanics
 
@@ -201,8 +211,10 @@ A running list of the parts the world is made of, like the systems in a video ga
 | Creatures sensing each other | #6 |
 | Signals | #11 |
 | Terrain | #12 |
-| Adapting neurons, evolvable delays | #13 |
+| Adapting neurons | #13 |
 | Vision | #15 |
+| Evolvable delays | #16 |
+| Networks that grow and shrink | #17 |
 
 Before adding one, ask whether existing mechanics can already produce the behavior. After adding one, test what is lost by taking it away.
 
@@ -214,10 +226,33 @@ Before adding one, ask whether existing mechanics can already produce the behavi
 4. Mutations usually lead from one workable individual to another.
 5. Something keeps pushing evolution on, such as other evolving creatures or a changing environment.
 
-By that list, alf is weakest on 2, 3, and 5: networks can't grow, creatures hardly interact, and the environment never changes.
+By that list, alf is weakest on 2, 3, and 5: networks can't grow (#17), creatures hardly interact, and the environment never changes.
 
 ## 15. Vision
 
 Status: open | Created: 2026-12-27
 
 For much later: let creatures see things at a distance and in a direction. Smell is dominated by whatever is nearest, so sight could be better for following the center of a group (#6). It needs a line of sight, which walls would block (#12).
+
+## 16. Delays that evolve
+
+Status: open | Created: 2026-12-27
+
+Give each connection a delay in ticks that is inherited and mutates. Today a signal from an input arrives in the same tick, and one between neurons takes exactly one tick.
+
+- **What it allows.** Comparing now with a chosen moment in the past: smell with weight +1 and no delay, plus smell with weight -1 and a delay of 3, gives the exact change over 3 ticks. It also allows reacting to sequences, and rhythms.
+- **What it needs.** Each neuron and input must remember its last few outputs. The comparison above also takes two connections from the same input to the same neuron, which the genome doesn't allow now, or a second copy of the input, which it does.
+- **Compared with adapting neurons (#13).** Those need one mutation to notice change, and blend the recent past. Delays need two matching connections, but pick out exact moments and can do more than notice change.
+- **To test:** four kinds of creature, with neither, adapting only, delays only, and both. Build adapting neurons first, after smell (#5).
+
+In small evolved spiking networks, delays were the most useful of the timing features tried. See the sources in #13.
+
+## 17. Networks that grow and shrink
+
+Status: open | Created: 2026-12-27
+
+Let mutations add and remove neurons, inputs, and outputs, so that offspring can be more complex than their parents, or simpler. Moved here from the later layers in `SPEC.md`.
+
+- **A cost for size.** Charge energy for each neuron, and perhaps each connection. Otherwise nothing holds back useless growth.
+- **Small steps.** A new neuron should change behavior little at first, for example by starting with no outgoing connections or by being placed in the middle of an existing one.
+- **Ids.** The genome already stores neurons as lists with ids. A new neuron needs an id that is unique in its world, so that relatives can still be compared (#8).

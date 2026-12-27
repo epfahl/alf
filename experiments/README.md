@@ -1,5 +1,7 @@
 # Experiments
 
+The conclusions are collected in `FINDINGS.md`.
+
 One folder per question:
 
 | File | Contents |

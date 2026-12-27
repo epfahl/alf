@@ -1,0 +1,87 @@
+# Findings
+
+What we have learned by experiment, so that it can be looked up without running it again. `experiments/` has the programs, a result for every seed, and full notes.
+
+Rules for this file:
+
+- **Append only.** New findings go at the end with the next number. They are never removed or renumbered. Refer to one as "finding F4".
+- **Each finding has a status and date.** `holds`; `replaced by F9`, when a later result corrects or overturns it; or `outdated`, when the world has changed enough that it may no longer be true. Apart from the status, don't change what a finding says.
+- **State the conditions.** A result is only known for the world it was measured in.
+- **Say how strong the evidence is,** and include results that showed nothing.
+- **Say where it came from:** a committed program and the commit it ran on.
+
+Two worlds are mentioned below. The **original world** is `experiments/original-config.json`, with no fatigue. The **default world** has fatigue, as of commit `59fcf5b`.
+
+"Ahead" means that more than half of the creatures alive at the end of a shared world came from that side. Equal sides would each be ahead about half the time.
+
+## F1. Populations need plenty of food at the start
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/starting-food`
+
+In the original world, survival over 5,000 ticks depends on the share of squares that start with food: 0 of 100 populations survived at 5%, 38 at 25%, 81 at 35%, and all 100 at 50% and 60%. Most random creatures starve on about the same schedule in every case; more food gives a few capable ones time to get through.
+
+**Evidence:** strong. 100 seeds at each of 9 levels.
+
+## F2. Fatigue makes early extinction a little more likely
+
+Status: holds | Date: 2026-12-27 | Source: `alf sweep --seeds 200 --ticks 5000`, at `9a02d6d`
+
+In the default world, 191 of 200 populations survived 5,000 ticks with 60% starting food, and 200 of 200 with 80%. Without fatigue, all 100 survived at 60% (F1).
+
+**Evidence:** strong that some die out at 60%. Moderate that fatigue is the cause.
+
+## F3. Evolved creatures far outlive random ones
+
+Status: holds | Date: 2026-12-27 | Source: `alf compare --seeds 40 --ticks 20000`, at `9a02d6d`
+
+After 20,000 ticks in the default world, evolved creatures placed in fresh worlds outlived random ones in 39 of 39 surviving populations.
+
+**Evidence:** strong.
+
+## F4. Three output neurons per action do worse than one
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/output-neurons`
+
+In the original world, creatures with three output neurons for each action ate more selectively, but were ahead of the one-neuron design in only 10 of 40 shared worlds. Letting them vote to wait didn't help (9 of 40). Adding 8 hidden neurons instead also did worse (12 of 40). The reason isn't known.
+
+**Evidence:** moderate. Only 20,000 ticks of evolution, which F8 shows can be too short.
+
+## F5. A fatigue limit makes creatures rest more and spend less
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/fatigue-limit`
+
+Adding fatigue to the original world raised resting by choice from 19% to 29% of creature-ticks, and cut energy spent per creature per tick from 1.15 to 1.00. Slightly more creatures lived on the same food (147 against 136).
+
+**Evidence:** strong. 40 seeds.
+
+## F6. Making exhaustion too costly kills populations
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/fatigue-limit`
+
+When a forced rest recovers 1, half as much as a chosen one, 38 of 40 populations lasted 20,000 ticks. When it recovers 0.25, only 11 did.
+
+**Evidence:** strong.
+
+## F7. Moving less when tired pays
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/hand-wired-pacing`
+
+Adding one connection by hand, from fatigue to "move forward" with weight -1, put evolved creatures ahead of their unchanged copies in 49 of 75 shared worlds. Changing how much they move at every level of fatigue didn't help (19 to 32 of 75).
+
+**Evidence:** fairly strong. Unchanged copies against each other gave 38 of 75.
+
+## F8. Evolution finds pacing by itself, but slowly
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/evolved-pacing`
+
+The connection in F7 was present in most creatures in 13 of 58 populations after 20,000 ticks, 24 after 50,000, and 41 after 100,000. The opposite connection never spread. **So 20,000 ticks can be too short to judge whether something evolves.**
+
+**Evidence:** strong. Whether these creatures beat ones that can't sense fatigue is less clear (33 of 53).
+
+## F9. How a signal is written affects how fast evolution uses it
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/evolved-pacing` and `experiments/hand-wired-pacing`, at `ba098d0`
+
+Stamina (1 - fatigue) carries exactly the same information as fatigue, and any network using one has a twin using the other. But the single pacing connection helps by itself when it comes from fatigue (49 of 75) and not when it comes from stamina (28 of 75), which also needs a change in bias. After 100,000 ticks, pacing had spread in 41 of 58 populations with fatigue and 29 of 59 with stamina.
+
+**Evidence:** fairly strong for the single connection. Suggestive for evolution as a whole: a gap that large would arise by chance about 1 time in 40.

@@ -57,7 +57,7 @@ Each run writes to its own folder under `runs/`, which git ignores:
 
 ### What to commit
 
-Raw output is not committed, because a run can be repeated from its `run.json`. Any conclusion we write down should come from a program in `experiments/`, committed before it runs, with its setup, a result for every seed, and notes.
+Raw output is not committed, because a run can be repeated from its `run.json`. Any conclusion we write down should come from a program in `experiments/`, committed before it runs, with its setup, a result for every seed, and notes. The conclusion itself goes in `FINDINGS.md`.
 
 A code change can alter what a seed produces, so repeating an old run exactly means checking out the commit in its `run.json`. `cli` marks the run if there were uncommitted changes, since such a run may not be repeatable. `Cargo.lock` is committed, to fix library versions.
 

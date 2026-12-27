@@ -144,10 +144,11 @@ If the answer to 1 or 2 is no, fix that before adding any layer.
 
 ## Order for later layers (a suggestion)
 1. Sensing other creatures
-2. Adding and removing neurons, with an energy cost for each
-3. Foods that change value
-4. Learning during life
-5. Signaling
+2. Foods that change value
+3. Learning during life
+4. Signaling
+
+Adding and removing neurons is now backlog #17.
 
 ## Open decisions
 - Whether biases should later be learned as well as inherited.
