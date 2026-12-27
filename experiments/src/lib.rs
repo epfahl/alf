@@ -72,6 +72,11 @@ pub fn original() -> Config {
     serde_json::from_str(include_str!("../original-config.json")).expect("original-config.json is valid")
 }
 
+/// The default world once it had uneven ground and food that decays. Also read from a file.
+pub fn uneven() -> Config {
+    serde_json::from_str(include_str!("../uneven-config.json")).expect("uneven-config.json is valid")
+}
+
 /// The original world with fatigue on.
 pub fn with_fatigue() -> Config {
     Config {

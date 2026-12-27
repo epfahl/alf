@@ -13,7 +13,7 @@ One folder per question:
 
 Run one with `cargo run --release --bin <folder>`. It overwrites its `setup.json` and `results.jsonl`, and prints a summary.
 
-The experiments so far start from `original-config.json`, the default world before fatigue, uneven ground, and food decay became part of it, so that changes to the defaults don't alter their results. A new experiment should likewise use a saved configuration.
+Most experiments start from `original-config.json`, the default world before fatigue, uneven ground, and food decay became part of it, so that changes to the defaults don't alter their results. `old-age` starts from `uneven-config.json`, the default world after those changes. A new experiment should likewise use a saved configuration.
 
 **Stamina and fatigue:** the code first stored stamina, which is `10 - fatigue`, and creatures could sense either one. It now uses only fatigue. The recorded results of `fatigue-limit` (then called `stamina-limit`), `hand-wired-pacing`, and `evolved-pacing` come from the earlier programs, and use the old names. To repeat them in full, check out the commit in `setup.json`. The current programs leave out the cases that sensed stamina, or write them in terms of fatigue. Running one replaces the recorded files.
 
