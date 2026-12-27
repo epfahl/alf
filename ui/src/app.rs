@@ -2,6 +2,7 @@
 
 use crate::colors;
 use crate::playback::Playback;
+use crate::settings::{Request, Settings};
 use crate::{grid, network_view};
 use alf_core::{Action, Config, Creature};
 use eframe::egui::{
@@ -9,7 +10,8 @@ use eframe::egui::{
     Slider, Theme, Ui,
 };
 use egui_plot::{GridInput, GridMark, HoverPosition, Line, Plot};
-use std::time::{Duration, Instant};
+use std::path::Path;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// Time per frame spent stepping, leaving the rest for drawing.
 const PLAY_BUDGET: Duration = Duration::from_millis(12);
@@ -42,6 +44,9 @@ pub struct App {
     color_by: ColorBy,
     seed_field: u64,
     tick_field: u64,
+    settings: Settings,
+    /// Shown in place of the selected creature.
+    settings_open: bool,
 }
 
 impl App {
@@ -51,6 +56,8 @@ impl App {
         Self {
             seed_field: source.seed,
             tick_field: tick.unwrap_or(10_000),
+            settings: Settings::new(source.config.clone()),
+            settings_open: false,
             playback: Playback::new(source.config, source.seed),
             origin: source.origin,
             playing: false,
@@ -88,10 +95,52 @@ impl App {
 
     fn go_to(&mut self, tick: u64) {
         if tick < self.playback.world().tick() {
-            self.playback.restart(self.playback.seed());
+            self.playback.restart();
         }
         self.playing = false;
         self.target = Some(tick);
+    }
+
+    /// Starts a new world with the settings and seed as they are in the window.
+    fn restart(&mut self) {
+        let config = &self.settings.draft;
+        if config.validate().is_err() {
+            // The panel says what is wrong.
+            self.settings_open = true;
+            return;
+        }
+        if self.seed_field != self.playback.seed() || config != self.playback.world().config() {
+            // No longer the recorded run.
+            self.origin = None;
+        }
+        self.playback = Playback::new(config.clone(), self.seed_field);
+        self.target = None;
+        self.owed = 0.0;
+    }
+
+    fn open(&mut self, path: &Path) {
+        if let Some(seed) = self.settings.open(path) {
+            self.seed_field = seed.unwrap_or(self.seed_field);
+            self.restart();
+        }
+    }
+
+    fn settings(&mut self, ui: &mut Ui) {
+        let dialog = || rfd::FileDialog::new().add_filter("JSON", &["json"]);
+        match self.settings.show(ui, self.playback.world().config()) {
+            Some(Request::Restart) => self.restart(),
+            Some(Request::Open) => {
+                if let Some(path) = dialog().pick_file() {
+                    self.open(&path);
+                }
+            }
+            Some(Request::Save) => {
+                if let Some(path) = dialog().set_file_name("world.json").save_file() {
+                    self.settings.save(&path);
+                }
+            }
+            None => {}
+        }
     }
 
     fn step_once(&mut self) {
@@ -117,6 +166,9 @@ impl App {
     fn controls(&mut self, ui: &mut Ui) {
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
+            ui.toggle_value(&mut self.settings_open, "Settings")
+                .on_hover_text("Change anything about the world");
+            ui.separator();
             ui.add_enabled_ui(self.target.is_none(), |ui| {
                 let label = if self.playing { "Pause" } else { "Play" };
                 let button = Button::new(RichText::new(label).strong()).fill(colors::ACCENT);
@@ -142,14 +194,13 @@ impl App {
             }
             ui.separator();
             ui.add(DragValue::new(&mut self.seed_field).prefix("seed "));
-            if ui.button("Restart").clicked() {
-                if self.seed_field != self.playback.seed() {
-                    // No longer the recorded run.
-                    self.origin = None;
-                }
-                self.playback.restart(self.seed_field);
-                self.target = None;
-                self.owed = 0.0;
+            let restart = ui.button("Restart");
+            if restart.on_hover_text("Starts over with this seed and the current settings").clicked() {
+                self.restart();
+            }
+            if ui.button("New seed").on_hover_text("Starts over with a seed picked at random").clicked() {
+                self.seed_field = random_seed();
+                self.restart();
             }
             if let Some(origin) = &self.origin {
                 ui.separator();
@@ -190,7 +241,8 @@ impl App {
             }
         }
         row(colors::FOOD, "food".into());
-        if self.playback.world().config().world.fertility.is_some() {
+        let ground = &self.playback.world().config().world;
+        if ground.fertility.is_some() || ground.wear.is_some() {
             row(colors::FERTILE, "fertile".into());
         }
         if self.color_by == ColorBy::Family {
@@ -308,6 +360,8 @@ impl App {
         let selected = self.playback.selected().map(|c| c.id);
         if let Some(clicked) = grid::show(ui, world, selected, color, describe) {
             self.playback.select(clicked);
+            // Make way for its details.
+            self.settings_open &= clicked.is_none();
         }
     }
 }
@@ -337,12 +391,22 @@ impl eframe::App for App {
                 },
             );
             CentralPanel::default().show(ui, |ui| {
+                if self.settings_open {
+                    self.settings(ui);
+                    return;
+                }
                 let height = ui.available_height();
                 ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.inspector(ui, height));
             });
         });
         CentralPanel::default().show(ui, |ui| self.map(ui));
     }
+}
+
+/// Short enough to read and type.
+fn random_seed() -> u64 {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
+    u64::from(now.subsec_nanos()) / 1000 % 1_000_000
 }
 
 fn legend_item(ui: &mut Ui, color: Color32, text: &str) -> Response {
@@ -521,6 +585,7 @@ fn chart(ui: &mut Ui, name: &str, points: Vec<[f64; 2]>, color: Color32) {
 mod tests {
     use super::*;
     use alf_core::WearConfig;
+    use eframe::egui::accesskit::Role;
     use egui_kittest::{Harness, kittest::Queryable};
 
     fn harness(tick: Option<u64>) -> Harness<'static, App> {
@@ -633,6 +698,99 @@ mod tests {
         h.run();
         h.get_by_label("fertile");
         screenshot(&mut h, "fertility");
+    }
+
+    #[test]
+    fn settings_take_effect_on_restart() {
+        let mut h = harness(Some(50));
+        h.run();
+        h.get_by_label("Settings").click();
+        h.run();
+        screenshot(&mut h, "settings");
+        // Showing the panel must not alter anything, for example by rounding.
+        assert_eq!(h.state().settings.draft, Config::default());
+        h.get_by_label("These settings are running.");
+
+        let on = |h: &Harness<'_, App>| h.state().settings.draft.world.wear.is_some();
+        assert!(!on(&h));
+        let switch = |h: &mut Harness<'_, App>| {
+            h.get_by_role_and_label(Role::CheckBox, "Ground wears out").click();
+            h.run();
+        };
+        switch(&mut h);
+        assert!(on(&h));
+        h.get_by_label("Changed, but not running yet.");
+        assert_eq!(h.state().playback.world().config(), &Config::default());
+        // Turning a part off and on again keeps its values.
+        h.state_mut().settings.draft.world.wear.as_mut().unwrap().per_meal = 0.05;
+        h.run();
+        switch(&mut h);
+        assert!(!on(&h));
+        switch(&mut h);
+        assert_eq!(h.state().settings.draft.world.wear.as_ref().unwrap().per_meal, 0.05);
+        screenshot(&mut h, "settings-changed");
+
+        h.get_by_label("Apply and restart").click();
+        h.run();
+        let world = h.state().playback.world();
+        assert_eq!((world.tick(), world.config()), (0, &h.state().settings.draft));
+        h.get_by_label("These settings are running.");
+
+        h.state_mut().settings.draft.world.food_growth = 2.0;
+        h.run();
+        h.get_by_label("world.food_growth must be 0 to 1");
+        h.get_by_label("Restart").click();
+        h.run();
+        assert_eq!(h.state().playback.world().config().world.food_growth, 0.006);
+        h.get_by_label("Reset all").click();
+        h.run();
+        assert_eq!(h.state().settings.draft, Config::default());
+    }
+
+    #[test]
+    fn every_section_opens() {
+        let mut h = harness(None);
+        h.set_size([1280.0, 2200.0].into());
+        h.get_by_label("Settings").click();
+        h.run();
+        for title in ["World", "Splitting", "Energy costs", "Fatigue", "Mutation", "Starting networks"] {
+            h.get_by_label(title).click();
+            h.run();
+        }
+        h.get_by_label_contains("Sense: food here");
+        h.get_by_label_contains("Action: eat");
+        assert_eq!(h.state().settings.draft, Config::default());
+        screenshot(&mut h, "settings-all");
+    }
+
+    #[test]
+    fn settings_can_be_saved_and_opened() {
+        let folder = std::env::temp_dir().join(format!("alf-settings-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let mut h = harness(None);
+        let app = h.state_mut();
+        app.settings.draft.world.food_decay = 0.0123;
+        let saved = app.settings.draft.clone();
+        app.settings.save(&folder.join("world.json"));
+        app.settings.draft = Config::default();
+        app.open(&folder.join("world.json"));
+        assert_eq!(app.playback.world().config(), &saved);
+        assert_eq!(app.playback.seed(), 3);
+
+        // A recorded run also brings its seed.
+        let run = serde_json::json!({
+            "seed": 12, "ticks": 10, "commit": null, "uncommitted_changes": false, "config": {},
+        });
+        std::fs::write(folder.join("run.json"), run.to_string()).unwrap();
+        app.open(&folder.join("run.json"));
+        assert_eq!((app.playback.seed(), app.playback.world().config()), (12, &Config::default()));
+
+        // A file that can't be used changes nothing.
+        std::fs::write(folder.join("bad.json"), r#"{"world": {"food_growth": 7}}"#).unwrap();
+        app.open(&folder.join("bad.json"));
+        assert_eq!((app.playback.seed(), &app.settings.draft), (12, &Config::default()));
+        assert!(app.settings.message.as_ref().unwrap().starts_with("Can't open bad.json"));
+        std::fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]

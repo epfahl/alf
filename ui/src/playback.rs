@@ -24,8 +24,9 @@ impl Playback {
         Self { config, seed, world, history, families, selected: None, note: None }
     }
 
-    pub fn restart(&mut self, seed: u64) {
-        *self = Self::new(self.config.clone(), seed);
+    /// Starts the same run over.
+    pub fn restart(&mut self) {
+        *self = Self::new(self.config.clone(), self.seed);
     }
 
     pub fn seed(&self) -> u64 {
@@ -149,7 +150,7 @@ mod tests {
             world.step();
             assert_eq!(playback.world().stats(), world.stats());
         }
-        playback.restart(5);
+        playback.restart();
         assert!(playback.run_towards(1000, Duration::from_secs(60)));
         assert_eq!(playback.world().stats(), world.stats());
     }

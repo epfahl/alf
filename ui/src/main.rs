@@ -6,6 +6,7 @@ mod families;
 mod grid;
 mod network_view;
 mod playback;
+mod settings;
 
 use alf_core::{Config, RunFile};
 use app::{App, Source};

@@ -15,7 +15,7 @@ When a decision changes, update the file that covers it in the same change.
 ## Commands
 
 - Test: `cargo test --release`
-- Watch: `cargo run --release -p alf-ui` (or with a `run.json` and `--tick`)
+- Watch: `cargo run --release -p alf-ui` (or with a `run.json` and `--tick`). The Settings button changes any part of the configuration
 - Run without a display: `cargo run --release -p alf-cli -- sweep` (or `run`, `compare`, `config`; add `--help` for options)
 - Experiment: `cargo run --release --bin <folder in experiments>`
 
@@ -23,7 +23,7 @@ When a decision changes, update the file that covers it in the same change.
 
 - The core question is whether complex behavior can emerge from simple building blocks. Add general mechanisms (kinds of neurons, ways to mutate, pressures from the world), not inputs or rules that hand creatures a behavior.
 - Version 1 is built. Add later layers one at a time, only when asked, and test each in `experiments/`.
-- Tunable numbers live in configuration structs passed as values, not in module constants.
+- Tunable numbers live in configuration structs passed as values, not in module constants. Each gets a row in the viewer's settings (`ui/src/settings.rs`).
 - All randomness comes from the run's seed. Never loop over a `HashMap` or `HashSet` in the simulation.
 - Every energy change goes through the one function that records its cause.
 - Don't name neurons after behaviors.

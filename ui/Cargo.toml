@@ -8,6 +8,7 @@ alf-core.workspace = true
 clap = { version = "4", features = ["derive"] }
 eframe = "0.38"
 egui_plot = "0.39"
+rfd = "0.17"
 serde_json.workspace = true
 
 [dev-dependencies]

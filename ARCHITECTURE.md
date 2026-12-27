@@ -73,12 +73,13 @@ The viewer only reads the world. To look at a moment from a large run, give it t
 
     cargo run --release -p alf-ui -- runs/<name>/run.json --tick 5000
 
-Without a file it starts a new world; `--seed` and `--config` set which. It shows the commit a run was recorded at, but doesn't check that the current code matches.
+Without a file it starts a new world. Its seed and every setting can be changed in the window, or given with `--seed` and `--config`. It shows the commit a run was recorded at, but doesn't check that the current code matches.
 
 First version:
 - Play, pause, single step, speed, and "go to tick".
 - The grid, showing food, fertile ground if there is any, and which way each creature faces. Creatures are colored by energy or by family. A family is at first everything descended from one starting creature. When only one is left, each creature alive at that tick founds a new family, so that the colors stay useful. The seven largest families get their own color; past three, some pairs look alike to color-blind viewers, so hovering names the family too.
 - Click a creature to see its energy, ancestry, last action, and network, with firing neurons lit up and definitions of each item. The network is sized to fit the space left below the facts. When it splits, the viewer follows one of the two successors.
+- Settings: every number in the configuration, with its meaning, a reset to its default, and a switch for each optional part. Changes are a draft until the world is restarted. Settings can be saved, and opened from a saved file or a `run.json`. A new field in `Config` needs a row in `ui/src/settings.rs`.
 - Charts of population and food over time, side by side above the creature's details on the right. Drag the dividers to resize.
 
 The viewer's tests drive the real interface without a window. Set `ALF_SCREENSHOTS=<folder>` when running them to save pictures of it.
