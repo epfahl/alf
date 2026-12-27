@@ -87,6 +87,16 @@ pub fn smelling() -> Config {
     serde_json::from_str(include_str!("../smell-config.json")).expect("smell-config.json is valid")
 }
 
+/// The default world, and one where food is sparse because each piece is worth more.
+pub fn smell_worlds() -> [(&'static str, Config); 2] {
+    let dense = smelling();
+    let mut sparse = dense.clone();
+    sparse.energy.food = 30.0;
+    sparse.world.food_growth = 0.002;
+    sparse.world.smell.half = 1.0;
+    [("default", dense), ("sparse", sparse)]
+}
+
 /// The original world with fatigue on.
 pub fn with_fatigue() -> Config {
     Config {

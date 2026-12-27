@@ -1,7 +1,7 @@
 //! Do creatures use the smell of food, and how?
 
 use alf_core::{Action, Config, Genome, Sense, World};
-use alf_experiments::{Evolved, Output, compete, compete_all, mean, sample, smelling, summary};
+use alf_experiments::{Evolved, Output, compete, compete_all, mean, sample, smell_worlds, summary};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -22,16 +22,6 @@ const FOOD_SENSES: [(&str, &[Sense]); 4] = [
 ];
 /// Pairs from `FOOD_SENSES` that compete.
 const CONTESTS: [(usize, usize); 4] = [(0, 3), (1, 3), (0, 1), (2, 1)];
-
-/// The default world, and one where food is sparse because each piece is worth more.
-fn worlds() -> [(&'static str, Config); 2] {
-    let dense = smelling();
-    let mut sparse = dense.clone();
-    sparse.energy.food = 30.0;
-    sparse.world.food_growth = 0.002;
-    sparse.world.smell.half = 1.0;
-    [("default", dense), ("sparse", sparse)]
-}
 
 /// Averages over the last sixth of a run.
 #[derive(Default, Serialize)]
@@ -194,7 +184,7 @@ fn without_smell(genomes: &[Genome], average: f64) -> Vec<Genome> {
 }
 
 fn main() {
-    let worlds = worlds();
+    let worlds = smell_worlds();
     let names: Vec<_> = FOOD_SENSES.iter().map(|k| k.0).collect();
     let setup = json!({
         "seeds": SEEDS, "ticks": TICKS, "contest_ticks": CONTEST_TICKS, "span": SPAN, "kinds": names,
