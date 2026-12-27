@@ -1,6 +1,8 @@
 //! Shared parts of the experiments. Each experiment has a folder with its program,
 //! its results for every seed, and notes on what they show.
 
+pub mod wiring;
+
 use alf_core::{Action, Cause, Config, FatigueConfig, Genome, MutationConfig, Sense, SensedActions, World};
 use rayon::prelude::*;
 use serde::Serialize;

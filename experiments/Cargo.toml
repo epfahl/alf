@@ -19,6 +19,14 @@ name = "hand-wired-smell"
 path = "hand-wired-smell/main.rs"
 
 [[bin]]
+name = "smell-steps"
+path = "smell-steps/main.rs"
+
+[[bin]]
+name = "finding-smell"
+path = "finding-smell/main.rs"
+
+[[bin]]
 name = "smell"
 path = "smell/main.rs"
 
