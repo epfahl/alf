@@ -56,7 +56,7 @@ Replace the sensors for food ahead, left, and right with one number: how strongl
 - **Saturation.** The input should level off, for example `S / (S + K)`, where `S` is the total smell and `K` sets the halfway point. Inside a large cluster the smell is then strong and nearly even, which gives little direction. That is a real confusion, and fine to leave in.
 - **Noticing change.** Climbing needs a comparison with the last tick. Three ways to get it, from least to most built in:
   1. **Let it emerge.** The network can already do this, because a signal takes one tick to pass through a hidden neuron. If smell feeds "move forward" directly with weight +1, and also through a hidden neuron with weight -1, the second path subtracts the previous smell from the current one. But the hidden neuron passes on only fired or not, so the effect is weak. With the hidden neuron's bias at -0.5, the output's bias at 0, no other connections, and a smell of 0.5 now, the creature moves 54% of the time if the smell was 0.45 a tick ago, and 46% if it was 0.55.
-  2. **A neuron type that adapts:** it keeps a slow running average of its input and responds to the difference from it. How fast the average moves could be inherited and mutate, so that evolution sets how long the memory lasts. Bacteria and many sensory neurons work much like this. It is a general building block, not tied to smell. `SPEC.md` lists richer neuron types as a later layer.
+  2. **Neurons that adapt,** a general building block that responds to change in whatever it receives. See #13.
   3. **An input for the change in smell since the last tick.** It helps only if scaled up, for example to relative change: the raw change of 0.05 in the example gives 55% and 45%, no better than the first way.
 
   Start with the first. If climbing doesn't evolve, try the second. The third hands creatures the answer, so it is mainly useful as a comparison.
@@ -75,7 +75,8 @@ The old `boids` simulations made flocks from three local rules: don't crowd, fac
 - **Crowding and staying near** could both come from its strength: turn back when it weakens, turn away when it gets too strong.
 - **Moving together** could come from its change over time, a kind of velocity sense. If a creature moves and the smell stays the same, its neighbors are probably moving with it. The change shows whether others are getting closer or farther, but not in which direction, so a creature would have to turn and try. Climbing the smell leads toward the flock, mostly toward its nearest members, since they smell strongest. Don't add an input for which way neighbors face: the point is to see whether flocking emerges from simpler parts.
 - **Reasons to group.** Others nearby may mean food nearby. Successors start next to each other, so neighbors are often relatives.
-- **Reasons to flee.** There are no predators, because creatures can't harm each other. Attacking or eating another creature would have to be added first, with energy passing between creatures. `SPEC.md` lists such transfers as a later layer.
+- **It has been done with signals.** [Witkowski and Ikegami (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4847771/) evolved agents that couldn't sense food, only each other's signals. They formed swarms and found food better than silent ones, and the swarms broke up when signals were switched off. Their networks had a form of memory. See #11.
+- **Reasons to flee.** [Olson and others (2013)](https://arxiv.org/abs/1209.3330) found that predators confused by many targets were pressure enough for prey to evolve swarming. Here there are no predators yet, because creatures can't harm each other. Attacking or eating another creature would have to be added first, with energy passing between creatures. `SPEC.md` lists such transfers as a later layer.
 - **How to tell.** Compare the spacing and facing of neighbors with what chance gives, and with creatures that can't sense each other.
 
 Signals that creatures choose to send are in #11.
@@ -138,6 +139,7 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 - **Sent by choice or always.** If it is an action, evolution decides when to signal. But a creature takes only one action per tick, so signaling would replace moving or eating. A separate output that doesn't compete with actions avoids that.
 - **What it carries.** Tied to the smell of food, its meaning is fixed by us. A plain signal, whose strength or timing the network sets, would have to gain its meaning by evolution. Trying the fixed one first shows whether the information is useful at all.
 - **Why send it.** Calling others to food costs the sender food. It could still pay if those nearby are mostly relatives. If signaling evolves, check for that.
+- **What others found.** In [Witkowski and Ikegami (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4847771/), agents chose a signal's strength at a small energy cost, separately from moving, and signaling evolved and helped them find food. Theirs were placed at random at birth, so nearness to relatives wasn't what kept it going.
 - **Separate from other smells,** so that a creature can tell a signal from food.
 
 `SPEC.md` lists signaling as a later layer. Best after #5 and #6.
@@ -151,3 +153,71 @@ Give the world lasting features that differ from place to place. The first is fe
 - **Walls and smell.** If smell passes through walls, the strongest smell can lead to a dead end, and a creature must move away from it to get around. If smell goes around walls, following it leads to the food. Start with smell passing through: it is simpler to build and harder on creatures. The other way needs smell to spread from square to square.
 - **Sensing walls.** Bumping into one would cost energy, like moving into an occupied square. Creatures may need an input for whether the square ahead is blocked, or could notice that their smell didn't change.
 - **Making it.** Generate the terrain from the run's seed, with its settings in the configuration.
+
+## 13. Neurons that adapt
+
+Status: open | Created: 2026-12-27
+
+Give each neuron a slow memory of what it has been receiving, and let it respond to the difference. It then notices change in anything: smell, energy, fatigue, other neurons.
+
+Each tick, a neuron adds up its weighted inputs (its total) and keeps one extra number, a running average of that total:
+
+- It fires with a chance based on `total - average + bias`, where today it uses `total + bias`.
+- Then the average moves part of the way toward the total: `average += k * (total - average)`.
+
+`k` is between 0 and 1. The average reaches back about `1 / k` ticks: `k` = 1 compares with the last tick only, and `k` = 0.2 with roughly the last 5. Recent ticks count most and older ones fade, so there is no sharp window and only one number to store.
+
+- **`k` is inherited and mutates,** one for each neuron, so evolution sets how long each memory lasts. With `k` = 0 and an average starting at 0, a neuron works exactly as it does today, so adapting is something evolution can take up gradually.
+- **A slow average makes steady trends stand out.** If a smell rises by 0.05 every tick, the raw change is always 0.05. With `k` = 0.2 the gap between total and average grows to 0.25. A neuron with weight +1 from smell, bias 0, and nothing else then fires 73% of the time while climbing and 27% while descending, compared with 55% and 45% for `k` = 1.
+- **A variant driven by firing.** The average follows the neuron's own firing instead of its total, so firing makes it less likely to fire again. Many real neurons do this. It could lead to habituation and rhythms.
+- **To settle:** what the average starts at after a split, how `k` mutates, and whether all neurons can adapt or only a separate kind.
+- **To test:** whether nonzero `k` spreads in many seeds, first with smell (#5), and whether those creatures beat ones fixed at `k` = 0.
+
+From research:
+
+- Bacteria compare the last second with about the 3 seconds before it, and mutants without the slow chemical step lose the comparison ([Segall, Block, and Berg, 1986](https://pmc.ncbi.nlm.nih.gov/articles/PMC387059)).
+- Neurons that adapt gave simulated spiking networks a much longer working memory ([Bellec and others, 2018](https://arxiv.org/abs/1803.09574); [Salaj and others, 2021](https://elifesciences.org/articles/65459)).
+- In small evolved spiking networks, timing mattered more than weights: evolved delays and time constants solved logic tasks with all weights equal, and delays helped most ([Habashy and others, 2024](https://arxiv.org/abs/2404.14325)). That suggests another simple part to try: **a delay for each connection** that can evolve, where every connection between neurons now takes exactly one tick.
+
+## 14. Core mechanics
+
+Status: open | Created: 2026-12-27
+
+A running list of the parts the world is made of, like the systems in a video game. The question behind it: **what is the smallest set of simple mechanics that leads to the most complex emergent behavior?** Not to be answered now. Keep the list current as mechanics are added or dropped.
+
+| Mechanic | State |
+|---|---|
+| Energy: gained from food, spent on living and acting | built |
+| Fatigue: limits how fast energy can be used | built |
+| Inputs: food nearby, own energy, own fatigue | built |
+| Actions: turn, move, eat, wait | built |
+| Neurons that fire at random, with a bias and weights | built |
+| Delay: one tick from neuron to neuron | built |
+| Memory: loops of connections | built |
+| Inheritance: splitting, with mutated wiring | built |
+| Space: one creature to a square, a world that wraps around | built |
+| Food growth that varies by place or spreads | #4 |
+| Smells and their gradients | #5 |
+| Creatures sensing each other | #6 |
+| Signals | #11 |
+| Terrain | #12 |
+| Adapting neurons, evolvable delays | #13 |
+| Vision | #15 |
+
+Before adding one, ask whether existing mechanics can already produce the behavior. After adding one, test what is lost by taking it away.
+
+[Taylor (2015)](https://arxiv.org/abs/1507.07403) offers one way to look for what is missing. He argues that evolution keeps producing new things only if five conditions hold:
+
+1. Individuals survive long enough to reproduce.
+2. A practically unlimited variety of individuals and interactions is possible.
+3. Offspring can be more complex than their parents.
+4. Mutations usually lead from one workable individual to another.
+5. Something keeps pushing evolution on, such as other evolving creatures or a changing environment.
+
+By that list, alf is weakest on 2, 3, and 5: networks can't grow, creatures hardly interact, and the environment never changes.
+
+## 15. Vision
+
+Status: open | Created: 2026-12-27
+
+For much later: let creatures see things at a distance and in a direction. Smell is dominated by whatever is nearest, so sight could be better for following the center of a group (#6). It needs a line of sight, which walls would block (#12).
