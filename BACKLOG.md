@@ -351,7 +351,7 @@ Status: open | Created: 2026-12-27
 
 A hand-wired creature with 4 neurons beats evolved ones every time where food is sparse (F23). Two explanations, with different remedies:
 
-- **Mutation wears good networks down faster than selection cleans them up.** Every split changes every bias and about 1.4 of the 140 possible connections. Remedy: less mutation, or a rate that is itself inherited.
+- **Mutation wears good networks down faster than selection cleans them up.** Every split shifts every bias, and redraws about 1.4 of the 140 possible connections, which changes one about half the time. Remedy: less mutation, or a rate that is itself inherited.
 - **Evolution doesn't reach good networks from random ones** in the time it has. Remedies: more time, better starting networks, or learning (#22).
 
 **To test:** start a world with hand-wired smell followers, let them mutate as usual, and see whether their descendants keep their strength against the originals. If they get worse, it is the first. If they hold or improve, it is the second. Repeat with several mutation rates.
