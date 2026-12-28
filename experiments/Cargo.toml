@@ -121,3 +121,7 @@ path = "remembered-bite/main.rs"
 [[bin]]
 name = "network-size"
 path = "network-size/main.rs"
+
+[[bin]]
+name = "smaller-networks"
+path = "smaller-networks/main.rs"
