@@ -65,7 +65,8 @@ fn main() {
     base.mutation = still();
     let learning = |energy_change, pass_on| {
         let mut config = base.clone();
-        config.learning = Some(LearningConfig { energy_change, pass_on, ..Default::default() });
+        config.learning =
+            Some(LearningConfig { energy_change, pass_on, biases: false, ..Default::default() });
         config
     };
     let changes = [EnergyChange::PerFood, EnergyChange::Relative];

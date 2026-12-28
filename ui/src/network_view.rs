@@ -117,7 +117,8 @@ fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
 
     let hidden = genome.neurons.iter().filter(|n| n.action.is_none()).count();
     let (mut next_hidden, mut next_output) = (0, 0);
-    for (gene, &fired) in genome.neurons.iter().zip(creature.network.fired()) {
+    let biases = creature.network.biases();
+    for ((gene, &fired), bias) in genome.neurons.iter().zip(creature.network.fired()).zip(biases) {
         let to_itself = weights.iter().find(|c| c.0 == gene.id && c.1 == gene.id).map(|c| c.2);
         let itself = to_itself.map_or(String::new(), |w| format!("\nconnects to itself, weight {w:+.2}"));
         let adapts = gene.rate > 0.0;
@@ -144,7 +145,7 @@ fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
                 lit: f32::from(u8::from(fired)),
                 label,
                 side: Align2::LEFT_CENTER,
-                detail: format!("neuron {}\nbias {:+.2}{rate}{itself}", gene.id, gene.bias),
+                detail: format!("neuron {}\nbias {:+.2}{rate}{itself}", gene.id, bias),
                 to_itself,
                 adapts,
             },

@@ -268,7 +268,8 @@ mod tests {
     fn no_mutation_means_an_exact_copy() {
         let mut rng = Rng::seed_from_u64(3);
         let network = NetworkConfig::default();
-        let mutation = MutationConfig { connection_redraw: 0.0, bias_sd: 0.0, ..Default::default() };
+        let mutation =
+            MutationConfig { connection_redraw: 0.0, bias_sd: 0.0, weight_sd: 0.0, ..Default::default() };
         let g = Genome::random(&network, &mut rng);
         assert_eq!(g, g.mutated(&mutation, &network, &mut rng));
     }

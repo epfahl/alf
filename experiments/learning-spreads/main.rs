@@ -39,7 +39,8 @@ fn base() -> Config {
 }
 
 fn settings() -> Vec<Setting> {
-    let learning = |rate, pass_on| Some(LearningConfig { rate, pass_on, ..Default::default() });
+    let learning =
+        |rate, pass_on| Some(LearningConfig { rate, pass_on, biases: false, ..Default::default() });
     let mut settings = Vec::new();
     let mut add = |name, without, full: bool, learning: Option<LearningConfig>, evolves: bool| {
         let mut config = base();

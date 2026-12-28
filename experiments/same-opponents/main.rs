@@ -47,7 +47,8 @@ fn config(real_weights: bool, adapting: f64, full: bool, rate: Option<f64>) -> C
         rate_redraw: usual.rate_redraw / 3.0,
         ..usual
     };
-    config.learning = rate.map(|rate| LearningConfig { rate, pass_on: true, ..Default::default() });
+    config.learning =
+        rate.map(|rate| LearningConfig { rate, pass_on: true, biases: false, ..Default::default() });
     config
 }
 

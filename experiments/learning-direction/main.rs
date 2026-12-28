@@ -26,7 +26,7 @@ struct Setting {
 }
 
 fn learning(rate: f64, direction: LearningDirection) -> Option<LearningConfig> {
-    Some(LearningConfig { rate, pass_on: true, direction, ..Default::default() })
+    Some(LearningConfig { rate, pass_on: true, biases: false, direction, ..Default::default() })
 }
 
 /// The settings of `learning-spreads`: a third of the usual mutation, half of the neurons adapting.

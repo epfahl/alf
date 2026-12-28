@@ -328,6 +328,11 @@ impl Settings {
                 row(ui, "Pass on learning", meaning, &mut l.pass_on, &default.pass_on, |ui, on| {
                     ui.checkbox(on, "")
                 });
+                let meaning = "On: each neuron's bias learns too, like the weight of a connection that always \
+                    carries 1.";
+                row(ui, "Biases learn", meaning, &mut l.biases, &default.biases, |ui, on| {
+                    ui.checkbox(on, "")
+                });
                 let meaning = "Which way weights change. The random ones are for comparison: changes are as \
                     large as learned ones, but some are reversed at random, either each time or for life.";
                 row(ui, "Direction", meaning, &mut l.direction, &default.direction, |ui, direction| {

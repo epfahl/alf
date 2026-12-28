@@ -200,6 +200,8 @@ pub struct LearningConfig {
     /// Offspring start with the weights learned so far, instead of the ones their parent was
     /// born with.
     pub pass_on: bool,
+    /// Biases learn too, as if each were the weight of a connection that always carries 1.
+    pub biases: bool,
     pub direction: LearningDirection,
 }
 
@@ -323,7 +325,7 @@ impl Default for NetworkConfig {
             inputs: vec![Sense::FoodHere, Sense::Energy, Sense::Fatigue, Sense::Smell],
             outputs: vec![Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat],
             hidden: 6,
-            real_weights: false,
+            real_weights: true,
             mean_incoming: 3.0,
             input_to_hidden: None,
             bias_sd: 1.0,
@@ -376,6 +378,7 @@ impl Default for LearningConfig {
             energy_change: EnergyChange::Relative,
             average_ticks: None,
             pass_on: false,
+            biases: true,
             direction: LearningDirection::Learned,
         }
     }

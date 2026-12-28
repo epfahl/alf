@@ -21,7 +21,7 @@ Status: version 1 is built, and fatigue has been added to it. Numbers are still 
 | Output neuron | A neuron labelled with one action |
 | Hidden neuron | Any other neuron |
 | Connection | A one-way link from an input or neuron to a neuron, with a weight |
-| Weight | +1 or -1. No connection is the same as weight 0 |
+| Weight | A real number. An absent connection acts like a weight of 0, but can't learn |
 | Bias | One inherited real number per neuron, added to its total |
 | Genome | Everything inherited: the neuron list, the connection list, and the biases |
 
@@ -73,8 +73,8 @@ Off by default. Each neuron has a rate from 0 to 1 and keeps a running average o
 - `network.adapting` is the chance that a neuron adapts when its rate is drawn. Otherwise its rate is 0.
 - Rates are drawn between `network.slowest_rate` (0.02) and 1, evenly on a log scale. They are inherited, and at each split each has a 2% chance (`mutation.rate_redraw`) of being redrawn.
 
-### Weights that are any number (optional)
-Off by default. With `network.real_weights` on, weights are drawn from a normal distribution with standard deviation 1, instead of being -1 or +1, and have no limits. At each split, every weight gains Gaussian noise with standard deviation 0.1 (`mutation.weight_sd`).
+### Weights
+Weights are drawn from a normal distribution with standard deviation 1, and have no limits. At each split, every weight gains Gaussian noise with standard deviation 0.1 (`mutation.weight_sd`). With `network.real_weights` off, each weight is -1 or +1 instead, and changes only when its connection is redrawn. That was the default at first, for simplicity.
 
 ### Learning (optional)
 Off by default. With `learning` set, weights change during life. A connection leads from a sender (an input or a neuron) to a receiver (a neuron). Each connection keeps a **trace**: whether the receiver has recently fired more or less than expected while the sender was sending a signal. It is 0 at birth. Every tick, after costs are charged and before splits:
@@ -84,10 +84,11 @@ Off by default. With `learning` set, weights change during life. A connection le
 
 - `signal` is what the sender sent, `p` is the receiver's chance of firing, and `fired` is 1 or 0. For a receiver that adapts, `signal` is the difference from what it is used to, averaged at the neuron's own rate, because that is what its firing depends on.
 - `energy change` covers this tick only. It is either `ln(energy after / energy before)`, so that a meal means more to a hungry creature, or the change divided by the energy in a piece of food. The halving at a split doesn't count.
-- `keep` is 0.95 and `rate` is 1, which worked well in `experiments/learning-lab`. Biases don't learn.
+- `keep` is 0.95 and `rate` is 1, which worked well in `experiments/learning-lab`.
+- Biases learn by the same rule, unless `biases` is off. A bias acts as the weight of a connection that always carries a signal of 1, so its trace is `keep * trace + (fired - p)`. That holds for adapting neurons too, because they never get used to their bias.
 - The rate belongs to each creature, and offspring inherit it. At 0 a creature doesn't learn. It mutates only if `mutation.learning_rate_sd` is above 0, and can't go below 0.
 - With `average_ticks` set, the running average of the energy change is subtracted first.
-- Offspring start with the weights their parent was born with, or with the learned ones if `pass_on` is on. Traces always restart at 0.
+- Offspring start with the weights and biases their parent was born with, or with the learned ones if `pass_on` is on. Traces always restart at 0.
 - As a control for experiments, `direction` can reverse half of the changes at random, either separately on each tick or for a whole life. Each change is then as large as a learned one, but says nothing about what paid off.
 
 Example, with a `rate` of 0.1: a connection carries a signal of 1 at tick 1 only, and the receiver fires with `p` = 0.6. Each tick costs 0.05, until a meal at tick 4 brings 0.97.
@@ -158,9 +159,9 @@ A creature can also die of age, so that one with plenty of food but no room to s
 - `"lifespan": null` in the configuration turns old age off.
 
 ### Mutation, at each split, separately for each of the two creatures
-- Each possible connection has a 1% chance of being redrawn by the same rule used at the start (absent with high probability, otherwise +1 or -1). Drawing -1, 0, +1 with equal chance would push networks toward being two-thirds connected, which removes most differences in path length.
-- Each bias gains Gaussian noise with standard deviation 0.1.
-- **Large mutations (optional, off by default).** With `mutation.large` set, 5% of offspring get larger values instead: a 20% chance for each connection, and a standard deviation of 0.5 for biases.
+- Each possible connection has a 1% chance of being redrawn by the same rule used at the start (absent with high probability, otherwise a new random weight). Drawing them present and absent more evenly would push networks toward being two-thirds connected, which removes most differences in path length.
+- Every weight and every bias gains its own Gaussian noise with standard deviation 0.1.
+- **Large mutations (optional, off by default).** With `mutation.large` set, 5% of offspring get larger values instead: a 20% chance for each connection, and a standard deviation of 0.5 for biases and weights.
 
 ### Not in version 1
 Learning during life. By default, weights and biases are still fixed from birth to death.

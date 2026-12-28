@@ -296,9 +296,7 @@ impl World {
             let rate = creature.genome.learning_rate;
             if creature.energy > 0.0 && rate > 0.0 {
                 let change = learning.energy_change.measure(before, creature.energy, self.config.energy.food);
-                let shuffle =
-                    (learning.direction == LearningDirection::RandomEachTick).then_some(&mut self.rng);
-                creature.network.learn(rate, learning.average_ticks, change, shuffle);
+                creature.network.learn(rate, learning, change, &mut self.rng);
             }
         }
     }
@@ -454,6 +452,9 @@ impl World {
         if self.config.learning.as_ref().is_some_and(|l| l.pass_on) {
             for (connection, weight) in genome.connections.iter_mut().zip(parent.network.weights()) {
                 connection.2 = weight;
+            }
+            for (neuron, bias) in genome.neurons.iter_mut().zip(parent.network.biases()) {
+                neuron.bias = bias;
             }
         }
         let fatigue = parent.fatigue;
@@ -619,9 +620,11 @@ fn record(creature: &Creature, end: Option<(u64, End)>) -> CreatureRecord {
 /// The network of a new creature. Draws random numbers only if learning has random directions.
 fn build_network(config: &Config, genome: &Genome, rng: &mut Rng) -> Network {
     let mut network = Network::new(genome);
-    let random = |l: &crate::LearningConfig| l.direction == LearningDirection::RandomEachLife;
-    if genome.learning_rate > 0.0 && config.learning.as_ref().is_some_and(random) {
-        network.reverse_some(rng);
+    if let Some(learning) = &config.learning
+        && learning.direction == LearningDirection::RandomEachLife
+        && genome.learning_rate > 0.0
+    {
+        network.reverse_some(learning.biases, rng);
     }
     network
 }

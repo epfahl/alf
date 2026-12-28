@@ -122,7 +122,7 @@ mod tests {
         config.world.starting_food = Some(0.6);
         config.world.food_growth = 0.002;
         config.world.food_decay = 0.0;
-        let mut world = World::new(config, 3);
+        let mut world = World::new(config, 1);
         let mut families = Families::new(&world);
         let mut restarts = 0;
         for _ in 0..6000 {

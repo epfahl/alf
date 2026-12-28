@@ -439,9 +439,10 @@ fn rewiring_changes_only_networks_and_families() {
     let before = kept(&world);
     assert!(!before.is_empty());
     let genome = single_minded(Some(Action::Eat));
-    world.rewire(MutationConfig { connection_redraw: 0.0, bias_sd: 0.0, ..Default::default() }, |_| {
-        genome.clone()
-    });
+    world.rewire(
+        MutationConfig { connection_redraw: 0.0, bias_sd: 0.0, weight_sd: 0.0, ..Default::default() },
+        |_| genome.clone(),
+    );
     assert_eq!(kept(&world), before);
     assert!(world.creatures().iter().all(|c| c.ancestor == c.id));
     (0..200).for_each(|_| world.step());
@@ -455,6 +456,7 @@ fn learned_weights_are_passed_on_only_if_asked() {
         let mut config = Config::default();
         config.mutation.connection_redraw = 0.0;
         config.mutation.bias_sd = 0.0;
+        config.mutation.weight_sd = 0.0;
         config.learning = Some(LearningConfig { pass_on, rate: 0.5, ..Default::default() });
         config.energy.food = 30.0;
         let mut world = World::new(config, 4);

@@ -1,6 +1,6 @@
 //! A creature's working network, built from its genome at birth.
 
-use crate::{ACTION_COUNT, Action, Genome, NodeId, Rng};
+use crate::{ACTION_COUNT, Action, Genome, LearningConfig, LearningDirection, NodeId, Rng};
 use rand::RngExt;
 
 struct Incoming {
@@ -21,7 +21,12 @@ struct Incoming {
 
 struct Neuron {
     action: Option<Action>,
+    /// The bias now. It equals the bias at birth unless biases learn.
     bias: f64,
+    /// Like the trace of a connection that always carries 1.
+    bias_trace: f64,
+    /// 1, or -1 if its bias changes are reversed for life.
+    bias_sign: f64,
     rate: f64,
     /// What the neuron is used to: a running average of its total, which starts at 0.
     average: f64,
@@ -49,6 +54,8 @@ impl Network {
             .map(|n| Neuron {
                 action: n.action,
                 bias: n.bias,
+                bias_trace: 0.0,
+                bias_sign: 1.0,
                 rate: n.rate,
                 average: 0.0,
                 incoming: genome
@@ -85,29 +92,40 @@ impl Network {
         weights
     }
 
-    /// Picks connections at random, with a chance of 1 in 2, and reverses their weight changes.
-    pub(crate) fn reverse_some(&mut self, rng: &mut Rng) {
+    /// The biases now, in the order of the genome's neurons.
+    pub fn biases(&self) -> Vec<f64> {
+        self.neurons.iter().map(|n| n.bias).collect()
+    }
+
+    /// Picks connections, and biases if they learn, at random with a chance of 1 in 2, and reverses their changes.
+    pub(crate) fn reverse_some(&mut self, biases: bool, rng: &mut Rng) {
         for incoming in self.neurons.iter_mut().flat_map(|n| &mut n.incoming) {
             incoming.sign = random_sign(rng);
         }
+        if biases {
+            for neuron in &mut self.neurons {
+                neuron.bias_sign = random_sign(rng);
+            }
+        }
     }
 
-    /// Changes the weights by what the creature's energy did this tick. Called after `update`.
-    /// If `shuffle` is given, each change is reversed with a chance of 1 in 2.
-    pub(crate) fn learn(
-        &mut self,
-        rate: f64,
-        average_ticks: Option<f64>,
-        energy_change: f64,
-        mut shuffle: Option<&mut Rng>,
-    ) {
+    /// Changes the weights, and biases if they learn, by what the creature's energy did this tick.
+    /// Called after `update`. Draws random numbers only if directions are random on each tick.
+    pub(crate) fn learn(&mut self, rate: f64, learning: &LearningConfig, energy_change: f64, rng: &mut Rng) {
         let news = energy_change - self.usual_change;
-        if let Some(ticks) = average_ticks {
+        if let Some(ticks) = learning.average_ticks {
             self.usual_change += news / ticks;
         }
-        for incoming in self.neurons.iter_mut().flat_map(|n| &mut n.incoming) {
-            let sign = shuffle.as_mut().map_or(incoming.sign, |rng| random_sign(rng));
-            incoming.weight += sign * rate * news * incoming.trace;
+        let shuffle = learning.direction == LearningDirection::RandomEachTick;
+        for neuron in &mut self.neurons {
+            for incoming in &mut neuron.incoming {
+                let sign = if shuffle { random_sign(rng) } else { incoming.sign };
+                incoming.weight += sign * rate * news * incoming.trace;
+            }
+            if learning.biases {
+                let sign = if shuffle { random_sign(rng) } else { neuron.bias_sign };
+                neuron.bias += sign * rate * news * neuron.bias_trace;
+            }
         }
     }
 
@@ -135,6 +153,7 @@ impl Network {
             *fired = rng.random::<f64>() < p;
             if let Some(keep) = keep {
                 let unexpected = f64::from(u8::from(*fired)) - p;
+                neuron.bias_trace = keep * neuron.bias_trace + unexpected;
                 for i in &mut neuron.incoming {
                     let signal = self.values[i.from] - i.usual;
                     i.usual += neuron.rate * signal;
@@ -226,8 +245,9 @@ mod tests {
         let p = 1.0 / (1.0 + (-0.4f64).exp());
         let mut trace = f64::from(u8::from(network.fired()[0])) - p;
         let mut weight = 0.0;
+        let learning = LearningConfig { biases: false, ..Default::default() };
         for change in [-0.05, -0.05, -0.05, 0.97] {
-            network.learn(0.1, None, change, None);
+            network.learn(0.1, &learning, change, &mut rng);
             weight += 0.1 * change * trace;
             assert!((network.weights()[0] - weight).abs() < 1e-12);
             // No more signal, so the trace only fades.
@@ -253,12 +273,15 @@ mod tests {
             network.update(4.0, Some(0.95), &mut Rng::seed_from_u64(1));
             let mut other = Rng::seed_from_u64(seed);
             if each_life {
-                network.reverse_some(&mut other);
+                network.reverse_some(false, &mut other);
             }
+            let direction =
+                if each_life { LearningDirection::Learned } else { LearningDirection::RandomEachTick };
+            let learning = LearningConfig { biases: false, direction, ..Default::default() };
             let mut steps = Vec::new();
             for _ in 0..20 {
                 let before = network.weights()[0];
-                network.learn(0.1, None, 1.0, (!each_life).then_some(&mut other));
+                network.learn(0.1, &learning, 1.0, &mut other);
                 steps.push(network.weights()[0] - before);
             }
             steps
@@ -273,5 +296,26 @@ mod tests {
             assert!(ticks.iter().any(|&s| s > 0.0) && ticks.iter().any(|&s| s < 0.0));
         }
         assert!(lives.iter().all(|&n| n > 30), "{lives:?}");
+    }
+
+    /// A bias learns exactly as the weight of a connection from an input that is always 1.
+    #[test]
+    fn a_bias_learns_like_a_weight_from_a_constant() {
+        let genome = Genome {
+            inputs: vec![InputGene { id: 0, sense: Sense::FoodHere }],
+            neurons: vec![NeuronGene { id: 1, kind: NeuronKind::Random, action: None, bias: 0.0, rate: 0.0 }],
+            connections: vec![Connection(0, 1, 0.0)],
+            learning_rate: 0.1,
+        };
+        let mut network = Network::new(&genome);
+        network.inputs_mut()[0] = 1.0;
+        let mut rng = Rng::seed_from_u64(1);
+        let learning = LearningConfig::default();
+        for change in [-0.05, 0.97, -0.05, 0.3, -0.2] {
+            network.update(4.0, Some(0.95), &mut rng);
+            network.learn(0.1, &learning, change, &mut rng);
+            assert!((network.biases()[0] - network.weights()[0]).abs() < 1e-12);
+        }
+        assert!(network.biases()[0] != 0.0);
     }
 }
