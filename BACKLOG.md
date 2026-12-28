@@ -411,5 +411,6 @@ One way: two kinds of food, each with its own smell. One gives energy and the ot
 
 - **How fast it changes is the main setting.** A generation is about 55 ticks. If it changes over many generations, evolution or passing on learned weights can follow. If it changes within a life, only learning can. A life has about 2 meals, so creatures may need longer lives to have anything to learn from.
 - **To test:** at several speeds of change, do learners beat creatures that can't learn, each with the best mutation found for it?
+- **What F32 and F33 add:** learning within one life did nothing or did harm, even with 14 meals per life, and a creature alone needed thousands of ticks to learn well. So a change within a life is probably too fast for today's learning. Passing on what is learned may win if the world changes too fast for mutation, but slowly enough for a family line to relearn over many lives.
 - Different foods are also listed in the later layers of `SPEC.md`.
 - It would be a fairer test of evolved preferences too (#25).

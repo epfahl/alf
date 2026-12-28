@@ -320,3 +320,14 @@ Biases learned by the same rule as weights, at a share of their rate. For a crea
 In evolving populations that passed on what they learned, shares of 0.01 to 0.1 made no clear difference (ahead of fixed biases in 13 to 21 of 40 worlds).
 
 **Evidence:** strong for a creature alone. For populations, no sign of a gain, in one world whose rules don't change. Most of the gain takes over 20,000 ticks, and a creature lives about 55 between splits, so within one life it can't matter there.
+
+## F33. Smaller, more frequent meals don't make learning within one life pay, but help learning that is passed on
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/meal-size`
+
+The same energy came in pieces of 30, 15, or 10, which gave about 2, 7, and 14 meals per life.
+
+- **Not passed on,** learning did nothing or did harm at every size. Learners were ahead of copies of themselves that don't learn in at most 13 of 40 worlds.
+- **Passed on,** it was ahead of evolution without learning after 10,000 ticks in 24 of 40 worlds with meals of 30, 31 of 40 with meals of 15, and 17 of 23 with meals of 10. With meals of 10, 38 of 40 populations survived with it, and 24 without.
+
+**Evidence:** strong that learning within one life doesn't pay here. Moderate that smaller meals help learning that is passed on: the world also changes in other ways, such as how much ground food covers. After 10,000 ticks only; F31 found that learning's lead with large meals fades.
