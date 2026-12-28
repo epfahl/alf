@@ -2,7 +2,7 @@
 //! output neurons on the right.
 
 use crate::colors;
-use alf_core::{Creature, NodeId};
+use alf_core::{Connection, Creature, NodeId};
 use eframe::egui::epaint::{CubicBezierShape, Stroke};
 use eframe::egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Ui, pos2, vec2};
 use std::collections::BTreeMap;
@@ -17,12 +17,12 @@ struct Node {
     side: Align2,
     detail: String,
     /// Weight of its connection to itself, if it has one.
-    to_itself: Option<i8>,
+    to_itself: Option<f64>,
     adapts: bool,
 }
 
-fn weight_color(weight: i8) -> Color32 {
-    if weight > 0 { colors::POSITIVE } else { colors::NEGATIVE }
+fn weight_color(weight: f64) -> Color32 {
+    if weight > 0.0 { colors::POSITIVE } else { colors::NEGATIVE }
 }
 
 pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
@@ -34,7 +34,7 @@ pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
         .and_then(|p| nodes.iter().find(|(_, n)| n.at.distance(p) <= RADIUS * 1.5).map(|(&id, _)| id));
 
     // Connections from a neuron to itself are shown by its outline instead.
-    let mut connections: Vec<_> = creature.genome.connections.iter().filter(|c| c.0 != c.1).collect();
+    let mut connections: Vec<_> = weights_now(creature).into_iter().filter(|c| c.0 != c.1).collect();
     // Active ones last, so that they aren't covered.
     connections.sort_by(|a, b| nodes[&a.0].lit.total_cmp(&nodes[&b.0].lit));
     for connection in connections {
@@ -45,7 +45,9 @@ pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
             Some(_) => 0.12,
             None => 0.4 + 0.6 * from.lit,
         };
-        let stroke = Stroke::new(1.5 + from.lit, color.gamma_multiply(strength));
+        // Stays visible when weak, and doesn't take over when strong.
+        let width = (1.5 * connection.2.abs() as f32).clamp(0.4, 4.0);
+        let stroke = Stroke::new(width + from.lit, color.gamma_multiply(strength));
         let (start, end) = (from.at + vec2(RADIUS, 0.0), to.at - vec2(RADIUS, 0.0));
         // Links back or within a column swing out sideways so that they stay visible.
         let bend = vec2(((end.x - start.x) / 2.0).max(45.0), 0.0);
@@ -84,8 +86,15 @@ pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
     }
 }
 
+/// The connections with their weights now, which differ from those at birth if creatures learn.
+fn weights_now(creature: &Creature) -> Vec<Connection> {
+    let genes = creature.genome.connections.iter();
+    genes.zip(creature.network.weights()).map(|(c, weight)| Connection(c.0, c.1, weight)).collect()
+}
+
 fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
     let genome = &creature.genome;
+    let weights = weights_now(creature);
     let (left, right) = (area.left() + 95.0, area.right() - 110.0);
     let row = |i: usize, count: usize| area.top() + area.height() * (i as f32 + 0.5) / count as f32;
     let mut nodes = BTreeMap::new();
@@ -109,8 +118,8 @@ fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
     let hidden = genome.neurons.iter().filter(|n| n.action.is_none()).count();
     let (mut next_hidden, mut next_output) = (0, 0);
     for (gene, &fired) in genome.neurons.iter().zip(creature.network.fired()) {
-        let to_itself = genome.connections.iter().find(|c| c.0 == gene.id && c.1 == gene.id).map(|c| c.2);
-        let itself = to_itself.map_or(String::new(), |w| format!("\nconnects to itself, weight {w:+}"));
+        let to_itself = weights.iter().find(|c| c.0 == gene.id && c.1 == gene.id).map(|c| c.2);
+        let itself = to_itself.map_or(String::new(), |w| format!("\nconnects to itself, weight {w:+.2}"));
         let adapts = gene.rate > 0.0;
         let rate = if adapts {
             format!("\nadapts, rate {:.2} (over about {:.0} ticks)", gene.rate, 1.0 / gene.rate)

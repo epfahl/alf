@@ -41,8 +41,8 @@ impl Builder {
         id
     }
 
-    pub fn connect(&mut self, from: u32, to: u32, weight: i8) {
-        self.genome.connections.push(Connection(from, to, weight));
+    pub fn connect(&mut self, from: u32, to: u32, weight: impl Into<f64>) {
+        self.genome.connections.push(Connection(from, to, weight.into()));
     }
 }
 

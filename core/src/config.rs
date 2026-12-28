@@ -13,6 +13,8 @@ pub struct Config {
     pub mutation: MutationConfig,
     /// On by default. In JSON, `"fatigue": null` turns it off.
     pub fatigue: Option<FatigueConfig>,
+    /// Weights that change during life. Off by default.
+    pub learning: Option<LearningConfig>,
     /// Death from old age. On by default. With `"lifespan": null` in JSON, creatures only
     /// die by starving.
     pub lifespan: Option<LifespanConfig>,
@@ -114,6 +116,9 @@ pub struct NetworkConfig {
     /// Actions of a starting genome's output neurons. Repeats are allowed.
     pub outputs: Vec<Action>,
     pub hidden: usize,
+    /// Weights are drawn from a normal distribution with standard deviation 1, instead of
+    /// being -1 or 1.
+    pub real_weights: bool,
     /// Average number of incoming connections per neuron in a random genome.
     pub mean_incoming: f64,
     /// Chance that a connection from an input to a hidden neuron exists when it is drawn, at
@@ -161,11 +166,47 @@ pub struct MutationConfig {
     pub connection_redraw: f64,
     /// Standard deviation of the noise added to each bias.
     pub bias_sd: f64,
+    /// Standard deviation of the noise added to each weight. Has no effect unless
+    /// `network.real_weights` is on.
+    pub weight_sd: f64,
     /// Chance that each neuron's rate of adapting is redrawn. Has no effect unless
     /// `network.adapting` is above 0.
     pub rate_redraw: f64,
     /// Now and then, a much bigger change. `None` turns this off.
     pub large: Option<LargeMutationConfig>,
+}
+
+/// Learning from the creature's own energy. Each connection has a trace of whether its
+/// receiver recently fired more or less than expected while the sender was sending. After
+/// every tick:
+///
+/// - `trace = keep * trace + (fired - p) * signal`
+/// - `weight = weight + rate * energy change * trace`
+///
+/// The halving of energy at a split doesn't count.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct LearningConfig {
+    pub rate: f64,
+    /// The share of a trace that is left after a tick.
+    pub keep: f64,
+    pub energy_change: EnergyChange,
+    /// Learn from how the energy change differs from its running average over about this many
+    /// ticks. `None` uses the energy change itself.
+    pub average_ticks: Option<f64>,
+    /// Offspring start with the weights learned so far, instead of the ones their parent was
+    /// born with.
+    pub pass_on: bool,
+}
+
+/// How the energy change is made a plain number.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EnergyChange {
+    /// Divided by the energy in a piece of food.
+    PerFood,
+    /// `ln(energy after / energy before)`, so that a meal means more to a hungry creature.
+    Relative,
 }
 
 /// Some offspring change much more than the rest. For them, these values replace the usual ones.
@@ -176,6 +217,7 @@ pub struct LargeMutationConfig {
     pub chance: f64,
     pub connection_redraw: f64,
     pub bias_sd: f64,
+    pub weight_sd: f64,
 }
 
 /// A limit on how long a creature can keep acting. An action adds as much fatigue as it
@@ -231,6 +273,7 @@ impl Default for Config {
             splitting: SplittingConfig::default(),
             mutation: MutationConfig::default(),
             fatigue: Some(FatigueConfig::default()),
+            learning: None,
             lifespan: Some(LifespanConfig::default()),
         }
     }
@@ -264,6 +307,7 @@ impl Default for NetworkConfig {
             inputs: vec![Sense::FoodHere, Sense::Energy, Sense::Fatigue, Sense::Smell],
             outputs: vec![Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat],
             hidden: 6,
+            real_weights: false,
             mean_incoming: 3.0,
             input_to_hidden: None,
             bias_sd: 1.0,
@@ -297,13 +341,35 @@ impl Default for SplittingConfig {
 
 impl Default for MutationConfig {
     fn default() -> Self {
-        Self { connection_redraw: 0.01, bias_sd: 0.1, rate_redraw: 0.02, large: None }
+        Self { connection_redraw: 0.01, bias_sd: 0.1, weight_sd: 0.1, rate_redraw: 0.02, large: None }
+    }
+}
+
+impl Default for LearningConfig {
+    fn default() -> Self {
+        Self {
+            rate: 0.1,
+            keep: 0.95,
+            energy_change: EnergyChange::Relative,
+            average_ticks: None,
+            pass_on: false,
+        }
+    }
+}
+
+impl EnergyChange {
+    /// `after` must be above 0 for `Relative`.
+    pub fn measure(self, before: f64, after: f64, food: f64) -> f64 {
+        match self {
+            Self::PerFood => (after - before) / food,
+            Self::Relative => (after / before).ln(),
+        }
     }
 }
 
 impl Default for LargeMutationConfig {
     fn default() -> Self {
-        Self { chance: 0.05, connection_redraw: 0.2, bias_sd: 0.5 }
+        Self { chance: 0.05, connection_redraw: 0.2, bias_sd: 0.5, weight_sd: 0.5 }
     }
 }
 
@@ -356,13 +422,16 @@ impl Config {
             (is_chance(self.mutation.rate_redraw), "mutation.rate_redraw must be 0 to 1"),
             (
                 self.mutation.large.as_ref().is_none_or(|l| {
-                    is_chance(l.chance) && is_chance(l.connection_redraw) && l.bias_sd >= 0.0
+                    is_chance(l.chance)
+                        && is_chance(l.connection_redraw)
+                        && l.bias_sd >= 0.0
+                        && l.weight_sd >= 0.0
                 }),
-                "mutation.large needs chances from 0 to 1, and bias_sd must not be negative",
+                "mutation.large needs chances from 0 to 1, and standard deviations that are not negative",
             ),
             (self.network.mean_incoming >= 0.0, "network.mean_incoming must not be negative"),
             (
-                self.network.bias_sd >= 0.0 && self.mutation.bias_sd >= 0.0,
+                self.network.bias_sd >= 0.0 && self.mutation.bias_sd >= 0.0 && self.mutation.weight_sd >= 0.0,
                 "standard deviations must not be negative",
             ),
             (self.energy.start > 0.0, "energy.start must be above 0"),
@@ -377,6 +446,13 @@ impl Config {
                     f.max >= dearest && f.max > 0.0 && f.rest_recovery > 0.0 && f.exhausted_recovery > 0.0
                 }),
                 "fatigue.max must cover every action, and both recoveries must be above 0",
+            ),
+            (
+                self.learning.as_ref().is_none_or(|l| {
+                    l.rate >= 0.0 && is_chance(l.keep) && l.average_ticks.is_none_or(|t| t >= 1.0)
+                }),
+                "learning.rate must not be negative, learning.keep must be 0 to 1, and \
+                 learning.average_ticks must be at least 1",
             ),
             (
                 self.lifespan.as_ref().is_none_or(|l| l.scale > 0.0 && l.shape > 0.0),

@@ -1,13 +1,20 @@
 //! A creature's working network, built from its genome at birth.
 
-use crate::{ACTION_COUNT, Action, Genome, NodeId, Rng};
+use crate::{ACTION_COUNT, Action, Genome, LearningConfig, NodeId, Rng};
 use rand::RngExt;
 
 struct Incoming {
     /// Position of the sender in `Network::values`.
     from: usize,
-    /// The weight now. In version 1 it always equals the weight at birth.
+    /// The weight now. It equals the weight at birth unless creatures learn.
     weight: f64,
+    /// Position in the genome's list of connections.
+    gene: usize,
+    /// Whether the receiver recently fired more or less than expected while this carried a
+    /// signal. Stays 0 unless creatures learn.
+    trace: f64,
+    /// The signal that an adapting receiver is used to. Its firing depends on the difference.
+    usual: f64,
 }
 
 struct Neuron {
@@ -25,6 +32,8 @@ pub struct Network {
     values: Vec<f64>,
     input_count: usize,
     fired: Vec<bool>,
+    /// Running average of the energy change, if learning uses one.
+    usual_change: f64,
 }
 
 impl Network {
@@ -43,8 +52,15 @@ impl Network {
                 incoming: genome
                     .connections
                     .iter()
-                    .filter(|c| c.1 == n.id)
-                    .map(|c| Incoming { from: position(c.0), weight: f64::from(c.2) })
+                    .enumerate()
+                    .filter(|(_, c)| c.1 == n.id)
+                    .map(|(gene, c)| Incoming {
+                        from: position(c.0),
+                        weight: c.2,
+                        gene,
+                        trace: 0.0,
+                        usual: 0.0,
+                    })
                     .collect(),
             })
             .collect();
@@ -53,6 +69,27 @@ impl Network {
             values: vec![0.0; ids.len()],
             input_count: genome.inputs.len(),
             fired: vec![false; genome.neurons.len()],
+            usual_change: 0.0,
+        }
+    }
+
+    /// The weights now, in the order of the genome's connections.
+    pub fn weights(&self) -> Vec<f64> {
+        let mut weights = vec![0.0; self.neurons.iter().map(|n| n.incoming.len()).sum()];
+        for incoming in self.neurons.iter().flat_map(|n| &n.incoming) {
+            weights[incoming.gene] = incoming.weight;
+        }
+        weights
+    }
+
+    /// Changes the weights by what the creature's energy did this tick. Called after `update`.
+    pub(crate) fn learn(&mut self, learning: &LearningConfig, energy_change: f64) {
+        let news = energy_change - self.usual_change;
+        if let Some(ticks) = learning.average_ticks {
+            self.usual_change += news / ticks;
+        }
+        for incoming in self.neurons.iter_mut().flat_map(|n| &mut n.incoming) {
+            incoming.weight += learning.rate * news * incoming.trace;
         }
     }
 
@@ -70,13 +107,22 @@ impl Network {
         &self.fired
     }
 
-    pub(crate) fn update(&mut self, steepness: f64, rng: &mut Rng) {
+    /// `keep` is the share of each trace that is left after a tick, if creatures learn.
+    pub(crate) fn update(&mut self, steepness: f64, keep: Option<f64>, rng: &mut Rng) {
         for (neuron, fired) in self.neurons.iter_mut().zip(&mut self.fired) {
             let total: f64 = neuron.incoming.iter().map(|i| i.weight * self.values[i.from]).sum();
             let surprise = total - neuron.average;
             neuron.average += neuron.rate * surprise;
             let p = 1.0 / (1.0 + (-steepness * (surprise + neuron.bias)).exp());
             *fired = rng.random::<f64>() < p;
+            if let Some(keep) = keep {
+                let unexpected = f64::from(u8::from(*fired)) - p;
+                for i in &mut neuron.incoming {
+                    let signal = self.values[i.from] - i.usual;
+                    i.usual += neuron.rate * signal;
+                    i.trace = keep * i.trace + unexpected * signal;
+                }
+            }
         }
         for (value, &fired) in self.values[self.input_count..].iter_mut().zip(&self.fired) {
             *value = f64::from(u8::from(fired));
@@ -113,7 +159,7 @@ mod tests {
         let genome = |rate| Genome {
             inputs: vec![InputGene { id: 0, sense: Sense::Smell }],
             neurons: vec![NeuronGene { id: 1, kind: NeuronKind::Random, action: None, bias: 0.0, rate }],
-            connections: vec![Connection(0, 1, 1)],
+            connections: vec![Connection(0, 1, 1.0)],
         };
         let mut rng = Rng::seed_from_u64(1);
         // How often it fires at each tick after the jump.
@@ -122,10 +168,10 @@ mod tests {
             for _ in 0..4000 {
                 let mut network = Network::new(&genome(rate));
                 network.inputs_mut()[0] = 0.5;
-                (0..60).for_each(|_| network.update(4.0, &mut rng));
+                (0..60).for_each(|_| network.update(4.0, None, &mut rng));
                 network.inputs_mut()[0] = 0.7;
                 for count in &mut counts {
-                    network.update(4.0, &mut rng);
+                    network.update(4.0, None, &mut rng);
                     *count += f64::from(u8::from(network.fired()[0])) / 4000.0;
                 }
             }
@@ -139,5 +185,33 @@ mod tests {
         let fixed = fires(0.0, 40);
         near(fixed[0], 0.943);
         near(fixed[39], 0.943);
+    }
+
+    /// The example in `SPEC.md`, but with the chance of firing that the neuron has.
+    #[test]
+    fn learning_follows_the_rule() {
+        let genome = Genome {
+            inputs: vec![InputGene { id: 0, sense: Sense::FoodHere }],
+            neurons: vec![NeuronGene { id: 1, kind: NeuronKind::Random, action: None, bias: 0.1, rate: 0.0 }],
+            connections: vec![Connection(0, 1, 0.0)],
+        };
+        let learning = LearningConfig { rate: 0.1, keep: 0.95, ..Default::default() };
+        let mut network = Network::new(&genome);
+        network.inputs_mut()[0] = 1.0;
+        let mut rng = Rng::seed_from_u64(1);
+        network.update(4.0, Some(learning.keep), &mut rng);
+        let p = 1.0 / (1.0 + (-0.4f64).exp());
+        let mut trace = f64::from(u8::from(network.fired()[0])) - p;
+        let mut weight = 0.0;
+        for change in [-0.05, -0.05, -0.05, 0.97] {
+            network.learn(&learning, change);
+            weight += 0.1 * change * trace;
+            assert!((network.weights()[0] - weight).abs() < 1e-12);
+            // No more signal, so the trace only fades.
+            network.inputs_mut()[0] = 0.0;
+            network.update(4.0, Some(learning.keep), &mut rng);
+            trace *= 0.95;
+        }
+        assert!(weight != 0.0);
     }
 }

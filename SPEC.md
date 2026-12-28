@@ -73,6 +73,30 @@ Off by default. Each neuron has a rate from 0 to 1 and keeps a running average o
 - `network.adapting` is the chance that a neuron adapts when its rate is drawn. Otherwise its rate is 0.
 - Rates are drawn between `network.slowest_rate` (0.02) and 1, evenly on a log scale. They are inherited, and at each split each has a 2% chance (`mutation.rate_redraw`) of being redrawn.
 
+### Weights that are any number (optional)
+Off by default. With `network.real_weights` on, weights are drawn from a normal distribution with standard deviation 1, instead of being -1 or +1, and have no limits. At each split, every weight gains Gaussian noise with standard deviation 0.1 (`mutation.weight_sd`).
+
+### Learning (optional)
+Off by default. With `learning` set, weights change during life. A connection leads from a sender (an input or a neuron) to a receiver (a neuron). Each connection keeps a **trace**: whether the receiver has recently fired more or less than expected while the sender was sending a signal. It is 0 at birth. Every tick, after costs are charged and before splits:
+
+1. `trace = keep * trace + (fired - p) * signal`
+2. `weight = weight + rate * energy change * trace`
+
+- `signal` is what the sender sent, `p` is the receiver's chance of firing, and `fired` is 1 or 0. For a receiver that adapts, `signal` is the difference from what it is used to, averaged at the neuron's own rate, because that is what its firing depends on.
+- `energy change` covers this tick only. It is either `ln(energy after / energy before)`, so that a meal means more to a hungry creature, or the change divided by the energy in a piece of food. The halving at a split doesn't count.
+- `keep` is 0.95 and `rate` is 0.1. Biases don't learn.
+- With `average_ticks` set, the running average of the energy change is subtracted first.
+- Offspring start with the weights their parent was born with, or with the learned ones if `pass_on` is on. Traces always restart at 0.
+
+Example: a connection carries a signal of 1 at tick 1 only, and the receiver fires with `p` = 0.6. Each tick costs 0.05, until a meal at tick 4 brings 0.97.
+
+| Tick | Energy change | Trace | Weight change |
+|---|---|---|---|
+| 1 | -0.05 | 0.400 | -0.002 |
+| 2 | -0.05 | 0.380 | -0.002 |
+| 3 | -0.05 | 0.361 | -0.002 |
+| 4 | 0.97 | 0.343 | +0.033 |
+
 ### Timing
 - Input to neuron: no delay. Neurons use the current tick's inputs.
 - Neuron to neuron, including a neuron to itself: exactly one tick.
@@ -137,7 +161,7 @@ A creature can also die of age, so that one with plenty of food but no room to s
 - **Large mutations (optional, off by default).** With `mutation.large` set, 5% of offspring get larger values instead: a 20% chance for each connection, and a standard deviation of 0.5 for biases.
 
 ### Not in version 1
-No learning during life. Weights and biases are fixed from birth to death.
+Learning during life. By default, weights and biases are still fixed from birth to death.
 
 ## Room for later layers
 

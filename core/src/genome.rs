@@ -34,8 +34,8 @@ pub struct NeuronGene {
 }
 
 /// `(from, to, weight at birth)`. The weight now is kept in `Network`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Connection(pub NodeId, pub NodeId, pub i8);
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Connection(pub NodeId, pub NodeId, pub f64);
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Genome {
@@ -69,11 +69,18 @@ impl Genome {
     pub fn mutated(&self, mutation: &MutationConfig, network: &NetworkConfig, rng: &mut Rng) -> Self {
         let mut child = self.clone();
         let large = mutation.large.as_ref().filter(|l| rng.random_bool(l.chance));
-        let (connection_redraw, bias_sd) = large
-            .map_or((mutation.connection_redraw, mutation.bias_sd), |l| (l.connection_redraw, l.bias_sd));
+        let (connection_redraw, bias_sd, weight_sd) = large
+            .map_or((mutation.connection_redraw, mutation.bias_sd, mutation.weight_sd), |l| {
+                (l.connection_redraw, l.bias_sd, l.weight_sd)
+            });
         child.redraw_connections(connection_redraw, network, rng);
         for neuron in &mut child.neurons {
             neuron.bias += bias_sd * gaussian(rng);
+        }
+        if network.real_weights {
+            for connection in &mut child.connections {
+                connection.2 += weight_sd * gaussian(rng);
+            }
         }
         child.redraw_rates(mutation.rate_redraw, network, rng);
         child
@@ -90,7 +97,7 @@ impl Genome {
                 let weight = if rng.random_bool(chance) {
                     let sensing = i < self.inputs.len() && neuron.action.is_none();
                     let special = config.input_to_hidden.filter(|_| sensing);
-                    draw_weight(special.unwrap_or(exists), rng)
+                    draw_weight(special.unwrap_or(exists), config.real_weights, rng)
                 } else {
                     old.get(&(neuron.id, from)).copied()
                 };
@@ -149,8 +156,16 @@ impl Genome {
     }
 }
 
-fn draw_weight(exists: f64, rng: &mut Rng) -> Option<i8> {
-    rng.random_bool(exists).then(|| if rng.random_bool(0.5) { 1 } else { -1 })
+fn draw_weight(exists: f64, real: bool, rng: &mut Rng) -> Option<f64> {
+    rng.random_bool(exists).then(|| {
+        if real {
+            gaussian(rng)
+        } else if rng.random_bool(0.5) {
+            1.0
+        } else {
+            -1.0
+        }
+    })
 }
 
 /// Mean 0, standard deviation 1 (Box-Muller method).
@@ -211,6 +226,24 @@ mod tests {
     }
 
     #[test]
+    fn weights_can_be_real_numbers() {
+        let mut rng = Rng::seed_from_u64(6);
+        let network = NetworkConfig { real_weights: true, ..Default::default() };
+        let mutation = MutationConfig { connection_redraw: 0.0, ..Default::default() };
+        let sd = |values: Vec<f64>| (values.iter().map(|v| v * v).sum::<f64>() / values.len() as f64).sqrt();
+        let genomes: Vec<_> = (0..500).map(|_| Genome::random(&network, &mut rng)).collect();
+        let drawn = sd(genomes.iter().flat_map(|g| g.connections.iter().map(|c| c.2)).collect());
+        assert!((drawn - 1.0).abs() < 0.03, "{drawn}");
+        let mut changes = vec![];
+        for g in &genomes {
+            let child = g.mutated(&mutation, &network, &mut rng);
+            changes.extend(g.connections.iter().zip(&child.connections).map(|(a, b)| b.2 - a.2));
+        }
+        let changed = sd(changes);
+        assert!((changed - 0.1).abs() < 0.005, "{changed}");
+    }
+
+    #[test]
     fn no_mutation_means_an_exact_copy() {
         let mut rng = Rng::seed_from_u64(3);
         let network = NetworkConfig::default();
@@ -229,9 +262,14 @@ mod tests {
         assert!((adapting - 0.5).abs() < 0.03, "{adapting}");
         assert!(rates.iter().all(|&r| r == 0.0 || (network.slowest_rate..=1.0).contains(&r)));
 
-        let large = LargeMutationConfig { chance: 0.3, connection_redraw: 1.0, bias_sd: 0.0 };
-        let mutation =
-            MutationConfig { connection_redraw: 0.0, bias_sd: 0.0, rate_redraw: 0.0, large: Some(large) };
+        let large = LargeMutationConfig { chance: 0.3, connection_redraw: 1.0, bias_sd: 0.0, weight_sd: 0.0 };
+        let mutation = MutationConfig {
+            connection_redraw: 0.0,
+            bias_sd: 0.0,
+            weight_sd: 0.0,
+            rate_redraw: 0.0,
+            large: Some(large),
+        };
         let changed = genomes.iter().filter(|g| **g != g.mutated(&mutation, &network, &mut rng)).count();
         assert!((changed as f64 / 500.0 - 0.3).abs() < 0.07, "{changed}");
     }
@@ -247,10 +285,10 @@ mod tests {
                 neuron(3, Some(Action::MoveForward)),
             ],
             connections: vec![
-                Connection(0, 2, 1),
-                Connection(0, 1, 1),
-                Connection(1, 1, 1),
-                Connection(1, 3, -1),
+                Connection(0, 2, 1.0),
+                Connection(0, 1, 1.0),
+                Connection(1, 1, 1.0),
+                Connection(1, 3, -1.0),
             ],
         };
         assert_eq!(g.shortest_path(Sense::FoodHere, Action::Eat), Some(1));

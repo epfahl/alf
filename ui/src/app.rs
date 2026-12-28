@@ -453,7 +453,7 @@ const FATIGUE_MEANING: &str = "How tired it is. Actions add to it, and waiting l
 
 const NETWORK_MEANING: &str = "The latest tick: what it sensed on the left, which neurons fired, and the \
     votes for each action on the right. A thick blue or orange outline means that a neuron connects to \
-    itself, with that weight. A thin ring around a neuron means that it adapts. Point at a neuron to see its bias and only its own connections.";
+    itself, with that weight. A thin ring around a neuron means that it adapts. A line is thicker for a larger weight. Point at a neuron to see its bias and only its own connections.";
 
 /// Name, value, and meaning.
 type Fact = (&'static str, String, &'static str);

@@ -72,7 +72,9 @@ fn apply(change: Change, genome: &Genome) -> Genome {
     }
     for neuron in genome.neurons.iter_mut().filter(|n| n.action == Some(Action::MoveForward)) {
         neuron.bias += change.bias;
-        genome.connections.extend(change.input.map(|(_, weight)| Connection(new, neuron.id, weight)));
+        genome
+            .connections
+            .extend(change.input.map(|(_, weight)| Connection(new, neuron.id, f64::from(weight))));
     }
     genome
 }

@@ -54,7 +54,7 @@ fn add(addition: Addition, genome: &Genome, average_smell: f64) -> Genome {
         for id in next + 1..=next + addition.neurons {
             let neuron = NeuronGene { id, kind: NeuronKind::Random, action: None, bias: 0.0, rate: RATE };
             g.neurons.push(neuron);
-            g.connections.push(Connection(next, id, 1));
+            g.connections.push(Connection(next, id, 1.0));
             sources.push((id, 0.5));
         }
     }
@@ -66,7 +66,7 @@ fn add(addition: Addition, genome: &Genome, average_smell: f64) -> Genome {
             _ => continue,
         };
         for &(source, average) in &sources {
-            connections.push(Connection(source, n.id, weight));
+            connections.push(Connection(source, n.id, f64::from(weight)));
             n.bias -= f64::from(weight) * average;
         }
     }

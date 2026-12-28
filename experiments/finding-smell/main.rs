@@ -64,7 +64,9 @@ fn wiring(genomes: &[Genome]) -> Wiring {
     let mut found = Wiring::default();
     for g in genomes {
         let smell: Vec<_> = g.inputs.iter().filter(|i| i.sense == Sense::Smell).map(|i| i.id).collect();
-        let weight = |from, to| g.connections.iter().find(|c| c.0 == from && c.1 == to).map_or(0, |c| c.2);
+        let weight = |from, to| {
+            g.connections.iter().find(|c| c.0 == from && c.1 == to).map_or(0, |c| c.2.signum() as i8)
+        };
         let mut has = [[false; 2]; 2];
         for n in &g.neurons {
             let toward = match n.action {
@@ -108,7 +110,7 @@ fn without_smell(genomes: &[Genome], average: f64) -> Vec<Genome> {
         for c in g.connections.iter().filter(|c| smells.contains(&c.0)) {
             let neuron = g.neurons.iter_mut().find(|n| n.id == c.1).expect("a connection leads to a neuron");
             if neuron.rate == 0.0 {
-                neuron.bias += f64::from(c.2) * average;
+                neuron.bias += c.2 * average;
             }
         }
         g.connections.retain(|c| !smells.contains(&c.0));

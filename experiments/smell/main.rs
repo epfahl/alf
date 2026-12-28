@@ -175,7 +175,7 @@ fn without_smell(genomes: &[Genome], average: f64) -> Vec<Genome> {
         let smells: Vec<_> = g.inputs.iter().filter(|i| i.sense == Sense::Smell).map(|i| i.id).collect();
         for c in g.connections.iter().filter(|c| smells.contains(&c.0)) {
             let neuron = g.neurons.iter_mut().find(|n| n.id == c.1).expect("a connection leads to a neuron");
-            neuron.bias += f64::from(c.2) * average;
+            neuron.bias += c.2 * average;
         }
         g.connections.retain(|c| !smells.contains(&c.0));
         g

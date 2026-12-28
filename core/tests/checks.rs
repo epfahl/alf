@@ -447,3 +447,25 @@ fn rewiring_changes_only_networks_and_families() {
     (0..200).for_each(|_| world.step());
     assert!(world.creatures().iter().all(|c| c.genome == genome));
 }
+
+/// With no mutation, offspring have the genome of their parent, except for what it learned.
+#[test]
+fn learned_weights_are_passed_on_only_if_asked() {
+    for pass_on in [false, true] {
+        let mut config = Config::default();
+        config.mutation.connection_redraw = 0.0;
+        config.mutation.bias_sd = 0.0;
+        config.learning = Some(LearningConfig { pass_on, rate: 0.5, ..Default::default() });
+        config.energy.food = 30.0;
+        let mut world = World::new(config, 4);
+        let genomes: Vec<_> = world.creatures().iter().map(|c| c.genome.clone()).collect();
+        (0..1000).for_each(|_| world.step());
+        let split: Vec<_> = world.creatures().iter().filter(|c| c.generation > 0).collect();
+        assert!(!split.is_empty());
+        assert!(split.iter().any(|c| {
+            c.network.weights() != c.genome.connections.iter().map(|w| w.2).collect::<Vec<_>>()
+        }));
+        let same = split.iter().filter(|c| c.genome == genomes[c.ancestor as usize]).count();
+        assert_eq!(same, if pass_on { 0 } else { split.len() });
+    }
+}

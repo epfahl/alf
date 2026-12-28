@@ -269,16 +269,33 @@ impl World {
     pub fn step(&mut self) {
         self.tick += 1;
         self.stats = TickStats { tick: self.tick, ..TickStats::default() };
+        let energy_before: Vec<f64> = if self.config.learning.is_some() {
+            self.creatures.iter().map(|c| c.energy).collect()
+        } else {
+            Vec::new()
+        };
         self.read_inputs();
         self.update_networks();
         self.carry_out_actions();
         self.charge_costs();
+        self.learn(&energy_before);
         self.remove_dead();
         self.split();
         self.recover_ground();
         self.decay_food();
         self.grow_food();
         self.count();
+    }
+
+    /// Creatures about to starve are left out.
+    fn learn(&mut self, energy_before: &[f64]) {
+        let Some(learning) = &self.config.learning else { return };
+        for (creature, &before) in self.creatures.iter_mut().zip(energy_before) {
+            if creature.energy > 0.0 {
+                let change = learning.energy_change.measure(before, creature.energy, self.config.energy.food);
+                creature.network.learn(learning, change);
+            }
+        }
     }
 
     fn read_inputs(&mut self) {
@@ -292,8 +309,9 @@ impl World {
     }
 
     fn update_networks(&mut self) {
+        let keep = self.config.learning.as_ref().map(|l| l.keep);
         for creature in &mut self.creatures {
-            creature.network.update(self.config.network.steepness, &mut self.rng);
+            creature.network.update(self.config.network.steepness, keep, &mut self.rng);
             creature.last_action = creature.network.choose_action(&mut self.rng);
             creature.too_tired_for = None;
         }
@@ -426,7 +444,12 @@ impl World {
         let parent = &self.creatures[i];
         let (id, ancestor, generation, position) =
             (parent.id, parent.ancestor, parent.generation + 1, parent.position);
-        let genome = parent.genome.clone();
+        let mut genome = parent.genome.clone();
+        if self.config.learning.as_ref().is_some_and(|l| l.pass_on) {
+            for (connection, weight) in genome.connections.iter_mut().zip(parent.network.weights()) {
+                connection.2 = weight;
+            }
+        }
         let fatigue = parent.fatigue;
         self.ended.push(record(parent, Some((self.tick, End::Split))));
 

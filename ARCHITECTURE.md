@@ -28,7 +28,7 @@ The `alf-` prefix keeps the simulation crate from clashing with Rust's built-in 
 ## Configuration
 
 - Every number in `SPEC.md` that we may tune is a field of a configuration struct, not a module constant.
-- One top-level `Config` holds smaller structs by topic: world, network, energy, splitting, mutation. Functions take the part they need as an argument.
+- One top-level `Config` holds smaller structs by topic: world, network, energy, splitting, mutation, learning. Functions take the part they need as an argument.
 - `Default` gives the values in `SPEC.md`. All configuration structs derive `serde`'s `Serialize` and `Deserialize`.
 
 ## Commands of `cli`
