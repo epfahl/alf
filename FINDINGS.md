@@ -356,3 +356,16 @@ In half of the world food A gave 15 energy and food B cost 5, and in the other h
 - **Larger mutations** (0.3 instead of 0.1) didn't help.
 
 **Evidence:** strong that inherited networks fit one region and not both. Moderate that learning helps with borders every 25 squares or more. Weak for the smallest regions, where most populations died out.
+
+## F36. A creature can be wired to remember a toxic bite, but the memory didn't beat simpler diets
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/remembered-bite`
+
+In the world of F35, a creature wired by hand from today's kinds of neurons stopped eating a food after one toxic bite of it. The memory is a neuron that keeps itself on through a connection to itself. The whole circuit takes 9 hidden neurons, and evolved creatures have had 6.
+
+- **Against a group in which half ate only food A and half only food B,** creatures with a memory never came out clearly ahead in worlds with regions. With a toxin that costs 15 energy they lost most contests (8 to 13 wins in 33 to 40).
+- **Against creatures that eat both foods,** a memory that fades won 29 of 39 with a toxin that costs 15 and borders 50 squares apart. It won 3 of 39 with a toxin that costs 5 and borders 13 squares apart.
+- **Forgetting:** with a toxin that costs 5, a memory that fades after about 55 ticks beat a permanent one in 25 of 40, 27 of 39, and 28 of 37 worlds as borders got closer together.
+- **Against evolved creatures** in worlds with regions, the creature with a fading memory won 67 of 75 contests. That may be because it moves and eats better in general, not because it remembers.
+
+**Evidence:** strong that these neurons can hold a memory. Strong that this memory gives no large advantage here. The likely reason, not tested, is that a split erases it, and creatures split after about 7 meals.

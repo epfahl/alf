@@ -1,0 +1,1232 @@
+{
+  "commit": "9ac0b999e7cf8652e6b60bed34698f6cd5ffe940",
+  "uncommitted_changes": false,
+  "contest_ticks": 5000,
+  "count_ticks": 1000,
+  "creatures": [
+    {
+      "genome": {
+        "connections": [
+          [
+            2,
+            4,
+            1.0
+          ],
+          [
+            2,
+            5,
+            -1.0
+          ],
+          [
+            3,
+            4,
+            1.0
+          ],
+          [
+            3,
+            5,
+            -1.0
+          ],
+          [
+            0,
+            6,
+            8.0
+          ],
+          [
+            0,
+            7,
+            8.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "food_b_here"
+          },
+          {
+            "id": 2,
+            "sense": "smell"
+          },
+          {
+            "id": 3,
+            "sense": "smell_b"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 6,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 7,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      },
+      "name": "eats only A"
+    },
+    {
+      "genome": {
+        "connections": [
+          [
+            2,
+            4,
+            1.0
+          ],
+          [
+            2,
+            5,
+            -1.0
+          ],
+          [
+            3,
+            4,
+            1.0
+          ],
+          [
+            3,
+            5,
+            -1.0
+          ],
+          [
+            1,
+            6,
+            8.0
+          ],
+          [
+            1,
+            7,
+            8.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "food_b_here"
+          },
+          {
+            "id": 2,
+            "sense": "smell"
+          },
+          {
+            "id": 3,
+            "sense": "smell_b"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 6,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 7,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      },
+      "name": "half eat only A, half only B"
+    },
+    {
+      "genome": {
+        "connections": [
+          [
+            2,
+            4,
+            1.0
+          ],
+          [
+            2,
+            5,
+            -1.0
+          ],
+          [
+            3,
+            4,
+            1.0
+          ],
+          [
+            3,
+            5,
+            -1.0
+          ],
+          [
+            0,
+            6,
+            8.0
+          ],
+          [
+            0,
+            7,
+            8.0
+          ],
+          [
+            1,
+            8,
+            8.0
+          ],
+          [
+            1,
+            9,
+            8.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "food_b_here"
+          },
+          {
+            "id": 2,
+            "sense": "smell"
+          },
+          {
+            "id": 3,
+            "sense": "smell_b"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 6,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 7,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 8,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 9,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      },
+      "name": "eats both"
+    },
+    {
+      "genome": {
+        "connections": [
+          [
+            2,
+            4,
+            1.0
+          ],
+          [
+            2,
+            5,
+            -1.0
+          ],
+          [
+            3,
+            4,
+            1.0
+          ],
+          [
+            3,
+            5,
+            -1.0
+          ],
+          [
+            6,
+            7,
+            -100.0
+          ],
+          [
+            0,
+            8,
+            8.0
+          ],
+          [
+            8,
+            9,
+            8.0
+          ],
+          [
+            9,
+            10,
+            8.0
+          ],
+          [
+            7,
+            10,
+            8.0
+          ],
+          [
+            1,
+            11,
+            8.0
+          ],
+          [
+            11,
+            12,
+            8.0
+          ],
+          [
+            12,
+            13,
+            8.0
+          ],
+          [
+            7,
+            13,
+            8.0
+          ],
+          [
+            14,
+            14,
+            8.0
+          ],
+          [
+            10,
+            14,
+            8.0
+          ],
+          [
+            13,
+            14,
+            -16.0
+          ],
+          [
+            0,
+            15,
+            8.0
+          ],
+          [
+            0,
+            16,
+            8.0
+          ],
+          [
+            14,
+            15,
+            -8.0
+          ],
+          [
+            14,
+            16,
+            -8.0
+          ],
+          [
+            17,
+            17,
+            8.0
+          ],
+          [
+            13,
+            17,
+            8.0
+          ],
+          [
+            10,
+            17,
+            -16.0
+          ],
+          [
+            1,
+            18,
+            8.0
+          ],
+          [
+            1,
+            19,
+            8.0
+          ],
+          [
+            17,
+            18,
+            -8.0
+          ],
+          [
+            17,
+            19,
+            -8.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "food_b_here"
+          },
+          {
+            "id": 2,
+            "sense": "smell"
+          },
+          {
+            "id": 3,
+            "sense": "smell_b"
+          },
+          {
+            "id": 6,
+            "sense": "energy"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 7,
+            "kind": "random",
+            "rate": 1.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 8,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 9,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -12.0,
+            "id": 10,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 11,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 12,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -12.0,
+            "id": 13,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 14,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 15,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 16,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 17,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 18,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 19,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      },
+      "name": "remembers"
+    },
+    {
+      "genome": {
+        "connections": [
+          [
+            2,
+            4,
+            1.0
+          ],
+          [
+            2,
+            5,
+            -1.0
+          ],
+          [
+            3,
+            4,
+            1.0
+          ],
+          [
+            3,
+            5,
+            -1.0
+          ],
+          [
+            6,
+            7,
+            -100.0
+          ],
+          [
+            0,
+            8,
+            8.0
+          ],
+          [
+            8,
+            9,
+            8.0
+          ],
+          [
+            9,
+            10,
+            8.0
+          ],
+          [
+            7,
+            10,
+            8.0
+          ],
+          [
+            1,
+            11,
+            8.0
+          ],
+          [
+            11,
+            12,
+            8.0
+          ],
+          [
+            12,
+            13,
+            8.0
+          ],
+          [
+            7,
+            13,
+            8.0
+          ],
+          [
+            14,
+            14,
+            5.0
+          ],
+          [
+            10,
+            14,
+            8.0
+          ],
+          [
+            13,
+            14,
+            -16.0
+          ],
+          [
+            0,
+            15,
+            8.0
+          ],
+          [
+            0,
+            16,
+            8.0
+          ],
+          [
+            14,
+            15,
+            -8.0
+          ],
+          [
+            14,
+            16,
+            -8.0
+          ],
+          [
+            17,
+            17,
+            5.0
+          ],
+          [
+            13,
+            17,
+            8.0
+          ],
+          [
+            10,
+            17,
+            -16.0
+          ],
+          [
+            1,
+            18,
+            8.0
+          ],
+          [
+            1,
+            19,
+            8.0
+          ],
+          [
+            17,
+            18,
+            -8.0
+          ],
+          [
+            17,
+            19,
+            -8.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "food_b_here"
+          },
+          {
+            "id": 2,
+            "sense": "smell"
+          },
+          {
+            "id": 3,
+            "sense": "smell_b"
+          },
+          {
+            "id": 6,
+            "sense": "energy"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 7,
+            "kind": "random",
+            "rate": 1.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 8,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 9,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -12.0,
+            "id": 10,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 11,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 12,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -12.0,
+            "id": 13,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 14,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 15,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 16,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": null,
+            "bias": -4.0,
+            "id": 17,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 18,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 19,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      },
+      "name": "remembers for a while"
+    }
+  ],
+  "evolve_ticks": 10000,
+  "evolving": [
+    {
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": {
+        "average_ticks": null,
+        "bias_share": 0.01,
+        "biases": true,
+        "direction": "learned",
+        "energy_change": "relative",
+        "keep": 0.95,
+        "pass_on": true,
+        "rate": 1.0
+      },
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.1,
+        "connection_redraw": 0.0033333333333333335,
+        "large": null,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.006666666666666667,
+        "values_changed": null,
+        "weight_sd": 0.1
+      },
+      "network": {
+        "adapting": 0.5,
+        "bias_sd": 1.0,
+        "hidden": 6,
+        "input_to_hidden": null,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell",
+          "food_b_here",
+          "smell_b"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "real_weights": true,
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": {
+          "energy": -5.0,
+          "growth": 0.004,
+          "trade": null
+        },
+        "food_decay": 0.001,
+        "food_growth": 0.004,
+        "height": 100,
+        "smell": {
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    },
+    {
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": {
+        "average_ticks": null,
+        "bias_share": 0.01,
+        "biases": true,
+        "direction": "learned",
+        "energy_change": "relative",
+        "keep": 0.95,
+        "pass_on": true,
+        "rate": 1.0
+      },
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.1,
+        "connection_redraw": 0.0033333333333333335,
+        "large": null,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.006666666666666667,
+        "values_changed": null,
+        "weight_sd": 0.1
+      },
+      "network": {
+        "adapting": 0.5,
+        "bias_sd": 1.0,
+        "hidden": 6,
+        "input_to_hidden": null,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell",
+          "food_b_here",
+          "smell_b"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "real_weights": true,
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": {
+          "energy": -5.0,
+          "growth": 0.004,
+          "trade": {
+            "correlation_length": 16.0
+          }
+        },
+        "food_decay": 0.001,
+        "food_growth": 0.004,
+        "height": 100,
+        "smell": {
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    },
+    {
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": {
+        "average_ticks": null,
+        "bias_share": 0.01,
+        "biases": true,
+        "direction": "learned",
+        "energy_change": "relative",
+        "keep": 0.95,
+        "pass_on": true,
+        "rate": 1.0
+      },
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.1,
+        "connection_redraw": 0.0033333333333333335,
+        "large": null,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.006666666666666667,
+        "values_changed": null,
+        "weight_sd": 0.1
+      },
+      "network": {
+        "adapting": 0.5,
+        "bias_sd": 1.0,
+        "hidden": 6,
+        "input_to_hidden": null,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell",
+          "food_b_here",
+          "smell_b"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "real_weights": true,
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": {
+          "energy": -5.0,
+          "growth": 0.004,
+          "trade": {
+            "correlation_length": 8.0
+          }
+        },
+        "food_decay": 0.001,
+        "food_growth": 0.004,
+        "height": 100,
+        "smell": {
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    },
+    {
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": {
+        "average_ticks": null,
+        "bias_share": 0.01,
+        "biases": true,
+        "direction": "learned",
+        "energy_change": "relative",
+        "keep": 0.95,
+        "pass_on": true,
+        "rate": 1.0
+      },
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.1,
+        "connection_redraw": 0.0033333333333333335,
+        "large": null,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.006666666666666667,
+        "values_changed": null,
+        "weight_sd": 0.1
+      },
+      "network": {
+        "adapting": 0.5,
+        "bias_sd": 1.0,
+        "hidden": 6,
+        "input_to_hidden": null,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell",
+          "food_b_here",
+          "smell_b"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "real_weights": true,
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": {
+          "energy": -5.0,
+          "growth": 0.004,
+          "trade": {
+            "correlation_length": 4.0
+          }
+        },
+        "food_decay": 0.001,
+        "food_growth": 0.004,
+        "height": 100,
+        "smell": {
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    }
+  ],
+  "meal": 15.0,
+  "regions": [
+    null,
+    16.0,
+    8.0,
+    4.0
+  ],
+  "seeds": 40,
+  "toxins": [
+    -5.0,
+    -15.0
+  ],
+  "watch_ticks": 3000
+}
