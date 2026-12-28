@@ -323,7 +323,7 @@ To test first, since it needs nothing new: whether smell following evolves with 
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
-**Built** as `learning`, off by default. It works in the lab (F25). Experiments 2 and 3 are still to do.
+**Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). Experiment 3 is still to do.
 
 Let weights change during life, by a simple rule that uses only what is at hand at each connection, plus the creature's own energy.
 
@@ -346,8 +346,8 @@ So if a neuron did something and energy then rose, it becomes more likely to do 
 
 **Open:**
 
-- Whether offspring start from their birth weights or keep the learned ones. To be compared.
-- Whether weights need something to keep them from growing. In the lab they reached 9 to 12 at a high rate.
+- Which weights offspring start with. Learned ones did far better (F26), so experiment 3 will use them.
+- Whether weights need something to keep them from growing. In the lab they reached 9 to 12 at a high rate, but in a normal world growth slowed at 2 to 7.
 
 **What to expect:** in the sparse world, a scratch measurement gave a median of 18 ticks between meals and about 2 meals between splits. So the trace must fade slowly (at a `keep` of 0.95, 40% is left after 18 ticks, and at 0.8, 2%), and there is little time to learn in one life.
 
@@ -355,7 +355,7 @@ So if a neuron did something and energy then rose, it becomes more likely to do 
 
 1. **Lab.** One creature alone, with plenty of energy and no splitting, aging, or mutation, so that only learning can improve it. Can it learn to eat, and then to follow smell?
 2. **World.** Do learners beat identical creatures that can't learn, with and without passing on what they learned?
-3. **Evolution.** With an inherited rate that starts at 0, does learning spread, and do learners beat copies with learning turned off?
+3. **Evolution.** First, does learning help creatures with random networks, at a fixed rate and with mutation? Then, with an inherited rate that starts at 0, does learning spread, and do learners beat copies with learning turned off?
 
 ## 23. Why evolution leaves creatures worse than simple ones
 

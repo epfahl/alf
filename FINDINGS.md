@@ -235,3 +235,13 @@ The trace is needed for smell but not for eating. Subtracting the recent average
 **It is slow compared with a life:** following smell took about 38 meals at a rate of 1, and 16 at a rate of 3, while creatures eat about 2 between splits. So in a normal world it may only help if learned weights are passed on.
 
 **Evidence:** strong, for a small network with just the neurons it needs, in creatures that can't starve.
+
+## F26. Learning pays in a normal world, and passing it on is what makes smell learnable
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/learning-world`
+
+In the sparse world without mutation, learners met identical creatures that can't learn. With only smell left to learn, they won 35 to 40 of 40 worlds when offspring got the learned weights, and 0 to 22 when offspring went back to birth weights. With eating left to learn too, they won all 40 either way, since eating can be learned within one life.
+
+Populations that began with weights of 0 and passed on what they learned beat the hand-wired smell follower in 37 or 38 of 40 worlds after 3,000 ticks at an energy change per food and a rate of 1 or 3, and in 39 or 40 after 30,000. Evolution by mutation almost never did (F24). Populations that started good stayed good.
+
+**Evidence:** strong for a network laid out by hand, where learning only sets the weights. Not shown for random networks. Selection among creatures that learned different things may be part of the gain.

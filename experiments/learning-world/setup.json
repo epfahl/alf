@@ -1,0 +1,126 @@
+{
+  "commit": "3b657ddff581f6166c764d452935cf52e798066e",
+  "uncommitted_changes": false,
+  "alone_rates": [
+    0.3,
+    1.0,
+    3.0
+  ],
+  "config": {
+    "energy": {
+      "eat_cost": 0.5,
+      "food": 30.0,
+      "input_scale": 100.0,
+      "move_cost": 1.0,
+      "start": 50.0,
+      "tick_cost": 0.5,
+      "turn_cost": 0.5,
+      "wait_cost": 0.0
+    },
+    "fatigue": {
+      "exhausted_recovery": 1.0,
+      "max": 10.0,
+      "rest_recovery": 2.0
+    },
+    "learning": {
+      "average_ticks": null,
+      "energy_change": "relative",
+      "keep": 0.95,
+      "pass_on": true,
+      "rate": 1.0
+    },
+    "lifespan": {
+      "scale": 1000.0,
+      "shape": 3.0
+    },
+    "mutation": {
+      "bias_sd": 0.0,
+      "connection_redraw": 0.0,
+      "large": null,
+      "rate_redraw": 0.0,
+      "weight_sd": 0.0
+    },
+    "network": {
+      "adapting": 0.0,
+      "bias_sd": 1.0,
+      "hidden": 6,
+      "input_to_hidden": null,
+      "inputs": [
+        "food_here",
+        "energy",
+        "fatigue",
+        "smell"
+      ],
+      "mean_incoming": 3.0,
+      "outputs": [
+        "turn_left",
+        "turn_right",
+        "move_forward",
+        "eat"
+      ],
+      "real_weights": false,
+      "slowest_rate": 0.02,
+      "steepness": 4.0
+    },
+    "splitting": {
+      "always_at": 120.0,
+      "cost": 10.0,
+      "never_at": 80.0
+    },
+    "world": {
+      "fertility": {
+        "correlation_length": 12.0,
+        "log_sd": 2.0
+      },
+      "food_decay": 0.001,
+      "food_growth": 0.002,
+      "height": 100,
+      "smell": {
+        "half": 1.0,
+        "range": 10.0
+      },
+      "starting_creatures": 200,
+      "starting_food": null,
+      "wear": {
+        "per_meal": 0.05,
+        "recovery_ticks": 3000.0
+      },
+      "width": 100
+    }
+  },
+  "contest_ticks": 5000,
+  "rates": [
+    0.3,
+    1.0,
+    3.0,
+    10.0
+  ],
+  "sample_at": [
+    3000,
+    10000,
+    30000
+  ],
+  "seeds": 40,
+  "starts": [
+    {
+      "food_to_eat": 1.5,
+      "name": "smell to learn",
+      "smell": 0.0
+    },
+    {
+      "food_to_eat": 0.0,
+      "name": "both to learn",
+      "smell": 0.0
+    },
+    {
+      "food_to_eat": 1.5,
+      "name": "hand-wired follower",
+      "smell": 1.0
+    },
+    {
+      "food_to_eat": 1.5,
+      "name": "strong hand-wired follower",
+      "smell": 4.0
+    }
+  ]
+}
