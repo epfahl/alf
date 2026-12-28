@@ -428,3 +428,22 @@ fn configuration_survives_json_and_fills_in_defaults() {
     assert!(serde_json::from_str::<Config>(r#"{"fatigue": null}"#).unwrap().fatigue.is_none());
     assert!(serde_json::from_str::<Config>(r#"{"enery": {}}"#).is_err());
 }
+
+#[test]
+fn rewiring_changes_only_networks_and_families() {
+    let mut world = World::new(Config::default(), 4);
+    (0..500).for_each(|_| world.step());
+    let kept = |w: &World| {
+        w.creatures().iter().map(|c| (c.id, c.position, c.energy(), c.fatigue())).collect::<Vec<_>>()
+    };
+    let before = kept(&world);
+    assert!(!before.is_empty());
+    let genome = single_minded(Some(Action::Eat));
+    world.rewire(MutationConfig { connection_redraw: 0.0, bias_sd: 0.0, ..Default::default() }, |_| {
+        genome.clone()
+    });
+    assert_eq!(kept(&world), before);
+    assert!(world.creatures().iter().all(|c| c.ancestor == c.id));
+    (0..200).for_each(|_| world.step());
+    assert!(world.creatures().iter().all(|c| c.genome == genome));
+}

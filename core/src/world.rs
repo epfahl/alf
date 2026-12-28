@@ -172,6 +172,19 @@ impl World {
         world
     }
 
+    /// For experiments: gives every creature a genome chosen for it, and makes it the start of
+    /// its own family. Its place, energy, fatigue, and age stay the same. From now on, splits
+    /// use the given mutation.
+    pub fn rewire(&mut self, mutation: crate::MutationConfig, mut choose: impl FnMut(&Creature) -> Genome) {
+        self.config.mutation = mutation;
+        for creature in &mut self.creatures {
+            creature.genome = choose(creature);
+            creature.network = Network::new(&creature.genome);
+            creature.ancestor = creature.id;
+            creature.generation = 0;
+        }
+    }
+
     pub fn config(&self) -> &Config {
         &self.config
     }
