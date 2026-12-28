@@ -109,3 +109,7 @@ path = "meal-size/main.rs"
 [[bin]]
 name = "two-foods"
 path = "two-foods/main.rs"
+
+[[bin]]
+name = "toxic-regions"
+path = "toxic-regions/main.rs"
