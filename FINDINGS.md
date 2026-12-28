@@ -283,3 +283,13 @@ F24 and F27 used different hand-wired smell followers. The one of F24 rarely tri
 So F24 stands: evolution without learning doesn't reach it. Weights that are any number helped a little (ahead of -1 and 1 in 29 of 40 in F28's runs), and most together with adapting neurons.
 
 **Evidence:** strong. F28 applies: part of the gain is added variation.
+
+## F30. Learning biases by the same rule as weights does harm
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/learning-biases`
+
+A creature living alone ate 53 to 88 times per 1,000 ticks with learned weights and fixed biases, and 1 to 7 times when its biases learned too, at rates of 0.3 to 3. That is less than without learning. The biases drifted until neurons nearly always fired or never did, after which nothing more is learned. Subtracting the average energy change didn't help.
+
+In evolving populations that passed on what they learned, learned biases made no clear difference at a rate of 0.3, and did clear harm at 1 (ahead of fixed biases in 6 of 40).
+
+**Evidence:** strong, when biases learn at the same rate as weights. A lower rate wasn't tried.
