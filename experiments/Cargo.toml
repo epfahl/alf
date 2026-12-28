@@ -105,3 +105,7 @@ path = "slow-biases/main.rs"
 [[bin]]
 name = "meal-size"
 path = "meal-size/main.rs"
+
+[[bin]]
+name = "two-foods"
+path = "two-foods/main.rs"
