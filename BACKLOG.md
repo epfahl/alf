@@ -415,3 +415,16 @@ One way: two kinds of food, each with its own smell. One gives energy and the ot
 - **What F32 and F33 add:** learning within one life did nothing or did harm, even with 14 meals per life, and a creature alone needed thousands of ticks to learn well. So a change within a life is probably too fast for today's learning. Passing on what is learned may win if the world changes too fast for mutation, but slowly enough for a family line to relearn over many lives.
 - Different foods are also listed in the later layers of `SPEC.md`.
 - It would be a fairer test of evolved preferences too (#25).
+
+## 27. Which inputs do evolved creatures use?
+
+Status: open | Created: 2026-12-28
+
+In a single run watched past 100,000 ticks, many creatures had no connection from the energy input, or only one. Most had connections from smell and fatigue, often with large weights. Possible reasons, none tested:
+
+- **Smell and fatigue bear more directly on what to do next.** They change from tick to tick and say something about whether to move or rest. Energy changes slowly, and eating pays at almost any level of energy.
+- **Chance.** About a third of random networks with the default wiring have no more than one connection from energy. After so long, the creatures in one run may largely share a recent ancestor, so they can amount to a single case.
+
+**To test:** over many separate runs, compare the number and size of the connections from each input with those of random networks. Then cut each input's connections and see how much worse the creatures do, since a connection can exist without mattering.
+
+The answer may depend on the world. A creature that remembers what a bite did has to sense the change in its energy, so a toxic food could make that input matter more.
