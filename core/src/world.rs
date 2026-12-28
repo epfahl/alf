@@ -119,8 +119,10 @@ impl World {
     /// A world of creatures with random genomes. The configuration must be valid.
     pub fn new(config: Config, seed: u64) -> Self {
         let mut rng = Rng::seed_from_u64(seed);
-        let genomes =
-            (0..config.world.starting_creatures).map(|_| Genome::random(&config.network, &mut rng)).collect();
+        let learning_rate = config.learning.as_ref().map_or(0.0, |l| l.rate);
+        let genomes = (0..config.world.starting_creatures)
+            .map(|_| Genome { learning_rate, ..Genome::random(&config.network, &mut rng) })
+            .collect();
         Self::start(config, rng, genomes)
     }
 
@@ -291,9 +293,10 @@ impl World {
     fn learn(&mut self, energy_before: &[f64]) {
         let Some(learning) = &self.config.learning else { return };
         for (creature, &before) in self.creatures.iter_mut().zip(energy_before) {
-            if creature.energy > 0.0 {
+            let rate = creature.genome.learning_rate;
+            if creature.energy > 0.0 && rate > 0.0 {
                 let change = learning.energy_change.measure(before, creature.energy, self.config.energy.food);
-                creature.network.learn(learning, change);
+                creature.network.learn(rate, learning.average_ticks, change);
             }
         }
     }
@@ -311,6 +314,7 @@ impl World {
     fn update_networks(&mut self) {
         let keep = self.config.learning.as_ref().map(|l| l.keep);
         for creature in &mut self.creatures {
+            let keep = keep.filter(|_| creature.genome.learning_rate > 0.0);
             creature.network.update(self.config.network.steepness, keep, &mut self.rng);
             creature.last_action = creature.network.choose_action(&mut self.rng);
             creature.too_tired_for = None;

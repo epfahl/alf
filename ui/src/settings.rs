@@ -299,7 +299,7 @@ impl Settings {
             );
             if let Some(l) = on {
                 let default = LearningConfig::default();
-                let meaning = "How much each energy change alters the weights.";
+                let meaning = "How much each energy change alters the weights, in the starting creatures. Offspring inherit it.";
                 number(ui, "Rate", meaning, &mut l.rate, default.rate, 0.0..=2.0, true);
                 let meaning = "The share that is left, after each tick, of a connection's record of what \
                     happened. Higher lets a meal reward earlier actions.";

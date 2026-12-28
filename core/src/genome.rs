@@ -42,6 +42,9 @@ pub struct Genome {
     pub inputs: Vec<InputGene>,
     pub neurons: Vec<NeuronGene>,
     pub connections: Vec<Connection>,
+    /// How fast its weights change, if `learning` is on. At 0 it doesn't learn.
+    #[serde(default)]
+    pub learning_rate: f64,
 }
 
 impl Genome {
@@ -59,7 +62,7 @@ impl Genome {
                 rate: 0.0,
             })
             .collect();
-        let mut genome = Self { inputs, neurons, connections: Vec::new() };
+        let mut genome = Self { inputs, neurons, connections: Vec::new(), learning_rate: 0.0 };
         genome.redraw_connections(1.0, config, rng);
         genome.redraw_rates(1.0, config, rng);
         genome
@@ -290,6 +293,7 @@ mod tests {
                 Connection(1, 1, 1.0),
                 Connection(1, 3, -1.0),
             ],
+            learning_rate: 0.0,
         };
         assert_eq!(g.shortest_path(Sense::FoodHere, Action::Eat), Some(1));
         assert_eq!(g.shortest_path(Sense::FoodHere, Action::MoveForward), Some(2));

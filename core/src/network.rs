@@ -1,6 +1,6 @@
 //! A creature's working network, built from its genome at birth.
 
-use crate::{ACTION_COUNT, Action, Genome, LearningConfig, NodeId, Rng};
+use crate::{ACTION_COUNT, Action, Genome, NodeId, Rng};
 use rand::RngExt;
 
 struct Incoming {
@@ -83,13 +83,13 @@ impl Network {
     }
 
     /// Changes the weights by what the creature's energy did this tick. Called after `update`.
-    pub(crate) fn learn(&mut self, learning: &LearningConfig, energy_change: f64) {
+    pub(crate) fn learn(&mut self, rate: f64, average_ticks: Option<f64>, energy_change: f64) {
         let news = energy_change - self.usual_change;
-        if let Some(ticks) = learning.average_ticks {
+        if let Some(ticks) = average_ticks {
             self.usual_change += news / ticks;
         }
         for incoming in self.neurons.iter_mut().flat_map(|n| &mut n.incoming) {
-            incoming.weight += learning.rate * news * incoming.trace;
+            incoming.weight += rate * news * incoming.trace;
         }
     }
 
@@ -160,6 +160,7 @@ mod tests {
             inputs: vec![InputGene { id: 0, sense: Sense::Smell }],
             neurons: vec![NeuronGene { id: 1, kind: NeuronKind::Random, action: None, bias: 0.0, rate }],
             connections: vec![Connection(0, 1, 1.0)],
+            learning_rate: 0.0,
         };
         let mut rng = Rng::seed_from_u64(1);
         // How often it fires at each tick after the jump.
@@ -194,22 +195,22 @@ mod tests {
             inputs: vec![InputGene { id: 0, sense: Sense::FoodHere }],
             neurons: vec![NeuronGene { id: 1, kind: NeuronKind::Random, action: None, bias: 0.1, rate: 0.0 }],
             connections: vec![Connection(0, 1, 0.0)],
+            learning_rate: 0.1,
         };
-        let learning = LearningConfig { rate: 0.1, keep: 0.95, ..Default::default() };
         let mut network = Network::new(&genome);
         network.inputs_mut()[0] = 1.0;
         let mut rng = Rng::seed_from_u64(1);
-        network.update(4.0, Some(learning.keep), &mut rng);
+        network.update(4.0, Some(0.95), &mut rng);
         let p = 1.0 / (1.0 + (-0.4f64).exp());
         let mut trace = f64::from(u8::from(network.fired()[0])) - p;
         let mut weight = 0.0;
         for change in [-0.05, -0.05, -0.05, 0.97] {
-            network.learn(&learning, change);
+            network.learn(0.1, None, change);
             weight += 0.1 * change * trace;
             assert!((network.weights()[0] - weight).abs() < 1e-12);
             // No more signal, so the trace only fades.
             network.inputs_mut()[0] = 0.0;
-            network.update(4.0, Some(learning.keep), &mut rng);
+            network.update(4.0, Some(0.95), &mut rng);
             trace *= 0.95;
         }
         assert!(weight != 0.0);

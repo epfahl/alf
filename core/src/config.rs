@@ -187,6 +187,7 @@ pub struct MutationConfig {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct LearningConfig {
+    /// The rate of the starting creatures. Offspring inherit it.
     pub rate: f64,
     /// The share of a trace that is left after a tick.
     pub keep: f64,

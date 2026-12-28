@@ -21,7 +21,7 @@ fn single_minded(action: Option<Action>) -> Genome {
         })
         .collect();
     let inputs = (0..).zip(Sense::all()).map(|(id, sense)| InputGene { id, sense }).collect();
-    Genome { inputs, neurons, connections: vec![] }
+    Genome { inputs, neurons, connections: vec![], learning_rate: 0.0 }
 }
 
 #[test]

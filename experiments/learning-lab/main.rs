@@ -83,7 +83,9 @@ fn live(config: &Config, learning: Option<&LearningConfig>, start: &Start, seed:
     let mut config = config.clone();
     config.learning = learning.cloned();
     let food = config.energy.food;
-    let mut world = World::with_genomes(config, seed, vec![wire(start)]);
+    let learning_rate = learning.map_or(0.0, |l| l.rate);
+    let genome = Genome { learning_rate, ..wire(start) };
+    let mut world = World::with_genomes(config, seed, vec![genome]);
     let (mut first, mut last, mut all, mut waiting) = (0.0, 0.0, 0.0, 0.0);
     let (mut learned, mut learned_smell) = (None, None);
     while world.tick() < TICKS {
