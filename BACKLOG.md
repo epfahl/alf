@@ -321,29 +321,39 @@ To test first, since it needs nothing new: whether smell following evolves with 
 
 ## 22. Learning within a life
 
-Status: open | Created: 2026-12-27
+Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
-Let each connection's weight change during life, by three things multiplied together:
+Let weights change during life, by a simple rule that uses only what is at hand at each connection, plus the creature's own energy.
 
-**change in weight = learning rate x surprise x credit**
+A connection leads from a sender (an input or a neuron) to a receiver (a neuron). Each connection stores one extra number, its **trace**: whether the receiver has recently fired more or less than expected while the sender was sending a signal. It is 0 at birth. After every tick, for each connection:
 
-- **Credit** is local. Each connection keeps a fading record of its recent part in what happened. Each tick it fades by 10%, then adds `input x (fired - chance of firing)`, where `fired` is 1 or 0.
-- **Surprise** is global: one number for the whole network. It is a signal of how well things are going, minus the signal's recent average.
-- **The learning rate** is inherited, mutates, and falls with age. At 0 a creature is like today's.
+1. `trace = keep * trace + (fired - p) * signal`
+2. `weight = weight + rate * energy change * trace`
 
-This is close to REINFORCE, a standard rule in reinforcement learning. Weights would take values between -1 and 1 instead of only those two.
+- `signal` is what the sender sent, `p` is the receiver's chance of firing, and `fired` is 1 or 0.
+- `energy change` is what the creature gained or spent this tick, divided by the energy in a piece of food. The halving at a split doesn't count.
+- `keep` (0 to 1) sets how slowly the trace fades, and `rate` how fast weights change.
 
-Example: smell is 0.6, and "move forward" had a 60% chance of firing and fired. The credit is 0.6 x 0.4 = 0.24. Five ticks later the creature eats, and the credit has faded to 0.14. With a surprise of 1 and a learning rate of 0.1, the weight rises by 0.014.
+So if a neuron did something and energy then rose, it becomes more likely to do that again in the same situation. This is close to REINFORCE (Sutton and Barto, Reinforcement Learning, 2nd edition, 13.3).
 
-**Two sources for the signal:**
+**Decided:**
 
-1. **Energy gained this tick.** Build this first. Its weakness is that credit fades before a distant meal.
-2. **An evolved signal.** A signal neuron with inherited wiring decides what the creature finds good. It causes no action, and its own wiring doesn't learn. One connection from smell to an adapting signal neuron would make rising smell rewarding at every step. Evolution would find the goals, and learning the behavior. Ackley and Littman tried something similar in 1991.
+- Weights become real numbers, inherited and during life, with no limits. Weights of only -1 and 1 stay available as a setting, so that earlier experiments repeat.
+- No neuron with the special job of teaching. An evolved signal in place of energy is set aside.
 
-- **Why it could help:** if learning can finish wiring that is nearly right, near misses pay, and evolution can improve step by step (the Baldwin effect; Hinton and Nowlan, 1987).
-- **Learning only tunes connections that exist,** so it may work best with senses wired in (`network.input_to_hidden`).
-- **To decide:** whether offspring get the weights a creature was born with or the ones it learned. Make it a setting, and start with birth weights.
-- **To test:** hand-wire a creature with weights near 0 that likes rising smell, and see whether it learns to approach food. Then let the learning rate evolve, and see whether it rises above 0.
+**Open:**
+
+- Whether offspring start from their birth weights or keep the learned ones. To be compared.
+- Whether to subtract a recent average from the energy change. It would lower noise, but adds a number to keep.
+- Whether weights need something to keep them from growing. Watch their spread first.
+
+**What to expect:** in the sparse world, a scratch measurement gave a median of 18 ticks between meals and about 2 meals between splits. So the trace must fade slowly (at a `keep` of 0.95, 40% is left after 18 ticks, and at 0.8, 2%), and there is little time to learn in one life.
+
+**Experiments, each only if the one before works:**
+
+1. **Lab.** One creature alone, with plenty of energy and no splitting, aging, or mutation, so that only learning can improve it. Can it learn to eat, and then to follow smell?
+2. **World.** Do learners beat identical creatures that can't learn, with and without passing on what they learned?
+3. **Evolution.** With an inherited rate that starts at 0, does learning spread, and do learners beat copies with learning turned off?
 
 ## 23. Why evolution leaves creatures worse than simple ones
 
@@ -357,3 +367,13 @@ A hand-wired creature with 4 neurons beats evolved ones every time where food is
 - **Evolution doesn't reach good networks from random ones** in the time it has. Remedies: more time, better starting networks, or learning (#22).
 
 **To test:** start a world with hand-wired smell followers, let them mutate as usual, and see whether their descendants keep their strength against the originals. If they get worse, it is the first. If they hold or improve, it is the second. Repeat with several mutation rates.
+
+## 24. Learning rates that follow the evidence
+
+Status: open | Created: 2026-12-27
+
+Give each connection its own learning rate (#22). If the changes to its weight keep pointing the same way, raise the rate. If they keep flipping, lower it. So a connection learns fast once the evidence is consistent, and noise has less effect.
+
+This grew out of an earlier idea, a tally that collects evidence before a weight of -1, 0, or 1 jumps a whole step. With weights that are real numbers, the tally isn't needed for that.
+
+It needs many meals to build up evidence, and there are only about 2 between splits. So first see whether learning works with one rate, and whether what is learned is passed on.
