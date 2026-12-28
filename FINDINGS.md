@@ -197,3 +197,15 @@ With adapting neurons, 26 to 30% of evolved creatures had a connection that foll
 **So the number of steps isn't what holds evolution back.** Why a connection that wins easily in simple creatures (F21) doesn't spread through evolved ones is open.
 
 **Evidence:** strong that adapting favors the right wiring, moderate that creatures gain from it. One world only.
+
+## F23. Evolved creatures are poor in general, not only at smell
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/adding-smell`
+
+After 30,000 ticks in the sparse world, evolved creatures lost to a hand-wired wanderer that can't smell in 29 of 40 shared worlds, and to one that follows smell in 40 of 40. That one has 4 neurons and no hidden ones. In the default world they did better against the wanderer, which won 9 of 26, but still lost to the smell follower in 22 of 26.
+
+Giving evolved creatures the connection from smell that wins 37 of 40 in the simple wanderer helped little (25 and 22 of 40), though more than its mirror image (17 and 15).
+
+**So the smell connection isn't just being lost on the way. In these networks it is worth little,** which explains F22. The larger question is why evolution leaves creatures worse than such simple ones.
+
+**Evidence:** strong that hand-wired creatures win. Moderate that smell adds little to evolved ones, since biases weren't tuned after the change.

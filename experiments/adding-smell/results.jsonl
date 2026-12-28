@@ -1,0 +1,1898 @@
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":1,"share":0.1016949152542373}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":3,"share":0.3767123287671233}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":4,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":6,"share":0.059880239520958084}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":7,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":8,"share":0.27011494252873564}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":9,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":10,"share":0.8104575163398693}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":11,"share":0.11170212765957446}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":12,"share":0.5207100591715976}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":13,"share":0.6404494382022472}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":15,"share":0.5706521739130435}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":16,"share":0.022058823529411766}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":17,"share":0.2138728323699422}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":18,"share":0.034482758620689655}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":20,"share":0.6428571428571429}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":28,"share":0.40707964601769914}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":29,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":30,"share":0.9032258064516129}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":31,"share":0.42857142857142855}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":32,"share":0.8627450980392157}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":34,"share":0.1095890410958904}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":35,"share":0.5511363636363636}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":38,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":39,"share":0.47878787878787876}
+{"change":"Nothing, 0 neurons, toward","kind":"default world, evolved","seed":40,"share":0.9171974522292994}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":1,"share":0.9257142857142857}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":3,"share":0.3673469387755102}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":4,"share":0.18439716312056736}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":6,"share":0.6158536585365854}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":7,"share":0.043795620437956206}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":8,"share":0.08280254777070063}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":9,"share":0.17261904761904762}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":10,"share":0.1048951048951049}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":11,"share":0.10714285714285714}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":12,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":13,"share":0.11475409836065574}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":15,"share":0.07936507936507936}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":16,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":17,"share":0.9086021505376344}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":18,"share":0.2085889570552147}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":20,"share":0.8205128205128205}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":28,"share":0.34418604651162793}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":29,"share":0.08064516129032258}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":30,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":31,"share":0.6538461538461539}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":32,"share":0.6415094339622641}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":34,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":35,"share":0.2914285714285714}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":38,"share":0.20212765957446807}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":39,"share":0.11464968152866242}
+{"change":"Move, 0 neurons, toward","kind":"default world, evolved","seed":40,"share":0.5246913580246914}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":1,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":3,"share":0.5117647058823529}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":4,"share":0.5033112582781457}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":6,"share":0.7337278106508875}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":7,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":8,"share":0.17006802721088435}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":9,"share":0.2967741935483871}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":10,"share":0.425531914893617}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":11,"share":0.9833333333333333}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":12,"share":0.49142857142857144}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":13,"share":0.8201058201058201}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":15,"share":0.22564102564102564}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":16,"share":0.16296296296296298}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":17,"share":0.489247311827957}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":18,"share":0.006172839506172839}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":20,"share":0.5376884422110553}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":28,"share":0.536697247706422}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":29,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":30,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":31,"share":0.15384615384615385}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":32,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":34,"share":0.7777777777777778}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":35,"share":0.8546511627906976}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":38,"share":0.010638297872340425}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":39,"share":0.25}
+{"change":"Move, 0 neurons, away","kind":"default world, evolved","seed":40,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":1,"share":0.2422360248447205}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":3,"share":0.14482758620689656}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":4,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":6,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":7,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":8,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":9,"share":0.18120805369127516}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":10,"share":0.3223684210526316}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":11,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":12,"share":0.3425414364640884}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":13,"share":0.03468208092485549}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":15,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":16,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":17,"share":0.30857142857142855}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":18,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":20,"share":0.015706806282722512}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":28,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":29,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":30,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":31,"share":0.6413793103448275}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":32,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":34,"share":0.34705882352941175}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":35,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":38,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":39,"share":0.2054794520547945}
+{"change":"Move, 1 neurons, toward","kind":"default world, evolved","seed":40,"share":0.9888268156424581}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":1,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":3,"share":0.11320754716981132}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":4,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":6,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":7,"share":0.4628099173553719}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":8,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":9,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":10,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":11,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":12,"share":0.27439024390243905}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":13,"share":0.026881720430107527}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":15,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":16,"share":0.20155038759689922}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":17,"share":0.062146892655367235}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":18,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":20,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":28,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":29,"share":0.308411214953271}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":30,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":31,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":32,"share":0.058823529411764705}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":34,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":35,"share":0.6181818181818182}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":38,"share":0.22857142857142856}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":39,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"default world, evolved","seed":40,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":1,"share":0.7590361445783133}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":3,"share":0.7396449704142012}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":4,"share":0.05844155844155844}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":6,"share":0.7543859649122807}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":7,"share":0.416}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":8,"share":0.7115384615384616}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":9,"share":0.3081761006289308}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":10,"share":0.11688311688311688}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":11,"share":0.15053763440860216}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":12,"share":0.44148936170212766}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":13,"share":0.32335329341317365}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":15,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":16,"share":0.6538461538461539}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":17,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":18,"share":0.6666666666666666}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":20,"share":0.35}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":28,"share":0.008658008658008658}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":29,"share":0.28440366972477066}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":30,"share":0.4732142857142857}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":31,"share":0.8686131386861314}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":32,"share":0.7391304347826086}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":34,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":35,"share":0.6172839506172839}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":38,"share":0.7383720930232558}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":39,"share":0.9723756906077348}
+{"change":"Turn, 1 neurons, toward","kind":"default world, evolved","seed":40,"share":0.3619631901840491}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":1,"share":0.5426829268292683}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":3,"share":0.37410071942446044}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":4,"share":0.8652482269503546}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":6,"share":0.19161676646706588}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":7,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":8,"share":0.025974025974025976}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":9,"share":0.515527950310559}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":10,"share":0.12080536912751678}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":11,"share":0.3989071038251366}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":12,"share":0.3313253012048193}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":13,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":15,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":16,"share":0.4}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":17,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":18,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":20,"share":0.03723404255319149}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":28,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":29,"share":0.15966386554621848}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":30,"share":0.056074766355140186}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":31,"share":0.34306569343065696}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":32,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":34,"share":0.17391304347826086}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":35,"share":0.4943181818181818}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":38,"share":0.5376344086021505}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":39,"share":0.1390728476821192}
+{"change":"Turn, 1 neurons, away","kind":"default world, evolved","seed":40,"share":0.5952380952380952}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":1,"share":0.31125827814569534}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":3,"share":0.4594594594594595}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":4,"share":0.028985507246376812}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":6,"share":0.09803921568627451}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":7,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":8,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":9,"share":0.025974025974025976}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":10,"share":0.10869565217391304}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":11,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":12,"share":0.5672514619883041}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":13,"share":0.16756756756756758}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":15,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":16,"share":0.19230769230769232}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":17,"share":0.6918918918918919}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":18,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":20,"share":0.02072538860103627}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":28,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":29,"share":0.14166666666666666}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":30,"share":0.5545454545454546}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":31,"share":0.2846715328467153}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":32,"share":0.5072463768115942}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":34,"share":0.39375}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":35,"share":0.23636363636363636}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":38,"share":0.24719101123595505}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":39,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"default world, evolved","seed":40,"share":1.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":1,"share":0.725}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":3,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":4,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":6,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":7,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":8,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":9,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":10,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":11,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":12,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":13,"share":0.030927835051546393}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":15,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":16,"share":0.13043478260869565}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":17,"share":0.1032258064516129}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":18,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":20,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":28,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":29,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":30,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":31,"share":0.2948717948717949}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":32,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":34,"share":0.03773584905660377}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":35,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":38,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":39,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"default world, evolved","seed":40,"share":0.37583892617449666}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":1,"share":0.033707865168539325}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":3,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":4,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":6,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":7,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":8,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":9,"share":0.012987012987012988}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":10,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":11,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":12,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":13,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":15,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":16,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":17,"share":0.026737967914438502}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":18,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":20,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":28,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":29,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":30,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":31,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":32,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":34,"share":0.8164556962025317}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":35,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":38,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":39,"share":0.24050632911392406}
+{"change":"Both, 3 neurons, toward","kind":"default world, evolved","seed":40,"share":0.11695906432748537}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":1,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":3,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":4,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":6,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":7,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":8,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":9,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":10,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":11,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":12,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":13,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":15,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":16,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":17,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":18,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":20,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":28,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":29,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":30,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":31,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":32,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":34,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":35,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":38,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":39,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"default world, evolved","seed":40,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":1,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":3,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":4,"share":0.09615384615384616}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":6,"share":0.05847953216374269}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":7,"share":0.3469387755102041}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":8,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":9,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":10,"share":0.9931506849315068}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":11,"share":0.10857142857142857}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":12,"share":0.2641509433962264}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":13,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":15,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":16,"share":0.40336134453781514}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":17,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":18,"share":0.2080536912751678}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":20,"share":0.015957446808510637}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":28,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":29,"share":0.08}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":30,"share":0.5315315315315315}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":31,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":32,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":34,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":35,"share":0.6}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":38,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":39,"share":0.3006134969325153}
+{"change":"replaced by simple wanderers","kind":"default world, evolved","seed":40,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":1,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":3,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":4,"share":0.9871794871794872}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":6,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":7,"share":0.7829457364341085}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":8,"share":0.8342541436464088}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":9,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":10,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":11,"share":0.9325842696629213}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":12,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":13,"share":0.7931034482758621}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":15,"share":0.32967032967032966}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":16,"share":0.8125}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":17,"share":0.9387755102040817}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":18,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":20,"share":0.5469613259668509}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":28,"share":0.18518518518518517}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":29,"share":0.20535714285714285}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":30,"share":0.6850393700787402}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":31,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":32,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":34,"share":0.8579881656804734}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":35,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":38,"share":0.11374407582938388}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":39,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"default world, evolved","seed":40,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":1,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":2,"share":0.3391003460207612}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":3,"share":0.72}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":4,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":5,"share":0.46120689655172414}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":6,"share":0.43450479233226835}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":7,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":8,"share":0.2743682310469314}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":9,"share":0.684887459807074}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":10,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":11,"share":0.8576158940397351}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":12,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":13,"share":0.501779359430605}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":14,"share":0.43859649122807015}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":15,"share":0.2717391304347826}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":16,"share":0.7953488372093023}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":17,"share":0.1337579617834395}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":18,"share":0.8754208754208754}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":19,"share":0.016339869281045753}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":20,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":21,"share":0.8677966101694915}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":22,"share":0.46875}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":23,"share":0.7205882352941176}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":24,"share":0.6470588235294118}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":25,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":26,"share":0.31724137931034485}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":27,"share":0.5340909090909091}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":28,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":29,"share":0.5343915343915344}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":30,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":31,"share":0.6096654275092936}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":32,"share":0.5932203389830508}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":33,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":34,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":35,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":36,"share":0.006006006006006006}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":37,"share":0.022058823529411766}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":38,"share":0.10122699386503067}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":39,"share":0.3957597173144876}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved","seed":40,"share":0.5}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":1,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":2,"share":0.3945578231292517}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":3,"share":0.6704545454545454}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":4,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":5,"share":0.5021459227467812}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":6,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":7,"share":0.6175115207373272}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":8,"share":0.9763513513513513}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":9,"share":0.5719298245614035}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":10,"share":0.75390625}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":11,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":12,"share":0.80859375}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":13,"share":0.9773462783171522}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":14,"share":0.9272727272727272}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":15,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":16,"share":0.12849162011173185}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":17,"share":0.7699680511182109}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":18,"share":0.12643678160919541}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":19,"share":0.6990291262135923}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":20,"share":0.0136986301369863}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":21,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":22,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":23,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":24,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":25,"share":0.4618320610687023}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":26,"share":0.2874015748031496}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":27,"share":0.6245487364620939}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":28,"share":0.8347826086956521}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":29,"share":0.5079365079365079}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":30,"share":0.755656108597285}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":31,"share":0.3745173745173745}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":32,"share":0.47985347985347987}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":33,"share":0.724907063197026}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":34,"share":0.5267175572519084}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":35,"share":0.09797297297297297}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":36,"share":0.2135593220338983}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":37,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":38,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":39,"share":0.08856088560885608}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved","seed":40,"share":0.8150470219435737}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":1,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":2,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":3,"share":0.302491103202847}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":4,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":5,"share":0.45689655172413796}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":6,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":7,"share":0.625}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":8,"share":0.2918287937743191}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":9,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":10,"share":0.8853754940711462}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":11,"share":0.2639751552795031}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":12,"share":0.7137546468401487}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":13,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":14,"share":0.2342857142857143}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":15,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":16,"share":0.16101694915254236}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":17,"share":0.334375}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":18,"share":0.6167883211678832}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":19,"share":0.4524590163934426}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":20,"share":0.03237410071942446}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":21,"share":0.3263598326359833}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":22,"share":0.822463768115942}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":23,"share":0.7536764705882353}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":24,"share":0.589622641509434}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":25,"share":0.7226277372262774}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":26,"share":0.4942084942084942}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":27,"share":0.8417508417508418}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":28,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":29,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":30,"share":0.11065573770491803}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":31,"share":0.06844106463878327}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":32,"share":0.631768953068592}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":33,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":34,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":35,"share":0.06844106463878327}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":36,"share":0.09477124183006536}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":37,"share":0.5503597122302158}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":38,"share":0.028662420382165606}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":39,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved","seed":40,"share":0.6521739130434783}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":1,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":2,"share":0.7095709570957096}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":3,"share":0.2490566037735849}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":4,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":5,"share":0.4730290456431535}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":6,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":7,"share":0.8414634146341463}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":8,"share":0.35106382978723405}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":9,"share":0.03773584905660377}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":10,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":11,"share":0.5870307167235495}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":12,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":13,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":14,"share":0.3961352657004831}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":15,"share":0.8782894736842105}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":16,"share":0.17829457364341086}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":17,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":18,"share":0.03529411764705882}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":19,"share":0.3381818181818182}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":20,"share":0.028268551236749116}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":21,"share":0.6993243243243243}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":22,"share":0.5424354243542435}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":23,"share":0.8098859315589354}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":24,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":25,"share":0.5964285714285714}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":26,"share":0.6044776119402985}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":27,"share":0.23157894736842105}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":28,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":29,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":30,"share":0.1291866028708134}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":31,"share":0.04929577464788732}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":32,"share":0.40181268882175225}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":33,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":34,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":35,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":36,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":37,"share":0.314878892733564}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":38,"share":0.09246575342465753}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":39,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved","seed":40,"share":0.4421052631578947}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":1,"share":1.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":2,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":3,"share":0.5363321799307958}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":4,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":5,"share":0.5064935064935064}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":6,"share":0.047619047619047616}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":7,"share":0.6008403361344538}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":8,"share":0.30132450331125826}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":9,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":10,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":11,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":12,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":13,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":14,"share":1.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":15,"share":1.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":16,"share":0.03861003861003861}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":17,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":18,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":19,"share":0.36900369003690037}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":20,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":21,"share":0.4014084507042254}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":22,"share":0.495114006514658}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":23,"share":0.47368421052631576}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":24,"share":0.5446009389671361}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":25,"share":0.22264150943396227}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":26,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":27,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":28,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":29,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":30,"share":0.8815165876777251}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":31,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":32,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":33,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":34,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":35,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":36,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":37,"share":0.26717557251908397}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":38,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":39,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved","seed":40,"share":0.05639097744360902}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":1,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":2,"share":0.6988416988416989}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":3,"share":0.2637795275590551}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":4,"share":0.12350597609561753}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":5,"share":0.4608695652173913}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":6,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":7,"share":0.9549180327868853}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":8,"share":0.2890625}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":9,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":10,"share":0.8361344537815126}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":11,"share":0.20068027210884354}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":12,"share":0.9894366197183099}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":13,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":14,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":15,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":16,"share":0.8391959798994975}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":17,"share":0.88}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":18,"share":0.953125}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":19,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":20,"share":0.5505226480836237}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":21,"share":0.652014652014652}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":22,"share":0.6801470588235294}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":23,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":24,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":25,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":26,"share":0.55078125}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":27,"share":0.8473520249221184}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":28,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":29,"share":0.010256410256410256}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":30,"share":0.3230769230769231}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":31,"share":0.5458333333333333}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":32,"share":0.3732394366197183}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":33,"share":0.448559670781893}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":34,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":35,"share":0.19272727272727272}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":36,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":37,"share":0.27941176470588236}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":38,"share":0.5233333333333333}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":39,"share":0.30392156862745096}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved","seed":40,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":1,"share":0.6484375}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":2,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":3,"share":0.08823529411764706}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":4,"share":0.1267123287671233}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":5,"share":0.4976958525345622}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":6,"share":0.481981981981982}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":7,"share":0.5829596412556054}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":8,"share":0.08494208494208494}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":9,"share":0.17307692307692307}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":10,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":11,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":12,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":13,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":14,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":15,"share":0.8984615384615384}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":16,"share":0.6995515695067265}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":17,"share":0.018518518518518517}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":18,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":19,"share":0.7407407407407407}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":20,"share":0.9105960264900662}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":21,"share":0.5588235294117647}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":22,"share":0.9403508771929825}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":23,"share":0.8293650793650794}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":24,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":25,"share":0.5174603174603175}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":26,"share":0.3709677419354839}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":27,"share":0.44565217391304346}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":28,"share":0.31044776119402984}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":29,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":30,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":31,"share":0.0967741935483871}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":32,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":33,"share":0.7401574803149606}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":34,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":35,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":36,"share":0.00872093023255814}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":37,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":38,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":39,"share":0.038869257950530034}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved","seed":40,"share":0.06692913385826772}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":1,"share":0.8}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":2,"share":0.08118081180811808}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":3,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":4,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":5,"share":0.6273062730627307}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":6,"share":0.02681992337164751}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":7,"share":1.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":8,"share":0.2787456445993031}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":9,"share":0.007326007326007326}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":10,"share":0.10077519379844961}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":11,"share":0.8281786941580757}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":12,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":13,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":14,"share":0.6}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":15,"share":0.8214285714285714}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":16,"share":0.8084112149532711}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":17,"share":0.21328671328671328}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":18,"share":0.23548387096774193}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":19,"share":1.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":20,"share":0.29073482428115016}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":21,"share":0.5189393939393939}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":22,"share":0.7721518987341772}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":23,"share":0.04844290657439446}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":24,"share":1.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":25,"share":1.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":26,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":27,"share":0.3333333333333333}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":28,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":29,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":30,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":31,"share":0.288135593220339}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":32,"share":0.6006191950464397}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":33,"share":0.9829351535836177}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":34,"share":0.4642857142857143}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":35,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":36,"share":0.21403508771929824}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":37,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":38,"share":0.24666666666666667}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":39,"share":0.4155844155844156}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved","seed":40,"share":1.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":1,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":2,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":3,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":4,"share":0.15985130111524162}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":5,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":6,"share":0.22727272727272727}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":7,"share":0.5506072874493927}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":8,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":9,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":10,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":11,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":12,"share":0.031914893617021274}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":13,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":14,"share":0.8101851851851852}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":15,"share":0.9839743589743589}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":16,"share":0.17676767676767677}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":17,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":18,"share":0.37184115523465705}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":19,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":20,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":21,"share":0.33993399339933994}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":22,"share":0.2903225806451613}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":23,"share":0.7553956834532374}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":24,"share":0.4481132075471698}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":25,"share":0.33587786259541985}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":26,"share":0.34686346863468637}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":27,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":28,"share":0.5527065527065527}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":29,"share":0.7005988023952096}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":30,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":31,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":32,"share":0.05244755244755245}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":33,"share":0.5518518518518518}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":34,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":35,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":36,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":37,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":38,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":39,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved","seed":40,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":1,"share":0.41454545454545455}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":2,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":3,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":4,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":5,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":6,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":7,"share":0.5859030837004405}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":8,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":9,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":10,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":11,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":12,"share":0.045627376425855515}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":13,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":14,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":15,"share":0.3387096774193548}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":16,"share":0.17647058823529413}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":17,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":18,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":19,"share":0.2838709677419355}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":20,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":21,"share":0.22996515679442509}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":22,"share":0.22727272727272727}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":23,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":24,"share":0.6208530805687204}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":25,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":26,"share":0.375}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":27,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":28,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":29,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":30,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":31,"share":0.1444866920152091}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":32,"share":0.11904761904761904}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":33,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":34,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":35,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":36,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":37,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":38,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":39,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved","seed":40,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":1,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":2,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":3,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":4,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":5,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":6,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":7,"share":0.20089285714285715}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":8,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":9,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":10,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":11,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":12,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":13,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":14,"share":0.48148148148148145}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":15,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":16,"share":0.07964601769911504}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":17,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":18,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":19,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":20,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":21,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":22,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":23,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":24,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":25,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":26,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":27,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":28,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":29,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":30,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":31,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":32,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":33,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":34,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":35,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":36,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":37,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":38,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":39,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved","seed":40,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":1,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":2,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":3,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":4,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":5,"share":0.6168582375478927}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":6,"share":0.285140562248996}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":7,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":8,"share":0.6789667896678967}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":9,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":10,"share":0.6075949367088608}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":11,"share":0.9342105263157895}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":12,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":13,"share":0.8282828282828283}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":14,"share":0.35960591133004927}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":15,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":16,"share":0.8440366972477065}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":17,"share":0.12658227848101267}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":18,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":19,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":20,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":21,"share":0.9814126394052045}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":22,"share":0.48788927335640137}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":23,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":24,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":25,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":26,"share":0.46184738955823296}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":27,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":28,"share":0.8142076502732241}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":29,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":30,"share":0.9086294416243654}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":31,"share":0.39245283018867927}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":32,"share":0.6265822784810127}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":33,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":34,"share":0.7420634920634921}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":35,"share":0.3619402985074627}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":36,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":37,"share":0.2996632996632997}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":38,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":39,"share":0.5136054421768708}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved","seed":40,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":1,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":2,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":3,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":4,"share":0.524390243902439}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":5,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":6,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":7,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":8,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":9,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":10,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":11,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":12,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":13,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":14,"share":0.8986784140969163}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":15,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":16,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":17,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":18,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":19,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":20,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":21,"share":0.898876404494382}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":22,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":23,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":24,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":25,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":26,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":27,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":28,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":29,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":30,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":31,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":32,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":33,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":34,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":35,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":36,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":37,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":38,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":39,"share":0.8269896193771626}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved","seed":40,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.35185185185185186}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":2,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":6,"share":0.863013698630137}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.11711711711711711}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":8,"share":0.20363636363636364}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.37410071942446044}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.1936619718309859}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":12,"share":0.6992753623188406}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.8226950354609929}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.6666666666666666}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.8470948012232415}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.13658536585365855}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.79}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.9661654135338346}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.967391304347826}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.1003584229390681}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.20802919708029197}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":22,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":23,"share":0.30943396226415093}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":24,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.8045112781954887}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.5724137931034483}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.7484662576687117}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.055}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.9777777777777777}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.20652173913043478}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.21172638436482086}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.43042071197411}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.07744107744107744}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":35,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.4368231046931408}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":37,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.33574007220216606}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.9111111111111111}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.5537848605577689}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.9689922480620154}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.5397923875432526}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.3948497854077253}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":6,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.5686274509803921}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":8,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.3712121212121212}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.07260726072607261}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":12,"share":0.9385113268608414}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.5094339622641509}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.3885350318471338}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.3944954128440367}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.8780487804878049}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":17,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.1413427561837456}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.44981412639405205}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.10652920962199312}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.2209737827715356}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.5953177257525084}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":23,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":24,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.5360824742268041}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.7888888888888889}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.9566666666666667}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.4434250764525994}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.9952830188679245}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.8704318936877077}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.24719101123595505}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":34,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":35,"share":0.3694915254237288}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":36,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.17551020408163265}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.9301587301587302}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.34831460674157305}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":40,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.3018867924528302}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.4830508474576271}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":6,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.38461538461538464}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":8,"share":0.9664179104477612}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.78}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.23448275862068965}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":12,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.3074433656957929}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.4788135593220339}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.052307692307692305}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.15}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.7152777777777778}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.8051470588235294}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.42435424354243545}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.0898876404494382}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":22,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":23,"share":0.14840989399293286}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":24,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.9392857142857143}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.6993006993006993}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.25287356321839083}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.9765625}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.422680412371134}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.35714285714285715}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.5676855895196506}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":35,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.6985815602836879}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.9297520661157025}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.24850299401197604}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.7759197324414716}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.20216606498194944}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.43820224719101125}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.37318840579710144}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":6,"share":0.9375}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.07272727272727272}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":8,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.09722222222222222}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.04153354632587859}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":12,"share":0.37282229965156793}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.125}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.6682242990654206}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.7230769230769231}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.05442176870748299}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.33695652173913043}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.08813559322033898}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":23,"share":0.7463768115942029}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":24,"share":0.6255924170616114}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.5402298850574713}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.4177215189873418}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.17328519855595667}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.014705882352941176}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.6877828054298643}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.22957198443579765}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.25517241379310346}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.19494584837545126}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":35,"share":0.059602649006622516}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.4838709677419355}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.3472222222222222}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.32342007434944237}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.2857142857142857}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.38549618320610685}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.08974358974358974}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.36403508771929827}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":6,"share":1.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":8,"share":0.23938223938223938}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":12,"share":0.575187969924812}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.0924092409240924}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.5833333333333334}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":15,"share":1.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.6055045871559633}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.05652173913043478}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.3759124087591241}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.30716723549488056}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":23,"share":0.0038314176245210726}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":24,"share":0.6018099547511312}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.6719367588932806}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.15675675675675677}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.7191489361702128}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.0410958904109589}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.1888412017167382}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":35,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.9618320610687023}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.5}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.359375}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":3,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.3953488372093023}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":6,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":8,"share":0.6741573033707865}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":10,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.09523809523809523}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":12,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.4645390070921986}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.6869918699186992}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.9738562091503268}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.17427385892116182}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.8906752411575563}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.8146718146718147}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.6514084507042254}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.3217993079584775}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":23,"share":0.9552238805970149}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":24,"share":0.9285714285714286}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.7664233576642335}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.12012987012987013}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.7877358490566038}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.9506578947368421}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.2}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.4268292682926829}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":35,"share":1.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.5454545454545454}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.022727272727272728}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.3310810810810811}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.604982206405694}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.6532258064516129}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.6380597014925373}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.5088967971530249}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.04741379310344827}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":6,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":8,"share":0.6035087719298246}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.1062992125984252}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":12,"share":0.424812030075188}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.7171717171717171}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":15,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.171875}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.017123287671232876}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.02768166089965398}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.9178571428571428}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.9076923076923077}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.1554054054054054}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":23,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":24,"share":0.6143497757847534}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.17669172932330826}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.3623853211009174}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.34563758389261745}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.09375}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":30,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":31,"share":1.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.15412186379928317}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.020618556701030927}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":35,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.4775510204081633}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.5197368421052632}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.26936026936026936}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.7091633466135459}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.36666666666666664}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.3381818181818182}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.773972602739726}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.048507462686567165}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.43359375}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":6,"share":0.04827586206896552}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":8,"share":0.4709897610921502}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":12,"share":0.26148409893992935}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.2845528455284553}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.7945205479452054}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.08306709265175719}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.5517241379310345}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.3804034582132565}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":23,"share":1.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":24,"share":0.49047619047619045}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.833976833976834}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.5812274368231047}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.75}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.7745901639344263}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.03636363636363636}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":35,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.472}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":6,"share":0.9532374100719424}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":8,"share":0.4225352112676056}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":12,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.1708185053380783}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.032490974729241874}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.18769230769230769}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.1487603305785124}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.5310344827586206}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.1782178217821782}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":23,"share":0.5}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":24,"share":1.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.28368794326241137}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.08421052631578947}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.4298780487804878}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.06827309236947791}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":35,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.43272727272727274}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.17832167832167833}
+{"change":"Both, 1 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":6,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":8,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":12,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.5892857142857143}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":23,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":24,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.2664233576642336}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.017241379310344827}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":35,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":1,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":2,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":3,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":6,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":8,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":10,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":12,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":17,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":18,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":19,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":20,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":21,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":23,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":24,"share":0.3476190476190476}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":25,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":27,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":35,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":1,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":2,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":3,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":4,"share":0.027237354085603113}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.47085201793721976}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":6,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":7,"share":0.9367088607594937}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":8,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":9,"share":0.9652509652509652}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":10,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":11,"share":0.33114754098360655}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":12,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.7706093189964157}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.6768558951965066}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":15,"share":0.05863192182410423}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.27800829875518673}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":17,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":18,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":19,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":20,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":21,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.5629370629370629}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":23,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":24,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":25,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":26,"share":0.5016949152542373}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":27,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":29,"share":0.4482758620689655}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":30,"share":0.9897959183673469}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":31,"share":0.836}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":32,"share":0.08125}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":33,"share":0.8058608058608059}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":34,"share":0.9960159362549801}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":35,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.08}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":37,"share":0.0916030534351145}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":38,"share":0.46689895470383275}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":39,"share":0.5357142857142857}
+{"change":"replaced by simple wanderers","kind":"sparse world, evolved with adapting neurons","seed":40,"share":0.9932659932659933}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":1,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":2,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":3,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":4,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":5,"share":0.5243445692883895}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":6,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":7,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":8,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":9,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":10,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":11,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":12,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":13,"share":0.9453924914675768}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":14,"share":0.6733870967741935}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":15,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":16,"share":0.8963963963963963}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":17,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":18,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":19,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":20,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":21,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":22,"share":0.7014925373134329}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":23,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":24,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":25,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":26,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":27,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":28,"share":0.7101449275362319}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":29,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":30,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":31,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":32,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":33,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":34,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":35,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":36,"share":0.7942238267148014}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":37,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":38,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":39,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, evolved with adapting neurons","seed":40,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":1,"share":0.84}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":2,"share":0.31208053691275167}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":3,"share":0.8897338403041825}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":4,"share":0.6879432624113475}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":5,"share":0.41935483870967744}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":6,"share":0.09310344827586207}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":7,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":8,"share":0.029661016949152543}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":9,"share":0.11567164179104478}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":10,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":11,"share":0.8211920529801324}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":12,"share":0.6738351254480287}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":13,"share":0.22006472491909385}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":14,"share":0.413953488372093}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":15,"share":0.952076677316294}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":16,"share":0.225}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":17,"share":0.3602941176470588}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":18,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":19,"share":0.5234375}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":20,"share":0.7661870503597122}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":21,"share":0.7910447761194029}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":22,"share":0.11}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":23,"share":0.9285714285714286}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":24,"share":0.5404040404040404}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":25,"share":0.42402826855123676}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":26,"share":0.42805755395683454}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":27,"share":0.6342281879194631}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":28,"share":0.10030395136778116}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":29,"share":0.02336448598130841}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":30,"share":0.8371040723981901}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":31,"share":0.29831932773109243}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":32,"share":1.0}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":33,"share":0.24662162162162163}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":34,"share":0.08015267175572519}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":35,"share":0.3321917808219178}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":36,"share":0.5779467680608364}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":37,"share":0.12408759124087591}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":38,"share":0.19343065693430658}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":39,"share":0.42295081967213116}
+{"change":"Nothing, 0 neurons, toward","kind":"sparse world, simple","seed":40,"share":0.6931407942238267}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":1,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":2,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":3,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":4,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":5,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":6,"share":0.7704280155642024}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":7,"share":0.8057851239669421}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":8,"share":0.6319444444444444}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":9,"share":0.8178438661710037}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":10,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":11,"share":0.8}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":12,"share":0.7859531772575251}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":13,"share":0.7467948717948718}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":14,"share":0.5246636771300448}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":15,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":16,"share":0.7051282051282052}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":17,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":18,"share":0.9646643109540636}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":19,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":20,"share":0.9867109634551495}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":21,"share":0.953125}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":22,"share":0.9219330855018587}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":23,"share":0.7836990595611285}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":24,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":25,"share":0.8576779026217228}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":26,"share":0.6801470588235294}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":27,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":28,"share":0.33774834437086093}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":29,"share":0.12935323383084577}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":30,"share":0.9650655021834061}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":31,"share":0.9878542510121457}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":32,"share":0.8825214899713467}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":33,"share":0.8771331058020477}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":34,"share":0.6115702479338843}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":35,"share":0.9477351916376306}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":36,"share":0.5916955017301038}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":37,"share":0.9929824561403509}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":38,"share":1.0}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":39,"share":0.4889705882352941}
+{"change":"Move, 0 neurons, toward","kind":"sparse world, simple","seed":40,"share":1.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":1,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":2,"share":0.15413533834586465}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":3,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":4,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":5,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":6,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":7,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":8,"share":0.011320754716981131}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":9,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":10,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":11,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":12,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":13,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":14,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":15,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":16,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":17,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":18,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":19,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":20,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":21,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":22,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":23,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":24,"share":0.9060773480662984}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":25,"share":0.006779661016949152}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":26,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":27,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":28,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":29,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":30,"share":0.16113744075829384}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":31,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":32,"share":0.011869436201780416}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":33,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":34,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":35,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":36,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":37,"share":0.05947955390334572}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":38,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":39,"share":0.0}
+{"change":"Move, 0 neurons, away","kind":"sparse world, simple","seed":40,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":1,"share":0.5245283018867924}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":2,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":3,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":4,"share":0.9850746268656716}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":5,"share":0.5163934426229508}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":6,"share":0.6503267973856209}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":7,"share":0.8242677824267782}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":8,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":9,"share":0.8194444444444444}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":10,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":11,"share":0.9498207885304659}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":12,"share":0.8410852713178295}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":13,"share":0.889261744966443}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":14,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":15,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":16,"share":0.3305785123966942}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":17,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":18,"share":0.45018450184501846}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":19,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":20,"share":0.8551724137931035}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":21,"share":0.9846743295019157}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":22,"share":0.7391304347826086}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":23,"share":0.9296296296296296}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":24,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":25,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":26,"share":0.6654275092936803}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":27,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":28,"share":0.9857549857549858}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":29,"share":0.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":30,"share":0.2764976958525346}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":31,"share":0.9297520661157025}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":32,"share":0.946031746031746}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":33,"share":0.9786476868327402}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":34,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":35,"share":0.818815331010453}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":36,"share":0.8355263157894737}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":37,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":38,"share":0.8511326860841424}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":39,"share":1.0}
+{"change":"Move, 1 neurons, toward","kind":"sparse world, simple","seed":40,"share":0.6426229508196721}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":1,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":2,"share":0.18571428571428572}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":3,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":4,"share":0.1865671641791045}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":5,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":6,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":7,"share":0.6342592592592593}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":8,"share":0.3215547703180212}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":9,"share":0.03065134099616858}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":10,"share":0.09747292418772563}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":11,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":12,"share":0.10526315789473684}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":13,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":14,"share":0.65}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":15,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":16,"share":0.14903846153846154}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":17,"share":0.012539184952978056}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":18,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":19,"share":0.23628691983122363}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":20,"share":0.02112676056338028}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":21,"share":0.1936619718309859}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":22,"share":0.033783783783783786}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":23,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":24,"share":0.5844748858447488}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":25,"share":0.033962264150943396}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":26,"share":0.24555160142348753}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":27,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":28,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":29,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":30,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":31,"share":0.04680851063829787}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":32,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":33,"share":0.08455882352941177}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":34,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":35,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":36,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":37,"share":0.03345724907063197}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":38,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":39,"share":0.0}
+{"change":"Move, 1 neurons, away","kind":"sparse world, simple","seed":40,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":1,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":2,"share":0.5467128027681661}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":3,"share":0.02456140350877193}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":4,"share":0.628099173553719}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":5,"share":0.5446808510638298}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":6,"share":0.11147540983606558}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":7,"share":0.6431924882629108}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":8,"share":0.45348837209302323}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":9,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":10,"share":0.3254901960784314}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":11,"share":0.043478260869565216}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":12,"share":0.08518518518518518}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":13,"share":0.1476923076923077}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":14,"share":0.3456221198156682}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":15,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":16,"share":0.6495726495726496}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":17,"share":0.1390728476821192}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":18,"share":0.20284697508896798}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":19,"share":0.5427350427350427}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":20,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":21,"share":0.12878787878787878}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":22,"share":0.3263888888888889}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":23,"share":0.0695970695970696}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":24,"share":0.7224669603524229}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":25,"share":0.2222222222222222}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":26,"share":0.5059760956175299}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":27,"share":0.040625}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":28,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":29,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":30,"share":0.6210045662100456}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":31,"share":0.4896265560165975}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":32,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":33,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":34,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":35,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":36,"share":0.2706766917293233}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":37,"share":0.12828947368421054}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":38,"share":0.01}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":39,"share":0.0}
+{"change":"Turn, 1 neurons, toward","kind":"sparse world, simple","seed":40,"share":0.2748091603053435}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":1,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":2,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":3,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":4,"share":0.17803030303030304}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":5,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":6,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":7,"share":0.11737089201877934}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":8,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":9,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":10,"share":0.018796992481203006}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":11,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":12,"share":0.3986013986013986}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":13,"share":0.01597444089456869}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":14,"share":0.27053140096618356}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":15,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":16,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":17,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":18,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":19,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":20,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":21,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":22,"share":0.025925925925925925}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":23,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":24,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":25,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":26,"share":0.603112840466926}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":27,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":28,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":29,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":30,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":31,"share":0.04597701149425287}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":32,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":33,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":34,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":35,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":36,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":37,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":38,"share":0.0}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":39,"share":0.09541984732824428}
+{"change":"Turn, 1 neurons, away","kind":"sparse world, simple","seed":40,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":1,"share":0.12681159420289856}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":2,"share":0.38823529411764707}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":3,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":4,"share":0.4200743494423792}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":5,"share":0.5943775100401606}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":6,"share":0.01893939393939394}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":7,"share":0.6712962962962963}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":8,"share":0.10139860139860139}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":9,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":10,"share":0.16733067729083664}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":11,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":12,"share":0.0695364238410596}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":13,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":14,"share":0.26976744186046514}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":15,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":16,"share":0.48484848484848486}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":17,"share":0.05844155844155844}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":18,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":19,"share":0.4380165289256198}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":20,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":21,"share":0.10606060606060606}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":22,"share":1.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":23,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":24,"share":0.6026785714285714}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":25,"share":0.16071428571428573}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":26,"share":0.38686131386861317}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":27,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":28,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":29,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":30,"share":0.7538461538461538}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":31,"share":0.10465116279069768}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":32,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":33,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":34,"share":0.08865248226950355}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":35,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":36,"share":0.21875}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":37,"share":0.14112903225806453}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":38,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":39,"share":0.0}
+{"change":"Both, 1 neurons, toward","kind":"sparse world, simple","seed":40,"share":0.04119850187265917}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":1,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":2,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":3,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":4,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":5,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":6,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":7,"share":0.48130841121495327}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":8,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":9,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":10,"share":0.019762845849802372}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":11,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":12,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":13,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":14,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":15,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":16,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":17,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":18,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":19,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":20,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":21,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":22,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":23,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":24,"share":0.5652173913043478}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":25,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":26,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":27,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":28,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":29,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":30,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":31,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":32,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":33,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":34,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":35,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":36,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":37,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":38,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":39,"share":0.0}
+{"change":"Both, 1 neurons, away","kind":"sparse world, simple","seed":40,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":1,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":2,"share":0.2892857142857143}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":3,"share":0.046263345195729534}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":4,"share":0.7083333333333334}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":5,"share":0.14705882352941177}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":6,"share":0.00398406374501992}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":7,"share":0.4698275862068966}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":8,"share":0.10526315789473684}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":9,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":10,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":11,"share":0.003125}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":12,"share":0.33783783783783783}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":13,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":14,"share":0.04608294930875576}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":15,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":16,"share":0.17452830188679244}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":17,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":18,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":19,"share":0.25882352941176473}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":20,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":21,"share":0.15040650406504066}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":22,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":23,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":24,"share":0.4978165938864629}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":25,"share":0.014652014652014652}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":26,"share":0.5923076923076923}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":27,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":28,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":29,"share":1.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":30,"share":0.8100558659217877}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":31,"share":0.392}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":32,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":33,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":34,"share":0.10526315789473684}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":35,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":36,"share":0.0034965034965034965}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":37,"share":0.07326007326007326}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":38,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":39,"share":0.0}
+{"change":"Both, 3 neurons, toward","kind":"sparse world, simple","seed":40,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":1,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":2,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":3,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":4,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":5,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":6,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":7,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":8,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":9,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":10,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":11,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":12,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":13,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":14,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":15,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":16,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":17,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":18,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":19,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":20,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":21,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":22,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":23,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":24,"share":0.2088888888888889}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":25,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":26,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":27,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":28,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":29,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":30,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":31,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":32,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":33,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":34,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":35,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":36,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":37,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":38,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":39,"share":0.0}
+{"change":"Both, 3 neurons, away","kind":"sparse world, simple","seed":40,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":1,"share":0.7730769230769231}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":2,"share":0.841726618705036}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":3,"share":0.6957928802588996}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":4,"share":0.91796875}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":5,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":6,"share":0.4360655737704918}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":7,"share":0.6146788990825688}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":8,"share":0.6354166666666666}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":9,"share":0.11067193675889328}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":10,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":11,"share":0.7872340425531915}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":12,"share":0.7818181818181819}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":13,"share":0.09824561403508772}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":14,"share":0.6733870967741935}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":15,"share":0.7484076433121019}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":16,"share":0.23651452282157676}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":17,"share":0.012121212121212121}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":18,"share":0.7142857142857143}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":19,"share":0.6934306569343066}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":20,"share":0.8019169329073482}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":21,"share":0.11347517730496454}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":22,"share":0.9618320610687023}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":23,"share":0.4377224199288256}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":24,"share":0.918552036199095}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":25,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":26,"share":0.75}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":27,"share":0.5655172413793104}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":28,"share":0.8142857142857143}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":29,"share":0.42574257425742573}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":30,"share":1.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":31,"share":0.41025641025641024}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":32,"share":0.4077669902912621}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":33,"share":0.8781362007168458}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":34,"share":0.7508896797153025}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":35,"share":0.7868217054263565}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":36,"share":0.2508361204013378}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":37,"share":0.09398496240601503}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":38,"share":0.41263940520446096}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":39,"share":0.0}
+{"change":"replaced by simple wanderers","kind":"sparse world, simple","seed":40,"share":0.9315068493150684}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":1,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":2,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":3,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":4,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":5,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":6,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":7,"share":0.46530612244897956}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":8,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":9,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":10,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":11,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":12,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":13,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":14,"share":0.4297520661157025}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":15,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":16,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":17,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":18,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":19,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":20,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":21,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":22,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":23,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":24,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":25,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":26,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":27,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":28,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":29,"share":0.9957081545064378}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":30,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":31,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":32,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":33,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":34,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":35,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":36,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":37,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":38,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":39,"share":1.0}
+{"change":"replaced by simple smell followers","kind":"sparse world, simple","seed":40,"share":1.0}
