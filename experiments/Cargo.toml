@@ -97,3 +97,7 @@ path = "hand-wired-pacing/main.rs"
 [[bin]]
 name = "evolved-pacing"
 path = "evolved-pacing/main.rs"
+
+[[bin]]
+name = "slow-biases"
+path = "slow-biases/main.rs"
