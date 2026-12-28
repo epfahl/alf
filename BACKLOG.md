@@ -325,7 +325,7 @@ To test first, since it needs nothing new: whether smell following evolves with 
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-28
 
-**Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). With random networks, passing on learned weights helps, but learning rates don't spread beyond chance (F27). Experiment 4 is still to do.
+**Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). With random networks, passing on learned weights helps, but learning rates don't spread beyond chance (F27). It helps both by adding variation and by its direction (F28). Experiment 5 is still to do.
 
 Let weights change during life, by a simple rule that uses only what is at hand at each connection, plus the creature's own energy.
 
@@ -358,7 +358,8 @@ So if a neuron did something and energy then rose, it becomes more likely to do 
 1. **Lab.** One creature alone, with plenty of energy and no splitting, aging, or mutation, so that only learning can improve it. Can it learn to eat, and then to follow smell?
 2. **World.** Do learners beat identical creatures that can't learn, with and without passing on what they learned?
 3. **Evolution.** First, does learning help creatures with random networks, at a fixed rate and with mutation? Then, with an inherited rate that starts at 0, does learning spread, and do learners beat copies with learning turned off?
-4. **Direction or variation?** Handing down learned weights also gives selection more variation. Compare with changes of the same size in random directions, by flipping the sign of each connection's change at random. If populations gain as much, learning acts only as extra mutation.
+4. **Direction or variation?** Handing down learned weights also gives selection more variation. Compare with changes of the same size in random directions, by flipping the sign of each connection's change at random. If populations gain as much, learning acts only as extra mutation. Done: both matter (F28).
+5. **Would more mutation do?** Learning moves weights several times further than a third of the usual mutation does. Raise only the mutation of weights, in steps, and compare the best with learning. If it does as well, learning isn't worth its complexity yet.
 
 ## 23. Why evolution leaves creatures worse than simple ones
 

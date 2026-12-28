@@ -37,6 +37,8 @@ Populations that started as strong followers and learned in the same way never f
 - **Eating can be learned within one life.** The reward is immediate, so birth weights are enough.
 - **Smell can't.** If offspring go back to birth weights, learning gives nothing at low rates and does harm at high ones, where chance changes the weights a lot in a short life.
 - **Passing on learned weights makes smell pay,** at every rate tried.
+**Corrections:** `learning-direction` showed that random changes of the same size win the smell test above about as often as learned ones, so it doesn't show that smell was learned. And the smell followers here are weaker than the one in F24 (see `same-opponents`), so the comparison with F24 below isn't valid.
+
 - **Learning finds what evolution didn't.** Evolved creatures almost never beat a similar smell follower after 30,000 ticks (F24). Learners did so in most worlds after 3,000, and later beat even the strong one.
 - **Learning doesn't wear good networks down,** as mutation does (F24).
 - **The two ways to measure the energy change do about equally well.** The relative one acts like a rate about three times lower.

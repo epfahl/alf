@@ -49,6 +49,7 @@ They were still growing, more slowly.
 - **By then, learning is no help to the creature that does it.** Copies that can't learn did as well or better in every setting, and clearly better with full wiring at a rate of 1. The benefit is in the weights that were handed down.
 - **Without handing them down, learning doesn't help.** With birth weights, learners did no better than creatures that evolved without learning.
 - **Learning rates didn't rise more than by chance. They rose less.** Selection holds them down, most clearly with full wiring, where they stayed near 0.3. This doesn't show that learning is selected for. It shows that high rates are selected against.
+- **Correction to the next point:** the opponents differ. Against the one of F24, evolution without learning does no better than before (`same-opponents`).
 - **Evolution without learning did better than in F24:** 26 of 40 against 0 to 2. The networks here have weights that are any number, instead of -1 or 1. Other settings may differ too, and this wasn't tested by itself.
 
 **What it can't tell:** learned weights that are handed down are also inherited variation. Populations may gain because learning changes weights in a useful direction, or only because it changes them more, which gives selection more to work with. The same doubt applies to the inherited weights in `learning-world`. The missing control has changes of the same size in random directions, for example by flipping the sign of each connection's change at random.

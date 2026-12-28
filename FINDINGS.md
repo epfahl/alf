@@ -238,7 +238,7 @@ The trace is needed for smell but not for eating. Subtracting the recent average
 
 ## F26. Learning pays in a normal world, and passing it on is what makes smell learnable
 
-Status: holds | Date: 2026-12-27 | Source: `experiments/learning-world`
+Status: replaced by F28 and F29 for smell and the comparison with F24; the rest holds | Date: 2026-12-27 | Source: `experiments/learning-world`
 
 In the sparse world without mutation, learners met identical creatures that can't learn. With only smell left to learn, they won 35 to 40 of 40 worlds when offspring got the learned weights, and 0 to 22 when offspring went back to birth weights. With eating left to learn too, they won all 40 either way, since eating can be learned within one life.
 
@@ -248,7 +248,7 @@ Populations that began with weights of 0 and passed on what they learned beat th
 
 ## F27. Passing on learned weights speeds up evolution, but learning rates don't spread beyond chance
 
-Status: holds | Date: 2026-12-28 | Source: `experiments/learning-spreads`
+Status: replaced by F29 for the comparison with F24; the rest holds | Date: 2026-12-28 | Source: `experiments/learning-spreads`
 
 Random networks in the sparse world, with weights that are any number, half of the neurons adapting, and a third of the usual mutation. After 10,000 ticks, populations that learned and passed it on beat the hand-wired smell follower in 20 to 24 of 40 worlds, and those without learning in 8. After 30,000 it was 36 against 26. They also beat populations that evolved without learning in 28 to 33 of 40.
 
@@ -259,3 +259,27 @@ When the learning rate started at 0 and could evolve, it rose less than in a con
 **Evidence:** strong that passing on learned weights helps here, and that high rates are held down. Open whether learning helps by its direction, or only by adding variation for selection to work on. That doubt applies to the part of F26 about inherited weights too.
 
 Without learning, evolution did far better against the smell follower than in F24 (26 of 40 against 0 to 2). Weights that are any number are the likely reason, but this wasn't tested by itself.
+
+## F28. Learned weights help both by adding variation and by their direction
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/learning-direction`
+
+In controls, weight changes were at least as large as learned ones but went in random directions, and were handed down in the same way. In random networks, these controls beat populations without learning in 20 to 34 of 40 worlds, and learned ones in 31 to 38. Learned ones were ahead of the controls in all 18 direct comparisons, with 22 to 36 of 40.
+
+In the smell test of F26, random changes won as often as learned ones (34 to 38 of 40 against 37 and 38). So that test shows that inherited variation and selection are enough, not that smell was learned.
+
+**Evidence:** strong that random changes help. Moderate that direction adds to it: consistent, but most comparisons are within chance taken singly. It is clearest when every connection is present. Not tested: whether a higher mutation of weights would do as well as learning.
+
+## F29. Only populations that learned and passed it on have beaten the best hand-wired creature
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/same-opponents`
+
+F24 and F27 used different hand-wired smell followers. The one of F24 rarely tries to eat when there is no food, and beats the later one in 40 of 40. Against it, after 30,000 ticks in the sparse world at a third of the usual mutation:
+
+- without learning, populations were ahead in 2 to 5 of 40, whether weights were -1 and 1 or any number, and with or without adapting neurons
+- with learning at a rate of 1, in 30
+- with every connection present and learning at 0.3, in 36
+
+So F24 stands: evolution without learning doesn't reach it. Weights that are any number helped a little (ahead of -1 and 1 in 29 of 40 in F28's runs), and most together with adapting neurons.
+
+**Evidence:** strong. F28 applies: part of the gain is added variation.
