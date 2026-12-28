@@ -124,7 +124,7 @@ impl Network {
             }
             if learning.biases {
                 let sign = if shuffle { random_sign(rng) } else { neuron.bias_sign };
-                neuron.bias += sign * rate * news * neuron.bias_trace;
+                neuron.bias += sign * rate * learning.bias_share * news * neuron.bias_trace;
             }
         }
     }
@@ -298,7 +298,8 @@ mod tests {
         assert!(lives.iter().all(|&n| n > 30), "{lives:?}");
     }
 
-    /// A bias learns exactly as the weight of a connection from an input that is always 1.
+    /// A bias learns exactly as the weight of a connection from an input that is always 1, or by
+    /// the given share of that.
     #[test]
     fn a_bias_learns_like_a_weight_from_a_constant() {
         let genome = Genome {
@@ -307,15 +308,17 @@ mod tests {
             connections: vec![Connection(0, 1, 0.0)],
             learning_rate: 0.1,
         };
-        let mut network = Network::new(&genome);
-        network.inputs_mut()[0] = 1.0;
-        let mut rng = Rng::seed_from_u64(1);
-        let learning = LearningConfig::default();
-        for change in [-0.05, 0.97, -0.05, 0.3, -0.2] {
-            network.update(4.0, Some(0.95), &mut rng);
-            network.learn(0.1, &learning, change, &mut rng);
-            assert!((network.biases()[0] - network.weights()[0]).abs() < 1e-12);
+        for bias_share in [1.0, 0.1] {
+            let mut network = Network::new(&genome);
+            network.inputs_mut()[0] = 1.0;
+            let mut rng = Rng::seed_from_u64(1);
+            let learning = LearningConfig { bias_share, ..Default::default() };
+            for change in [-0.05, 0.97, -0.05, 0.3, -0.2] {
+                network.update(4.0, Some(0.95), &mut rng);
+                network.learn(0.1, &learning, change, &mut rng);
+                assert!((network.biases()[0] - bias_share * network.weights()[0]).abs() < 1e-12);
+            }
+            assert!(network.biases()[0] != 0.0);
         }
-        assert!(network.biases()[0] != 0.0);
     }
 }

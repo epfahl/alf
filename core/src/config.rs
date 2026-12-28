@@ -205,6 +205,8 @@ pub struct LearningConfig {
     pub pass_on: bool,
     /// Biases learn too, as if each were the weight of a connection that always carries 1.
     pub biases: bool,
+    /// How fast biases learn, compared with weights.
+    pub bias_share: f64,
     pub direction: LearningDirection,
 }
 
@@ -383,6 +385,7 @@ impl Default for LearningConfig {
             average_ticks: None,
             pass_on: false,
             biases: true,
+            bias_share: 1.0,
             direction: LearningDirection::Learned,
         }
     }

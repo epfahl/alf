@@ -85,7 +85,7 @@ Off by default. With `learning` set, weights change during life. A connection le
 - `signal` is what the sender sent, `p` is the receiver's chance of firing, and `fired` is 1 or 0. For a receiver that adapts, `signal` is the difference from what it is used to, averaged at the neuron's own rate, because that is what its firing depends on.
 - `energy change` covers this tick only. It is either `ln(energy after / energy before)`, so that a meal means more to a hungry creature, or the change divided by the energy in a piece of food. The halving at a split doesn't count.
 - `keep` is 0.95 and `rate` is 1, which worked well in `experiments/learning-lab`.
-- Biases learn by the same rule, unless `biases` is off. A bias acts as the weight of a connection that always carries a signal of 1, so its trace is `keep * trace + (fired - p)`. That holds for adapting neurons too, because they never get used to their bias.
+- Biases learn by the same rule, unless `biases` is off. Their rate is the learning rate times `bias_share` (1 by default). A bias acts as the weight of a connection that always carries a signal of 1, so its trace is `keep * trace + (fired - p)`. That holds for adapting neurons too, because they never get used to their bias.
 - The rate belongs to each creature, and offspring inherit it. At 0 a creature doesn't learn. It mutates only if `mutation.learning_rate_sd` is above 0, and can't go below 0.
 - With `average_ticks` set, the running average of the energy change is subtracted first.
 - Offspring start with the weights and biases their parent was born with, or with the learned ones if `pass_on` is on. Traces always restart at 0.

@@ -335,6 +335,10 @@ impl Settings {
                 row(ui, "Biases learn", meaning, &mut l.biases, &default.biases, |ui, on| {
                     ui.checkbox(on, "")
                 });
+                let meaning = "How fast biases learn, compared with weights. At 1 they learn equally fast. Has \
+                    no effect if biases don't learn.";
+                let (share, d) = (&mut l.bias_share, default.bias_share);
+                number(ui, "Biases: share of rate", meaning, share, d, 0.001..=1.0, true);
                 let meaning = "Which way weights change. The random ones are for comparison: changes are as \
                     large as learned ones, but some are reversed at random, either each time or for life.";
                 row(ui, "Direction", meaning, &mut l.direction, &default.direction, |ui, direction| {
