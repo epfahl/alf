@@ -411,7 +411,7 @@ One way: two kinds of food, each with its own smell. One gives energy and the ot
 
 - **How fast it changes is the main setting.** A generation is about 55 ticks. If it changes over many generations, evolution or passing on learned weights can follow. If it changes within a life, only learning can. A life has about 2 meals, so creatures may need longer lives to have anything to learn from.
 - **To test:** at several speeds of change, do learners beat creatures that can't learn, each with the best mutation found for it?
-- **A more natural way than a clock** (2026-12-28): which food is toxic depends on the place. The world stays the same, and change comes from moving around. The size of the regions sets how often a family line meets a change. The second food itself is built, as `world.food_b`, with one value everywhere. Creatures learn to eat it only where it pays, in about 10,000 ticks with learning passed on and 30,000 without (F34). Regions are built too, as `world.food_b.trade`. Creatures became fitted to one region and didn't handle both (F35). A creature wired by hand can remember what its last bite did, but that didn't beat simpler diets (F36). The next idea is #28.
+- **A more natural way than a clock** (2026-12-28): which food is toxic depends on the place. The world stays the same, and change comes from moving around. The size of the regions sets how often a family line meets a change. The second food itself is built, as `world.food_b`, with one value everywhere. Creatures learn to eat it only where it pays, in about 10,000 ticks with learning passed on and 30,000 without (F34). Regions are built too, as `world.food_b.trade`. Creatures became fitted to one region and didn't handle both (F35). A creature wired by hand can remember what its last bite did, but that didn't beat simpler diets (F36). Passing the memory on to offspring was considered and dropped (#28).
 - **What F32 and F33 add:** learning within one life did nothing or did harm, even with 14 meals per life, and a creature alone needed thousands of ticks to learn well. So a change within a life is probably too fast for today's learning. Passing on what is learned may win if the world changes too fast for mutation, but slowly enough for a family line to relearn over many lives.
 - Different foods are also listed in the later layers of `SPEC.md`.
 - It would be a fairer test of evolved preferences too (#25).
@@ -431,7 +431,9 @@ The answer may depend on the world. A creature that remembers what a bite did ha
 
 ## 28. Offspring keep the parent's activity
 
-Status: open | Created: 2026-12-28
+Status: dropped | Created: 2026-12-28
+
+**Dropped, not tested:** a split should erase what a creature remembers. Wiring is inherited. Memory held in the firing of neurons is a passing state of one creature, and shouldn't be.
 
 At a split, both offspring start with every neuron silent and nothing they are used to. So anything the parent remembered in the firing of its neurons is lost, though both offspring come from its body and keep its fatigue and position. A creature in our worlds splits after about 2 to 14 meals, which leaves little time to use a memory (F36).
 
