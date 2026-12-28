@@ -343,3 +343,16 @@ Creatures raised with toxic B never won where B nourishes (0 of 73), and won 51 
 Learning that is passed on got there about three times sooner: where B was toxic, eating it fell to 7% after 10,000 ticks, against 17% without. By 30,000 ticks both were the same. It was also the only way to match the best hand-wired creature in the toxic world (21 of 39 against 7 of 34).
 
 **Evidence:** strong that habits come to match what the food is worth, and that learning speeds it up. No sign that creatures use the smell of B to keep away from it. Each food has its own sense, which makes this an easy case.
+
+## F35. When the toxic food depends on the place, creatures fit their own region and don't learn to handle both
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/toxic-regions`
+
+In half of the world food A gave 15 energy and food B cost 5, and in the other half it was the reverse. Creatures couldn't sense which half they were in. With borders about 50 squares apart, after 30,000 ticks, creatures in populations with learning passed on chose to eat nourishing food 57% of the time and toxic food 16%. Moved to a new world with different regions, and without learning, the same creatures ate nourishing food 36% of the time and toxic food 25%.
+
+- **Region size:** with borders every 50, 25, and 13 squares, 47, 37, and 24 of 60 populations with learning survived, against 57 of 60 when food B was toxic everywhere.
+- **Learning against mutation alone:** at home, creatures with learning told the foods apart better. They won most contests in new worlds, except with borders every 13 squares (8 of 19).
+- **Learning during a contest** made no clear difference: learners won 30 of 47, 18 of 33, and 7 of 16 against copies of themselves that stopped learning.
+- **Larger mutations** (0.3 instead of 0.1) didn't help.
+
+**Evidence:** strong that inherited networks fit one region and not both. Moderate that learning helps with borders every 25 squares or more. Weak for the smallest regions, where most populations died out.
