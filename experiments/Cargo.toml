@@ -39,6 +39,10 @@ name = "learning-lab"
 path = "learning-lab/main.rs"
 
 [[bin]]
+name = "learning-world"
+path = "learning-world/main.rs"
+
+[[bin]]
 name = "smell"
 path = "smell/main.rs"
 
