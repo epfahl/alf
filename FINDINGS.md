@@ -331,3 +331,15 @@ The same energy came in pieces of 30, 15, or 10, which gave about 2, 7, and 14 m
 - **Passed on,** it was ahead of evolution without learning after 10,000 ticks in 24 of 40 worlds with meals of 30, 31 of 40 with meals of 15, and 17 of 23 with meals of 10. With meals of 10, 38 of 40 populations survived with it, and 24 without.
 
 **Evidence:** strong that learning within one life doesn't pay here. Moderate that smaller meals help learning that is passed on: the world also changes in other ways, such as how much ground food covers. After 10,000 ticks only; F31 found that learning's lead with large meals fades.
+
+## F34. Creatures come to eat a second food only where it nourishes them
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/two-foods`
+
+Food B cost 15 energy, gave nothing, or gave 15 like food A, in worlds that were otherwise the same. From random networks, after 30,000 ticks, creatures chose to eat on squares with B 5% to 6% of the time where it was toxic or worthless, and 66% to 69% where it nourished. That is about as often as on an empty square and on A, in that order. So they ignore a useless food rather than specially refuse it.
+
+Creatures raised with toxic B never won where B nourishes (0 of 73), and won 51 of 73 contests where it is toxic.
+
+Learning that is passed on got there about three times sooner: where B was toxic, eating it fell to 7% after 10,000 ticks, against 17% without. By 30,000 ticks both were the same. It was also the only way to match the best hand-wired creature in the toxic world (21 of 39 against 7 of 34).
+
+**Evidence:** strong that habits come to match what the food is worth, and that learning speeds it up. No sign that creatures use the smell of B to keep away from it. Each food has its own sense, which makes this an easy case.
