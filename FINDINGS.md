@@ -245,3 +245,17 @@ In the sparse world without mutation, learners met identical creatures that can'
 Populations that began with weights of 0 and passed on what they learned beat the hand-wired smell follower in 37 or 38 of 40 worlds after 3,000 ticks at an energy change per food and a rate of 1 or 3, and in 39 or 40 after 30,000. Evolution by mutation almost never did (F24). Populations that started good stayed good.
 
 **Evidence:** strong for a network laid out by hand, where learning only sets the weights. Not shown for random networks. Selection among creatures that learned different things may be part of the gain.
+
+## F27. Passing on learned weights speeds up evolution, but learning rates don't spread beyond chance
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/learning-spreads`
+
+Random networks in the sparse world, with weights that are any number, half of the neurons adapting, and a third of the usual mutation. After 10,000 ticks, populations that learned and passed it on beat the hand-wired smell follower in 20 to 24 of 40 worlds, and those without learning in 8. After 30,000 it was 36 against 26. They also beat populations that evolved without learning in 28 to 33 of 40.
+
+By then, though, learning did nothing for the creature itself: copies with learning turned off did as well or better. With birth weights, learning didn't help (15 of 40).
+
+When the learning rate started at 0 and could evolve, it rose less than in a control where it had no effect (averages of 1.03 and 1.95). With every connection present, it stayed near 0.3, against 1.67 in the control. So high rates are selected against. Whether low rates are selected for isn't shown.
+
+**Evidence:** strong that passing on learned weights helps here, and that high rates are held down. Open whether learning helps by its direction, or only by adding variation for selection to work on. That doubt applies to the part of F26 about inherited weights too.
+
+Without learning, evolution did far better against the smell follower than in F24 (26 of 40 against 0 to 2). Weights that are any number are the likely reason, but this wasn't tested by itself.

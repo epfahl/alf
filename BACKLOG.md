@@ -266,13 +266,15 @@ In small evolved spiking networks, delays were the most useful of the timing fea
 
 ## 17. Networks that grow and shrink
 
-Status: open | Created: 2026-12-27
+Status: open | Created: 2026-12-27 | Revised: 2026-12-28
 
 Let mutations add and remove neurons, inputs, and outputs, so that offspring can be more complex than their parents, or simpler. Moved here from the later layers in `SPEC.md`.
 
 - **A cost for size.** Charge energy for each neuron, and perhaps each connection. Otherwise nothing holds back useless growth.
 - **Small steps.** A new neuron should change behavior little at first, for example by starting with no outgoing connections or by being placed in the middle of an existing one.
 - **Ids.** The genome already stores neurons as lists with ids. A new neuron needs an id that is unique in its world, so that relatives can still be compared (#8).
+- **Storage.** Make the genome's connections a `BTreeMap` from (receiver, sender) to weight, so that adding and removing one is simple. Not a `HashMap`, whose order differs between runs. The running network stays grouped by receiver. If networks reach hundreds of connections, consider flat arrays (CSR) for it. Its structure doesn't change during life.
+- **Absent is not 0.** A connection with a weight of 0 exists and can be learned. An absent one can't.
 
 ## 18. The dead leave food behind
 
@@ -321,9 +323,9 @@ To test first, since it needs nothing new: whether smell following evolves with 
 
 ## 22. Learning within a life
 
-Status: open | Created: 2026-12-27 | Revised: 2026-12-27
+Status: open | Created: 2026-12-27 | Revised: 2026-12-28
 
-**Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). Experiment 3 is still to do.
+**Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). With random networks, passing on learned weights helps, but learning rates don't spread beyond chance (F27). Experiment 4 is still to do.
 
 Let weights change during life, by a simple rule that uses only what is at hand at each connection, plus the creature's own energy.
 
@@ -346,7 +348,7 @@ So if a neuron did something and energy then rose, it becomes more likely to do 
 
 **Open:**
 
-- Which weights offspring start with. Learned ones did far better (F26), so experiment 3 will use them.
+- Which weights offspring start with. Learned ones did far better (F26, F27).
 - Whether weights need something to keep them from growing. In the lab they reached 9 to 12 at a high rate, but in a normal world growth slowed at 2 to 7.
 
 **What to expect:** in the sparse world, a scratch measurement gave a median of 18 ticks between meals and about 2 meals between splits. So the trace must fade slowly (at a `keep` of 0.95, 40% is left after 18 ticks, and at 0.8, 2%), and there is little time to learn in one life.
@@ -356,6 +358,7 @@ So if a neuron did something and energy then rose, it becomes more likely to do 
 1. **Lab.** One creature alone, with plenty of energy and no splitting, aging, or mutation, so that only learning can improve it. Can it learn to eat, and then to follow smell?
 2. **World.** Do learners beat identical creatures that can't learn, with and without passing on what they learned?
 3. **Evolution.** First, does learning help creatures with random networks, at a fixed rate and with mutation? Then, with an inherited rate that starts at 0, does learning spread, and do learners beat copies with learning turned off?
+4. **Direction or variation?** Handing down learned weights also gives selection more variation. Compare with changes of the same size in random directions, by flipping the sign of each connection's change at random. If populations gain as much, learning acts only as extra mutation.
 
 ## 23. Why evolution leaves creatures worse than simple ones
 
