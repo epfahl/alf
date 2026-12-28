@@ -97,6 +97,7 @@ pub fn still() -> MutationConfig {
         weight_sd: 0.0,
         rate_redraw: 0.0,
         learning_rate_sd: 0.0,
+        values_changed: None,
         large: None,
     }
 }

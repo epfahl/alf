@@ -4,10 +4,9 @@
 //! random networks and pass on what they learn, as in `learning-spreads`.
 
 use alf_core::{
-    Action, Cause, Config, EnergyChange, FertilityConfig, Genome, LearningConfig, MutationConfig, Sense,
-    World,
+    Action, Cause, Config, EnergyChange, FertilityConfig, Genome, LearningConfig, MutationConfig, World,
 };
-use alf_experiments::wiring::{Builder, forager};
+use alf_experiments::wiring::{careful_follower, forager};
 use alf_experiments::{
     Output, SAMPLE, compete, describe_habits, evolve_all, mean, smell_worlds, still, summary,
 };
@@ -74,22 +73,6 @@ fn live(config: &Config, genome: &Genome, seed: u64) -> Life {
         weights: network.weights(),
         biases: network.biases(),
     }
-}
-
-/// The best hand-wired creature so far, from `same-opponents`.
-fn careful_follower() -> Genome {
-    let mut b = Builder::default();
-    let here = [b.input(Sense::FoodHere), b.input(Sense::FoodHere)];
-    for _ in 0..2 {
-        let eat = b.neuron(Some(Action::Eat), -1.0);
-        here.iter().for_each(|&h| b.connect(h, eat, 1));
-    }
-    let onward = b.adapting(Some(Action::MoveForward), 0.0, 0.2);
-    let turn = b.adapting(Some(Action::TurnLeft), -0.3, 0.2);
-    let smell = b.input(Sense::Smell);
-    b.connect(smell, onward, 1);
-    b.connect(smell, turn, -1);
-    b.genome
 }
 
 /// The sparse world, with a third of the usual mutation and half of the neurons adapting.

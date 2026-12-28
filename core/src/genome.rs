@@ -77,12 +77,21 @@ impl Genome {
                 (l.connection_redraw, l.bias_sd, l.weight_sd)
             });
         child.redraw_connections(connection_redraw, network, rng);
+        let weights = if network.real_weights { child.connections.len() } else { 0 };
+        let values = child.neurons.len() + weights;
+        let chance = mutation.values_changed.map(|n| (n / values as f64).min(1.0));
+        // Draws nothing if all of them change.
+        let picked = |rng: &mut Rng| chance.is_none_or(|chance| rng.random_bool(chance));
         for neuron in &mut child.neurons {
-            neuron.bias += bias_sd * gaussian(rng);
+            if picked(rng) {
+                neuron.bias += bias_sd * gaussian(rng);
+            }
         }
         if network.real_weights {
             for connection in &mut child.connections {
-                connection.2 += weight_sd * gaussian(rng);
+                if picked(rng) {
+                    connection.2 += weight_sd * gaussian(rng);
+                }
             }
         }
         child.redraw_rates(mutation.rate_redraw, network, rng);
@@ -265,6 +274,26 @@ mod tests {
     }
 
     #[test]
+    fn a_few_values_change_if_asked() {
+        let mut rng = Rng::seed_from_u64(8);
+        let network = NetworkConfig::default();
+        let mutation =
+            MutationConfig { connection_redraw: 0.0, values_changed: Some(2.0), ..Default::default() };
+        let g = Genome::random(&network, &mut rng);
+        let changed: usize = (0..2000)
+            .map(|_| {
+                let child = g.mutated(&mutation, &network, &mut rng);
+                let biases = g.neurons.iter().zip(&child.neurons).filter(|(a, b)| a.bias != b.bias).count();
+                let weights =
+                    g.connections.iter().zip(&child.connections).filter(|(a, b)| a.2 != b.2).count();
+                biases + weights
+            })
+            .sum();
+        let average = changed as f64 / 2000.0;
+        assert!((average - 2.0).abs() < 0.15, "{average}");
+    }
+
+    #[test]
     fn no_mutation_means_an_exact_copy() {
         let mut rng = Rng::seed_from_u64(3);
         let network = NetworkConfig::default();
@@ -291,6 +320,7 @@ mod tests {
             weight_sd: 0.0,
             rate_redraw: 0.0,
             learning_rate_sd: 0.0,
+            values_changed: None,
             large: Some(large),
         };
         let changed = genomes.iter().filter(|g| **g != g.mutated(&mutation, &network, &mut rng)).count();

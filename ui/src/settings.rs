@@ -40,6 +40,7 @@ struct Parked {
     input_to_hidden: f64,
     learning: LearningConfig,
     average_ticks: f64,
+    values_changed: f64,
 }
 
 impl Settings {
@@ -54,6 +55,7 @@ impl Settings {
             input_to_hidden: 1.0,
             learning: LearningConfig::default(),
             average_ticks: 100.0,
+            values_changed: 2.0,
         };
         Self { draft, message: None, defaults: Config::default(), parked }
     }
@@ -374,6 +376,20 @@ impl Settings {
                 unless creatures learn (see Learning).";
             let (sd, d) = (&mut m.learning_rate_sd, m0.learning_rate_sd);
             number(ui, "Change in learning", meaning, sd, d, 0.0..=1.0, false);
+            let meaning = "On: only a few weights and biases, picked at random, change at each split. Off: all \
+                of them do.";
+            let few = switch(
+                ui,
+                "Change only a few",
+                meaning,
+                &mut m.values_changed,
+                &mut parked.values_changed,
+                &m0.values_changed,
+            );
+            if let Some(count) = few {
+                let meaning = "How many weights and biases change at each split, on average.";
+                number(ui, "Few: how many", meaning, count, 2.0, 0.1..=50.0, true);
+            }
             let meaning = "Some offspring change much more than the rest.";
             let on = switch(ui, "Large mutations", meaning, &mut m.large, &mut parked.large, &m0.large);
             if let Some(l) = on {

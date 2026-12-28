@@ -3,8 +3,8 @@
 //! `keeping-smell` and `learning-spreads` used different hand-wired smell followers, so their
 //! results can't be compared directly.
 
-use alf_core::{Action, Config, Genome, LearningConfig, MutationConfig, Sense};
-use alf_experiments::wiring::{Builder, forager};
+use alf_core::{Config, Genome, LearningConfig, MutationConfig};
+use alf_experiments::wiring::{careful_follower, forager};
 use alf_experiments::{Output, SAMPLE, compete, evolve_all, smell_worlds, still, summary};
 use rayon::prelude::*;
 use serde_json::json;
@@ -12,23 +12,6 @@ use serde_json::json;
 const SEEDS: u64 = 40;
 const SAMPLE_AT: [u64; 2] = [10_000, 30_000];
 const CONTEST_TICKS: u64 = 5000;
-
-/// The smell follower of `keeping-smell`, without its unused neurons and inputs. It eats 98% of
-/// the time on food and 2% off it. `forager` eats 98% and 12%.
-fn careful_follower() -> Genome {
-    let mut b = Builder::default();
-    let here = [b.input(Sense::FoodHere), b.input(Sense::FoodHere)];
-    for _ in 0..2 {
-        let eat = b.neuron(Some(Action::Eat), -1.0);
-        here.iter().for_each(|&h| b.connect(h, eat, 1));
-    }
-    let onward = b.adapting(Some(Action::MoveForward), 0.0, 0.2);
-    let turn = b.adapting(Some(Action::TurnLeft), -0.3, 0.2);
-    let smell = b.input(Sense::Smell);
-    b.connect(smell, onward, 1);
-    b.connect(smell, turn, -1);
-    b.genome
-}
 
 /// A third of the usual mutation, in the sparse world.
 fn config(real_weights: bool, adapting: f64, full: bool, rate: Option<f64>) -> Config {

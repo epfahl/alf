@@ -71,6 +71,23 @@ pub fn forager(food_to_eat: f64, smell: Option<f64>) -> Genome {
     b.genome
 }
 
+/// The best hand-wired creature so far: the smell follower of `keeping-smell`, without its unused neurons and inputs. It eats 98% of
+/// the time on food and 2% off it. `forager` eats 98% and 12%.
+pub fn careful_follower() -> Genome {
+    let mut b = Builder::default();
+    let here = [b.input(Sense::FoodHere), b.input(Sense::FoodHere)];
+    for _ in 0..2 {
+        let eat = b.neuron(Some(Action::Eat), -1.0);
+        here.iter().for_each(|&h| b.connect(h, eat, 1));
+    }
+    let onward = b.adapting(Some(Action::MoveForward), 0.0, 0.2);
+    let turn = b.adapting(Some(Action::TurnLeft), -0.3, 0.2);
+    let smell = b.input(Sense::Smell);
+    b.connect(smell, onward, 1);
+    b.connect(smell, turn, -1);
+    b.genome
+}
+
 /// The first creature's share of a shared world in each of several worlds.
 pub fn contests(
     config: &Config,

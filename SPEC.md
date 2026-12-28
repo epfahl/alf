@@ -160,7 +160,7 @@ A creature can also die of age, so that one with plenty of food but no room to s
 
 ### Mutation, at each split, separately for each of the two creatures
 - Each possible connection has a 1% chance of being redrawn by the same rule used at the start (absent with high probability, otherwise a new random weight). Drawing them present and absent more evenly would push networks toward being two-thirds connected, which removes most differences in path length.
-- Every weight and every bias gains its own Gaussian noise with standard deviation 0.1.
+- Every weight and every bias gains its own Gaussian noise with standard deviation 0.1. With `mutation.values_changed` set, for example to 2, only about that many of them change, picked at random.
 - **Large mutations (optional, off by default).** With `mutation.large` set, 5% of offspring get larger values instead: a 20% chance for each connection, and a standard deviation of 0.5 for biases and weights.
 
 ### Not in version 1

@@ -67,6 +67,10 @@ name = "worn-ground"
 path = "worn-ground/main.rs"
 
 [[bin]]
+name = "mutation-scope"
+path = "mutation-scope/main.rs"
+
+[[bin]]
 name = "old-age"
 path = "old-age/main.rs"
 

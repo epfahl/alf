@@ -174,6 +174,9 @@ pub struct MutationConfig {
     pub rate_redraw: f64,
     /// Standard deviation of the noise added to the learning rate, which can't go below 0.
     pub learning_rate_sd: f64,
+    /// Average number of weights and biases, together, that change at a split, picked at random.
+    /// `None` changes all of them.
+    pub values_changed: Option<f64>,
     /// Now and then, a much bigger change. `None` turns this off.
     pub large: Option<LargeMutationConfig>,
 }
@@ -365,6 +368,7 @@ impl Default for MutationConfig {
             weight_sd: 0.1,
             rate_redraw: 0.02,
             learning_rate_sd: 0.0,
+            values_changed: None,
             large: None,
         }
     }
@@ -461,7 +465,8 @@ impl Config {
                 self.network.bias_sd >= 0.0
                     && self.mutation.bias_sd >= 0.0
                     && self.mutation.weight_sd >= 0.0
-                    && self.mutation.learning_rate_sd >= 0.0,
+                    && self.mutation.learning_rate_sd >= 0.0
+                    && self.mutation.values_changed.is_none_or(|n| n >= 0.0),
                 "standard deviations must not be negative",
             ),
             (self.energy.start > 0.0, "energy.start must be above 0"),
