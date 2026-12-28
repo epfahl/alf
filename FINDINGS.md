@@ -209,3 +209,17 @@ Giving evolved creatures the connection from smell that wins 37 of 40 in the sim
 **So the smell connection isn't just being lost on the way. In these networks it is worth little,** which explains F22. The larger question is why evolution leaves creatures worse than such simple ones.
 
 **Evidence:** strong that hand-wired creatures win. Moderate that smell adds little to evolved ones, since biases weren't tuned after the change.
+
+## F24. The usual mutation wears good networks down, and evolution doesn't reach them either
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/keeping-smell`
+
+Populations started from hand-wired smell followers and mutated as usual. After 3,000 ticks (about 55 generations) they never beat the original in 40 shared worlds, and after 30,000 ticks they did in 5, where 20 would be as good. Changes to connections and to biases each do this alone. At a tenth of the usual rate they held (17), and at a third they first got worse, then nearly recovered (6, 10, 17).
+
+From random starts, no rate from a tenth to the usual reached the smell follower (0 to 2 of 40 after 30,000 ticks). They were still improving.
+
+**So both explanations in backlog #23 are true.** Less mutation keeps good networks but doesn't find them.
+
+This isn't because evolved creatures are only good in the worlds they evolved in. When half of such a world was replaced by smell followers, those took over in 39 of 40.
+
+**Evidence:** strong, for one kind of network in the sparse world.

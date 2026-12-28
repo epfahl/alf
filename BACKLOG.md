@@ -347,7 +347,9 @@ Example: smell is 0.6, and "move forward" had a 60% chance of firing and fired. 
 
 ## 23. Why evolution leaves creatures worse than simple ones
 
-Status: open | Created: 2026-12-27
+Status: done | Created: 2026-12-27 | Revised: 2026-12-27
+
+**Tested (F24): both are true.** The usual mutation wears good networks down, and at lower rates evolution still doesn't reach them. The remedies to try are less mutation together with learning (#22), and a mutation rate that is itself inherited (#21).
 
 A hand-wired creature with 4 neurons beats evolved ones every time where food is sparse (F23). Two explanations, with different remedies:
 
