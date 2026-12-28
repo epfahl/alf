@@ -113,3 +113,7 @@ path = "two-foods/main.rs"
 [[bin]]
 name = "toxic-regions"
 path = "toxic-regions/main.rs"
+
+[[bin]]
+name = "remembered-bite"
+path = "remembered-bite/main.rs"
