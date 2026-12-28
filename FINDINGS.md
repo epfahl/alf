@@ -223,3 +223,15 @@ From random starts, no rate from a tenth to the usual reached the smell follower
 This isn't because evolved creatures are only good in the worlds they evolved in. When half of such a world was replaced by smell followers, those took over in 39 of 40.
 
 **Evidence:** strong, for one kind of network in the sparse world.
+
+## F25. A creature can learn to eat and to follow a smell from its own energy
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/learning-lab`
+
+Creatures living alone, without splitting or mutation, started with weights of 0 from food to eating and from smell to moving and turning. With learning they went from 9 to 75 meals per 1,000 ticks. Without it they stayed at 9. Hand-wired creatures got 51 with weights of 1 from smell, and 85 with weights of 4.
+
+The trace is needed for smell but not for eating. Subtracting the recent average of energy changes made no clear difference.
+
+**It is slow compared with a life:** following smell took about 38 meals at a rate of 1, and 16 at a rate of 3, while creatures eat about 2 between splits. So in a normal world it may only help if learned weights are passed on.
+
+**Evidence:** strong, for a small network with just the neurons it needs, in creatures that can't starve.

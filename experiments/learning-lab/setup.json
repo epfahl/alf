@@ -1,0 +1,361 @@
+{
+  "commit": "1a3de8b7f52f58bbf23b9ef1647b86db9b42791f",
+  "uncommitted_changes": false,
+  "config": {
+    "energy": {
+      "eat_cost": 0.5,
+      "food": 30.0,
+      "input_scale": 100.0,
+      "move_cost": 1.0,
+      "start": 1000000.0,
+      "tick_cost": 0.5,
+      "turn_cost": 0.5,
+      "wait_cost": 0.0
+    },
+    "fatigue": {
+      "exhausted_recovery": 1.0,
+      "max": 10.0,
+      "rest_recovery": 2.0
+    },
+    "learning": null,
+    "lifespan": null,
+    "mutation": {
+      "bias_sd": 0.0,
+      "connection_redraw": 0.0,
+      "large": null,
+      "rate_redraw": 0.0,
+      "weight_sd": 0.0
+    },
+    "network": {
+      "adapting": 0.0,
+      "bias_sd": 1.0,
+      "hidden": 6,
+      "input_to_hidden": null,
+      "inputs": [
+        "food_here",
+        "energy",
+        "fatigue",
+        "smell"
+      ],
+      "mean_incoming": 3.0,
+      "outputs": [
+        "turn_left",
+        "turn_right",
+        "move_forward",
+        "eat"
+      ],
+      "real_weights": false,
+      "slowest_rate": 0.02,
+      "steepness": 4.0
+    },
+    "splitting": {
+      "always_at": 2000000000000.0,
+      "cost": 10.0,
+      "never_at": 1000000000000.0
+    },
+    "world": {
+      "fertility": {
+        "correlation_length": 12.0,
+        "log_sd": 2.0
+      },
+      "food_decay": 0.001,
+      "food_growth": 0.00013,
+      "height": 100,
+      "smell": {
+        "half": 1.0,
+        "range": 10.0
+      },
+      "starting_creatures": 1,
+      "starting_food": null,
+      "wear": null,
+      "width": 100
+    }
+  },
+  "rules": [
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.0,
+      "pass_on": false,
+      "rate": 0.03
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.0,
+      "pass_on": false,
+      "rate": 0.1
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.0,
+      "pass_on": false,
+      "rate": 0.3
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.0,
+      "pass_on": false,
+      "rate": 1.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.0,
+      "pass_on": false,
+      "rate": 3.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.8,
+      "pass_on": false,
+      "rate": 0.03
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.8,
+      "pass_on": false,
+      "rate": 0.1
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.8,
+      "pass_on": false,
+      "rate": 0.3
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.8,
+      "pass_on": false,
+      "rate": 1.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.8,
+      "pass_on": false,
+      "rate": 3.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.9,
+      "pass_on": false,
+      "rate": 0.03
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.9,
+      "pass_on": false,
+      "rate": 0.1
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.9,
+      "pass_on": false,
+      "rate": 0.3
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.9,
+      "pass_on": false,
+      "rate": 1.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.9,
+      "pass_on": false,
+      "rate": 3.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 0.03
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 0.1
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 0.3
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 1.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 3.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.98,
+      "pass_on": false,
+      "rate": 0.03
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.98,
+      "pass_on": false,
+      "rate": 0.1
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.98,
+      "pass_on": false,
+      "rate": 0.3
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.98,
+      "pass_on": false,
+      "rate": 1.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.98,
+      "pass_on": false,
+      "rate": 3.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.99,
+      "pass_on": false,
+      "rate": 0.03
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.99,
+      "pass_on": false,
+      "rate": 0.1
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.99,
+      "pass_on": false,
+      "rate": 0.3
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.99,
+      "pass_on": false,
+      "rate": 1.0
+    },
+    {
+      "average_ticks": null,
+      "energy_change": "per_food",
+      "keep": 0.99,
+      "pass_on": false,
+      "rate": 3.0
+    },
+    {
+      "average_ticks": 100.0,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 0.03
+    },
+    {
+      "average_ticks": 100.0,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 0.1
+    },
+    {
+      "average_ticks": 100.0,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 0.3
+    },
+    {
+      "average_ticks": 100.0,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 1.0
+    },
+    {
+      "average_ticks": 100.0,
+      "energy_change": "per_food",
+      "keep": 0.95,
+      "pass_on": false,
+      "rate": 3.0
+    }
+  ],
+  "seeds": 40,
+  "starts": [
+    {
+      "food_to_eat": 1.5,
+      "name": "hand-wired to eat",
+      "smell": null
+    },
+    {
+      "food_to_eat": 1.5,
+      "name": "hand-wired to eat and follow smell",
+      "smell": 1.0
+    },
+    {
+      "food_to_eat": 1.5,
+      "name": "hand-wired to eat and follow smell strongly",
+      "smell": 4.0
+    },
+    {
+      "food_to_eat": 1.5,
+      "name": "hand-wired to eat and flee smell",
+      "smell": -1.0
+    },
+    {
+      "food_to_eat": 0.0,
+      "name": "eating to learn",
+      "smell": null
+    },
+    {
+      "food_to_eat": 1.5,
+      "name": "smell to learn",
+      "smell": 0.0
+    },
+    {
+      "food_to_eat": 0.0,
+      "name": "both to learn",
+      "smell": 0.0
+    }
+  ],
+  "stretch": 4000,
+  "ticks": 20000
+}

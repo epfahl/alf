@@ -323,6 +323,8 @@ To test first, since it needs nothing new: whether smell following evolves with 
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-27
 
+**Built** as `learning`, off by default. It works in the lab (F25). Experiments 2 and 3 are still to do.
+
 Let weights change during life, by a simple rule that uses only what is at hand at each connection, plus the creature's own energy.
 
 A connection leads from a sender (an input or a neuron) to a receiver (a neuron). Each connection stores one extra number, its **trace**: whether the receiver has recently fired more or less than expected while the sender was sending a signal. It is 0 at birth. After every tick, for each connection:
@@ -339,13 +341,13 @@ So if a neuron did something and energy then rose, it becomes more likely to do 
 **Decided:**
 
 - Weights become real numbers, inherited and during life, with no limits. Weights of only -1 and 1 stay available as a setting, so that earlier experiments repeat.
+- The energy change is used as it is. Subtracting its recent average made no clear difference (F25).
 - No neuron with the special job of teaching. An evolved signal in place of energy is set aside.
 
 **Open:**
 
 - Whether offspring start from their birth weights or keep the learned ones. To be compared.
-- Whether to subtract a recent average from the energy change. It would lower noise, but adds a number to keep.
-- Whether weights need something to keep them from growing. Watch their spread first.
+- Whether weights need something to keep them from growing. In the lab they reached 9 to 12 at a high rate.
 
 **What to expect:** in the sparse world, a scratch measurement gave a median of 18 ticks between meals and about 2 meals between splits. So the trace must fade slowly (at a `keep` of 0.95, 40% is left after 18 ticks, and at 0.8, 2%), and there is little time to learn in one life.
 

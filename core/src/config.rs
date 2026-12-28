@@ -348,7 +348,7 @@ impl Default for MutationConfig {
 impl Default for LearningConfig {
     fn default() -> Self {
         Self {
-            rate: 0.1,
+            rate: 1.0,
             keep: 0.95,
             energy_change: EnergyChange::Relative,
             average_ticks: None,

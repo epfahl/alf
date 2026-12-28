@@ -84,11 +84,11 @@ Off by default. With `learning` set, weights change during life. A connection le
 
 - `signal` is what the sender sent, `p` is the receiver's chance of firing, and `fired` is 1 or 0. For a receiver that adapts, `signal` is the difference from what it is used to, averaged at the neuron's own rate, because that is what its firing depends on.
 - `energy change` covers this tick only. It is either `ln(energy after / energy before)`, so that a meal means more to a hungry creature, or the change divided by the energy in a piece of food. The halving at a split doesn't count.
-- `keep` is 0.95 and `rate` is 0.1. Biases don't learn.
+- `keep` is 0.95 and `rate` is 1, which worked well in `experiments/learning-lab`. Biases don't learn.
 - With `average_ticks` set, the running average of the energy change is subtracted first.
 - Offspring start with the weights their parent was born with, or with the learned ones if `pass_on` is on. Traces always restart at 0.
 
-Example: a connection carries a signal of 1 at tick 1 only, and the receiver fires with `p` = 0.6. Each tick costs 0.05, until a meal at tick 4 brings 0.97.
+Example, with a `rate` of 0.1: a connection carries a signal of 1 at tick 1 only, and the receiver fires with `p` = 0.6. Each tick costs 0.05, until a meal at tick 4 brings 0.97.
 
 | Tick | Energy change | Trace | Weight change |
 |---|---|---|---|
