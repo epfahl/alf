@@ -103,6 +103,8 @@ pub struct SensedActions {
     pub food_here: ByAction,
     pub food_b_here: ByAction,
     pub no_food_here: ByAction,
+    /// On food of either kind that costs energy to eat. Also counted under its kind.
+    pub toxic_here: ByAction,
     pub food_ahead: ByAction,
     pub no_food_ahead: ByAction,
 }
@@ -112,6 +114,7 @@ impl SensedActions {
         self.food_here.merge(&other.food_here);
         self.food_b_here.merge(&other.food_b_here);
         self.no_food_here.merge(&other.no_food_here);
+        self.toxic_here.merge(&other.toxic_here);
         self.food_ahead.merge(&other.food_ahead);
         self.no_food_ahead.merge(&other.no_food_ahead);
     }

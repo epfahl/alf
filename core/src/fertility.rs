@@ -8,9 +8,29 @@ use crate::{FertilityConfig, Rng, genome::gaussian};
 /// value is Gaussian with mean 0 and standard deviation 1, and squares a distance `r`
 /// apart have correlation `exp(-r^2 / (2 * correlation_length^2))`. It wraps around like the world.
 pub fn map(config: &FertilityConfig, width: usize, height: usize, rng: &mut Rng) -> Vec<f64> {
+    let mut field = field(config.correlation_length, width, height, rng);
+    for z in &mut field {
+        *z = (config.log_sd * *z).exp();
+    }
+    let mean = field.iter().sum::<f64>() / field.len() as f64;
+    field.iter().map(|f| f / mean).collect()
+}
+
+/// Splits the world into regions of two kinds, each covering half of the squares: true where a
+/// random field like the one behind `map` is above its median.
+pub fn regions(correlation_length: f64, width: usize, height: usize, rng: &mut Rng) -> Vec<bool> {
+    let field = field(correlation_length, width, height, rng);
+    let mut sorted = field.clone();
+    sorted.sort_by(f64::total_cmp);
+    let median = sorted[sorted.len() / 2];
+    field.iter().map(|&z| z >= median).collect()
+}
+
+/// The random field `z` of `map`.
+fn field(correlation_length: f64, width: usize, height: usize, rng: &mut Rng) -> Vec<f64> {
     let noise = (0..width * height).map(|_| gaussian(rng)).collect();
     // Blurring independent noise by s gives correlation exp(-r^2 / (4 * s^2)).
-    let kernel = kernel(config.correlation_length / std::f64::consts::SQRT_2);
+    let kernel = kernel(correlation_length / std::f64::consts::SQRT_2);
     let across = blur(noise, &kernel, width, |i, step| i - i % width + (i % width + step) % width);
     let mut field = blur(across, &kernel, height, |i, step| (i + step * width) % (width * height));
 
@@ -18,10 +38,9 @@ pub fn map(config: &FertilityConfig, width: usize, height: usize, rng: &mut Rng)
     let mean = field.iter().sum::<f64>() / count;
     let sd = (field.iter().map(|z| (z - mean).powi(2)).sum::<f64>() / count).sqrt();
     for z in &mut field {
-        *z = (config.log_sd * (*z - mean) / sd).exp();
+        *z = (*z - mean) / sd;
     }
-    let mean = field.iter().sum::<f64>() / count;
-    field.iter().map(|f| f / mean).collect()
+    field
 }
 
 /// Gaussian weights for distances 0, 1, 2, and so on.

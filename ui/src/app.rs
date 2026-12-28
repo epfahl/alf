@@ -36,6 +36,8 @@ enum ColorBy {
 #[derive(Clone, Copy, PartialEq)]
 enum Ground {
     Fertility,
+    /// Where the two kinds of food trade energies.
+    Regions,
     Smell,
 }
 
@@ -218,6 +220,11 @@ impl App {
             ui.selectable_value(&mut self.ground, Ground::Smell, "Smell").on_hover_text(
                 "How strongly a creature on each square would smell food. If there are two kinds, food A",
             );
+            let food_b = self.playback.world().config().world.food_b.as_ref();
+            if food_b.is_some_and(|b| b.trade.is_some()) {
+                ui.selectable_value(&mut self.ground, Ground::Regions, "Regions")
+                    .on_hover_text("Where food A and food B trade energies");
+            }
             if let Some(origin) = &self.origin {
                 ui.separator();
                 ui.weak(origin);
@@ -265,6 +272,7 @@ impl App {
         match self.ground {
             Ground::Fertility => row(colors::FERTILE, "fertile".into()),
             Ground::Smell => row(colors::SMELL, "smells".into()),
+            Ground::Regions => row(colors::TRADED, "A and B traded".into()),
         }
         if self.color_by == ColorBy::Family {
             let since = self.playback.families.since();
@@ -381,6 +389,8 @@ impl App {
         };
         let ground = |position| match self.ground {
             Ground::Fertility => colors::ground(world.fertility_at(position)),
+            Ground::Regions if world.traded_at(position) => colors::TRADED,
+            Ground::Regions => colors::MAP,
             Ground::Smell => colors::smell(world.config().world.smell.sensed(world.smell_at(position))),
         };
         let selected = self.playback.selected().map(|c| c.id);
@@ -714,7 +724,8 @@ mod tests {
     #[test]
     fn both_kinds_of_food_are_shown() {
         let mut config = Config::default();
-        config.world.food_b = Some(alf_core::FoodBConfig::default());
+        let trade = Some(alf_core::TradeConfig::default());
+        config.world.food_b = Some(alf_core::FoodBConfig { trade, ..Default::default() });
         let source = Source { config, seed: 4, origin: None };
         let mut h = Harness::builder()
             .with_size([1280.0, 900.0])
@@ -726,6 +737,10 @@ mod tests {
         h.get_by_label("Food A");
         h.get_by_label("food B");
         screenshot(&mut h, "food_b");
+        h.get_by_label("Regions").click();
+        h.run();
+        h.get_by_label("A and B traded");
+        screenshot(&mut h, "regions");
     }
 
     #[test]

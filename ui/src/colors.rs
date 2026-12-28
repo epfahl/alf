@@ -11,6 +11,8 @@ pub const SURFACE: Color32 = rgb(0x17181a);
 pub const MAP: Color32 = rgb(0x0b0c0d);
 /// The most fertile ground. The map color stands for barren ground.
 pub const FERTILE: Color32 = rgb(0x173a22);
+/// Where the two kinds of food trade energies.
+pub const TRADED: Color32 = rgb(0x24324a);
 /// Where food smells strongest.
 pub const SMELL: Color32 = rgb(0x5c4420);
 pub const BUTTON: Color32 = rgb(0x303338);

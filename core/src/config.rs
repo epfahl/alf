@@ -67,6 +67,18 @@ pub struct FoodBConfig {
     pub energy: f64,
     /// Chance per tick that a square without food gains some, averaged over the squares.
     pub growth: f64,
+    /// Regions in which the two kinds trade energies: A gives what B gives elsewhere, and B what A
+    /// gives. They cover half of the squares. `None` makes each kind worth the same everywhere.
+    pub trade: Option<TradeConfig>,
+}
+
+/// The regions in which the two kinds of food trade energies: where a random field, drawn anew
+/// for each world, is above its median.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TradeConfig {
+    /// As in `FertilityConfig`. Along a straight line, borders are about 3 times this far apart.
+    pub correlation_length: f64,
 }
 
 /// Each piece of food adds `1 / (1 + r^2)` to the smell at distance `r`.
@@ -336,7 +348,13 @@ impl Default for WorldConfig {
 
 impl Default for FoodBConfig {
     fn default() -> Self {
-        Self { energy: -10.0, growth: 0.006 }
+        Self { energy: -10.0, growth: 0.006, trade: None }
+    }
+}
+
+impl Default for TradeConfig {
+    fn default() -> Self {
+        Self { correlation_length: 16.0 }
     }
 }
 
@@ -457,6 +475,14 @@ impl Config {
             (is_chance(self.world.food_growth), "world.food_growth must be 0 to 1"),
             (is_chance(self.world.food_decay), "world.food_decay must be 0 to 1"),
             (self.world.food_b.as_ref().is_none_or(|b| is_chance(b.growth)), "food_b.growth must be 0 to 1"),
+            (
+                self.world
+                    .food_b
+                    .as_ref()
+                    .and_then(|b| b.trade.as_ref())
+                    .is_none_or(|t| t.correlation_length > 0.0),
+                "food_b.trade.correlation_length must be above 0",
+            ),
             (
                 self.world.fertility.as_ref().is_none_or(|f| f.correlation_length > 0.0 && f.log_sd >= 0.0),
                 "fertility.correlation_length must be above 0, and fertility.log_sd must not be negative",

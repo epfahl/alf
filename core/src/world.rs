@@ -104,6 +104,8 @@ pub struct World {
     fertility: Vec<f64>,
     /// The same for the second kind of food. Also empty if there is none.
     fertility_b: Vec<f64>,
+    /// Where the two kinds of food trade energies. Empty if they don't.
+    traded: Vec<bool>,
     /// How worn each square is, from 0 (bare) to 1 (fresh). Empty if ground doesn't wear.
     condition: Vec<f64>,
     smell: SmellMap,
@@ -139,6 +141,10 @@ impl World {
         };
         let fertility = map(&area.fertility);
         let fertility_b = if area.food_b.is_some() { map(&area.fertility) } else { Vec::new() };
+        let trade = area.food_b.as_ref().and_then(|b| b.trade.as_ref());
+        let traded = trade.map_or(Vec::new(), |t| {
+            fertility::regions(t.correlation_length, area.width, area.height, &mut rng)
+        });
         let smell = || SmellMap::new(&area.smell, area.width, area.height);
         let (smell, smell_b) = (smell(), smell());
         let mut world = Self {
@@ -147,6 +153,7 @@ impl World {
             squares: vec![Square::default(); size],
             fertility,
             fertility_b,
+            traded,
             condition: vec![1.0; if config.world.wear.is_some() { size } else { 0 }],
             smell,
             smell_b,
@@ -287,6 +294,20 @@ impl World {
         if growth > 0.0 { growth / (1.0 - stays_empty) } else { 0.0 }
     }
 
+    /// Whether the two kinds of food trade energies here.
+    pub fn traded_at(&self, position: usize) -> bool {
+        self.traded.get(position).copied().unwrap_or(false)
+    }
+
+    /// The energy gained by eating this kind of food here.
+    pub fn food_energy(&self, position: usize, food: Food) -> f64 {
+        if (food == Food::A) != self.traded_at(position) {
+            self.config.energy.food
+        } else {
+            self.config.world.food_b.as_ref().map_or(0.0, |b| b.energy)
+        }
+    }
+
     /// How strongly food smells here, before a creature's sense levels it off.
     pub fn smell_at(&self, position: usize) -> f64 {
         self.smell.at(position)
@@ -363,8 +384,12 @@ impl World {
             let creature = &self.creatures[i];
             let action = creature.last_action;
             let here = self.squares[creature.position].food;
+            let toxic = here.is_some_and(|food| self.food_energy(creature.position, food) < 0.0);
             let ahead = Sense::FoodAhead.read(self, creature) > 0.0;
             let actions = &mut self.stats.actions;
+            if toxic {
+                actions.toxic_here.add(action);
+            }
             match here {
                 Some(Food::A) => &mut actions.food_here,
                 Some(Food::B) => &mut actions.food_b_here,
@@ -412,13 +437,8 @@ impl World {
             if let Some(wear) = &self.config.world.wear {
                 self.condition[position] *= 1.0 - wear.per_meal;
             }
-            match food {
-                Food::A => self.change_energy(i, Cause::Food, self.config.energy.food),
-                Food::B => {
-                    let energy = self.config.world.food_b.as_ref().map_or(0.0, |b| b.energy);
-                    self.change_energy(i, Cause::FoodB, energy);
-                }
-            }
+            let cause = if food == Food::A { Cause::Food } else { Cause::FoodB };
+            self.change_energy(i, cause, self.food_energy(position, food));
         }
     }
 

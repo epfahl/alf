@@ -29,7 +29,7 @@ fn world(value: f64) -> Config {
     config.world.food_growth *= more;
     config.world.smell.half *= more;
     config.world.wear.as_mut().expect("this world has wear").per_meal /= more;
-    config.world.food_b = Some(FoodBConfig { energy: value, growth: config.world.food_growth });
+    config.world.food_b = Some(FoodBConfig { energy: value, growth: config.world.food_growth, trade: None });
     config
 }
 

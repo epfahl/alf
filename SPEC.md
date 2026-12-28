@@ -57,6 +57,7 @@ With `world.food_b` set, there is a second kind of food, B, next to the first, A
 - It grows at its own average rate (`growth`), on fertile ground of its own: a second random field like the first, drawn separately. So some places are rich in A, some in B, some in both, and some in neither.
 - A square holds one piece of either kind, so food B that nobody eats takes up room.
 - It decays, smells, and wears the ground like A. Both kinds share the condition of the ground.
+- With `trade` set, the two kinds trade energies in half of the squares: A gives what B gives elsewhere, and B what A gives. If B is toxic elsewhere, then in these regions A is. They are where a random field like that of the fertile ground, drawn separately, is above its median. Its correlation length is 16 by default, which puts borders about 50 squares apart. Creatures can't sense which region they are in.
 - The inputs `food_b_here` and `smell_b` sense it. `food_here`, `smell`, and the sensors for squares nearby sense only A.
 
 ### Inputs (4)

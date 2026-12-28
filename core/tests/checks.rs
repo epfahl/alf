@@ -347,7 +347,7 @@ fn smell_adds_up_over_the_food_in_range() {
 #[test]
 fn a_second_food_has_its_own_ground_smell_and_energy() {
     let mut config = small(0);
-    config.world.food_b = Some(FoodBConfig { energy: -7.0, growth: 0.006 });
+    config.world.food_b = Some(FoodBConfig { energy: -7.0, ..Default::default() });
     config.world.wear = None;
     config.validate().unwrap();
     let mut world = World::with_genomes(config.clone(), 3, vec![]);
@@ -375,13 +375,39 @@ fn a_second_food_has_its_own_ground_smell_and_energy() {
     config.world.fertility = None;
     config.world.food_growth = 0.0;
     config.world.food_decay = 0.0;
-    config.world.food_b = Some(FoodBConfig { energy: -7.0, growth: 1.0 });
+    config.world.food_b = Some(FoodBConfig { energy: -7.0, growth: 1.0, trade: None });
     let mut world = World::with_genomes(config, 1, vec![single_minded(Some(Action::Eat))]);
     assert_eq!((world.stats().food, world.stats().food_b), (0, 10_000));
     world.step();
     assert_eq!(world.creatures()[0].energy(), 42.0);
     assert_eq!(world.stats().energy_changes.get(Cause::FoodB), -7.0);
     assert_eq!(world.stats().actions.food_b_here.get(Action::Eat), 1);
+}
+
+#[test]
+fn foods_trade_energies_in_half_of_the_world() {
+    let mut config = small(200);
+    config.world.food_b =
+        Some(FoodBConfig { energy: -7.0, trade: Some(TradeConfig::default()), ..Default::default() });
+    config.validate().unwrap();
+    let genomes = vec![single_minded(Some(Action::Eat)); 200];
+    let mut world = World::with_genomes(config, 5, genomes);
+    assert_eq!((0..10_000).filter(|&p| world.traded_at(p)).count(), 5_000);
+    let expected: Vec<_> = world
+        .creatures()
+        .iter()
+        .map(|c| match world.squares()[c.position].food {
+            None => 0.0,
+            Some(food) => [10.0, -7.0][usize::from((food == Food::B) != world.traded_at(c.position))],
+        })
+        .collect();
+    assert!(expected.contains(&10.0) && expected.contains(&-7.0));
+    world.step();
+    for (creature, gain) in world.creatures().iter().zip(&expected) {
+        assert_eq!(creature.energy(), 49.0 + gain);
+    }
+    let toxic = expected.iter().filter(|&&gain| gain < 0.0).count() as u64;
+    assert_eq!(world.stats().actions.toxic_here.total(), toxic);
 }
 
 #[test]

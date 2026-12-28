@@ -4,7 +4,7 @@
 use crate::colors;
 use alf_core::{
     Action, Config, EnergyChange, FatigueConfig, FertilityConfig, FoodBConfig, LargeMutationConfig,
-    LearningConfig, LearningDirection, LifespanConfig, RunFile, Sense, WearConfig,
+    LearningConfig, LearningDirection, LifespanConfig, RunFile, Sense, TradeConfig, WearConfig,
 };
 use eframe::egui::{
     self, Button, CollapsingHeader, DragValue, Grid, RichText, ScrollArea, Slider, SliderClamping, Ui,
@@ -35,6 +35,7 @@ struct Parked {
     fertility: FertilityConfig,
     wear: WearConfig,
     food_b: FoodBConfig,
+    trade: TradeConfig,
     lifespan: LifespanConfig,
     fatigue: FatigueConfig,
     large: LargeMutationConfig,
@@ -51,6 +52,7 @@ impl Settings {
             fertility: FertilityConfig::default(),
             wear: WearConfig::default(),
             food_b: FoodBConfig::default(),
+            trade: TradeConfig::default(),
             lifespan: LifespanConfig::default(),
             fatigue: FatigueConfig::default(),
             large: LargeMutationConfig::default(),
@@ -191,6 +193,16 @@ impl Settings {
                 let meaning =
                     "Chance per tick that a square without food gains some B, averaged over the map.";
                 number(ui, "B: growth", meaning, &mut b.growth, default.growth, 0.0001..=0.1, true);
+                let meaning = "On: in half of the world, drawn at random for each seed, A and B trade energies. \
+                    If B is toxic elsewhere, there A is. Off: each kind is worth the same everywhere.";
+                let on =
+                    switch(ui, "Trade by region", meaning, &mut b.trade, &mut parked.trade, &default.trade);
+                if let Some(t) = on {
+                    let d = TradeConfig::default().correlation_length;
+                    let meaning = "Correlation length of the regions, in squares. Along a straight line, \
+                        borders are about 3 times this far apart.";
+                    number(ui, "Region size", meaning, &mut t.correlation_length, d, 1.0..=50.0, true);
+                }
             }
         });
 
