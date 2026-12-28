@@ -315,4 +315,32 @@ Evolution misses useful wiring that exists, such as following smell (F18, F20). 
 - **Between generations:** more or larger mutations. Today each possible connection has a 1% chance of being redrawn at a split, and biases shift by about 0.1. Higher rates try more wirings, but also break good ones more often. The rate could itself be inherited, so that evolution sets it.
 - **Within a life:** a creature's connections or biases change as it lives, a lot when young and less with age. Random changes alone would be mostly harmful, because nothing tells good ones from bad. They need feedback, for example keeping changes that were followed by a gain in energy. That is learning. Each weight is already stored separately at birth and now, to allow for this. To decide: whether what is learned is passed on at a split.
 
+**Tested so far (F21, F22):** more or larger mutations didn't help evolution find smell following, and one connection is already enough to profit from it. Learning within a life is now #22.
+
 To test first, since it needs nothing new: whether smell following evolves with higher mutation rates, more hidden neurons, or more time. Also which of its connections help by themselves, as in `hand-wired-pacing`. If each is useless without the others, evolution has no path to follow.
+
+## 22. Learning within a life
+
+Status: open | Created: 2026-12-27
+
+Let each connection's weight change during life, by three things multiplied together:
+
+**change in weight = learning rate x surprise x credit**
+
+- **Credit** is local. Each connection keeps a fading record of its recent part in what happened. Each tick it fades by 10%, then adds `input x (fired - chance of firing)`, where `fired` is 1 or 0.
+- **Surprise** is global: one number for the whole network. It is a signal of how well things are going, minus the signal's recent average.
+- **The learning rate** is inherited, mutates, and falls with age. At 0 a creature is like today's.
+
+This is close to REINFORCE, a standard rule in reinforcement learning. Weights would take values between -1 and 1 instead of only those two.
+
+Example: smell is 0.6, and "move forward" had a 60% chance of firing and fired. The credit is 0.6 x 0.4 = 0.24. Five ticks later the creature eats, and the credit has faded to 0.14. With a surprise of 1 and a learning rate of 0.1, the weight rises by 0.014.
+
+**Two sources for the signal:**
+
+1. **Energy gained this tick.** Build this first. Its weakness is that credit fades before a distant meal.
+2. **An evolved signal.** A signal neuron with inherited wiring decides what the creature finds good. It causes no action, and its own wiring doesn't learn. One connection from smell to an adapting signal neuron would make rising smell rewarding at every step. Evolution would find the goals, and learning the behavior. Ackley and Littman tried something similar in 1991.
+
+- **Why it could help:** if learning can finish wiring that is nearly right, near misses pay, and evolution can improve step by step (the Baldwin effect; Hinton and Nowlan, 1987).
+- **Learning only tunes connections that exist,** so it may work best with senses wired in (`network.input_to_hidden`).
+- **To decide:** whether offspring get the weights a creature was born with or the ones it learned. Make it a setting, and start with birth weights.
+- **To test:** hand-wire a creature with weights near 0 that likes rising smell, and see whether it learns to approach food. Then let the learning rate evolve, and see whether it rises above 0.

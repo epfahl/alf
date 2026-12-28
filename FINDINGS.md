@@ -179,3 +179,21 @@ Creatures wired by hand to move on when the smell gets stronger, and turn when i
 **So F18 is a failure to find the wiring, not a limit of the networks or a lack of benefit.**
 
 **Evidence:** strong. The opponents were hand-wired, not evolved.
+
+## F21. One connection is enough to profit from smell
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/smell-steps`
+
+One connection from smell to an adapting "move forward" or "turn left" neuron beat wandering in 35 to 40 of 40 shared worlds, for rates of 0.05 to 0.5, whether food was sparse or not. Where food was sparse, one connection to an ordinary "move forward" neuron won 39 of 40. So the wiring in F20 isn't the only way, and evolution doesn't need several changes at once to profit from smell.
+
+**Evidence:** strong for simple hand-wired creatures. Not shown for evolved ones.
+
+## F22. Adapting neurons lead evolution to use smell, but only a little
+
+Status: holds | Date: 2026-12-27 | Source: `experiments/finding-smell`
+
+With adapting neurons, 26 to 30% of evolved creatures had a connection that follows smell, against 8 to 11% with its mirror image. They beat copies of themselves that couldn't smell in 101 of 160 worlds, against 163 of 320 for settings without adapting. They were no better than today's creatures (87 of 160). Five times the mutation made creatures worse (7 of 40). Larger mutations, 18 hidden neurons, and 5 times as long made no clear difference.
+
+**So the number of steps isn't what holds evolution back.** Why a connection that wins easily in simple creatures (F21) doesn't spread through evolved ones is open.
+
+**Evidence:** strong that adapting favors the right wiring, moderate that creatures gain from it. One world only.
