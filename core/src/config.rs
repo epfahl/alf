@@ -200,6 +200,19 @@ pub struct LearningConfig {
     /// Offspring start with the weights learned so far, instead of the ones their parent was
     /// born with.
     pub pass_on: bool,
+    pub direction: LearningDirection,
+}
+
+/// Which way a weight change goes. The random ones are controls for experiments: each change is
+/// as large as the learned one would be, but says nothing about what paid off.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LearningDirection {
+    Learned,
+    /// Each change to each connection is kept or reversed at random.
+    RandomEachTick,
+    /// At birth, half of the connections are picked at random. Their changes are reversed for life.
+    RandomEachLife,
 }
 
 /// How the energy change is made a plain number.
@@ -363,6 +376,7 @@ impl Default for LearningConfig {
             energy_change: EnergyChange::Relative,
             average_ticks: None,
             pass_on: false,
+            direction: LearningDirection::Learned,
         }
     }
 }

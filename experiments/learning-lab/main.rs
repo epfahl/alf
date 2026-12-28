@@ -129,6 +129,7 @@ fn main() {
         // Energy is far above normal here, so relative changes would be tiny.
         energy_change: EnergyChange::PerFood,
         pass_on: false,
+        ..Default::default()
     };
     let mut rules: Vec<LearningConfig> = Vec::new();
     for keep in KEEPS {

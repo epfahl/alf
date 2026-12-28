@@ -13,6 +13,8 @@ struct Incoming {
     /// Whether the receiver recently fired more or less than expected while this carried a
     /// signal. Stays 0 unless creatures learn.
     trace: f64,
+    /// 1, or -1 if its weight changes are reversed for life.
+    sign: f64,
     /// The signal that an adapting receiver is used to. Its firing depends on the difference.
     usual: f64,
 }
@@ -59,6 +61,7 @@ impl Network {
                         weight: c.2,
                         gene,
                         trace: 0.0,
+                        sign: 1.0,
                         usual: 0.0,
                     })
                     .collect(),
@@ -82,14 +85,29 @@ impl Network {
         weights
     }
 
+    /// Picks connections at random, with a chance of 1 in 2, and reverses their weight changes.
+    pub(crate) fn reverse_some(&mut self, rng: &mut Rng) {
+        for incoming in self.neurons.iter_mut().flat_map(|n| &mut n.incoming) {
+            incoming.sign = random_sign(rng);
+        }
+    }
+
     /// Changes the weights by what the creature's energy did this tick. Called after `update`.
-    pub(crate) fn learn(&mut self, rate: f64, average_ticks: Option<f64>, energy_change: f64) {
+    /// If `shuffle` is given, each change is reversed with a chance of 1 in 2.
+    pub(crate) fn learn(
+        &mut self,
+        rate: f64,
+        average_ticks: Option<f64>,
+        energy_change: f64,
+        mut shuffle: Option<&mut Rng>,
+    ) {
         let news = energy_change - self.usual_change;
         if let Some(ticks) = average_ticks {
             self.usual_change += news / ticks;
         }
         for incoming in self.neurons.iter_mut().flat_map(|n| &mut n.incoming) {
-            incoming.weight += rate * news * incoming.trace;
+            let sign = shuffle.as_mut().map_or(incoming.sign, |rng| random_sign(rng));
+            incoming.weight += sign * rate * news * incoming.trace;
         }
     }
 
@@ -145,6 +163,10 @@ impl Network {
         let pick = if tied == 1 { 0 } else { rng.random_range(0..tied) };
         Action::all().filter(|&a| votes[a as usize] == most).nth(pick).expect("pick is below tied")
     }
+}
+
+fn random_sign(rng: &mut Rng) -> f64 {
+    if rng.random::<bool>() { 1.0 } else { -1.0 }
 }
 
 #[cfg(test)]
@@ -205,7 +227,7 @@ mod tests {
         let mut trace = f64::from(u8::from(network.fired()[0])) - p;
         let mut weight = 0.0;
         for change in [-0.05, -0.05, -0.05, 0.97] {
-            network.learn(0.1, None, change);
+            network.learn(0.1, None, change, None);
             weight += 0.1 * change * trace;
             assert!((network.weights()[0] - weight).abs() < 1e-12);
             // No more signal, so the trace only fades.
@@ -214,5 +236,42 @@ mod tests {
             trace *= 0.95;
         }
         assert!(weight != 0.0);
+    }
+
+    /// Random directions keep the size of each change.
+    #[test]
+    fn random_directions_only_flip_signs() {
+        let genome = Genome {
+            inputs: vec![InputGene { id: 0, sense: Sense::FoodHere }],
+            neurons: vec![NeuronGene { id: 1, kind: NeuronKind::Random, action: None, bias: 0.1, rate: 0.0 }],
+            connections: vec![Connection(0, 1, 0.0)],
+            learning_rate: 0.1,
+        };
+        let change = |each_life: bool, seed| {
+            let mut network = Network::new(&genome);
+            network.inputs_mut()[0] = 1.0;
+            network.update(4.0, Some(0.95), &mut Rng::seed_from_u64(1));
+            let mut other = Rng::seed_from_u64(seed);
+            if each_life {
+                network.reverse_some(&mut other);
+            }
+            let mut steps = Vec::new();
+            for _ in 0..20 {
+                let before = network.weights()[0];
+                network.learn(0.1, None, 1.0, (!each_life).then_some(&mut other));
+                steps.push(network.weights()[0] - before);
+            }
+            steps
+        };
+        let mut lives = [0, 0];
+        for seed in 0..100 {
+            let life = change(true, seed);
+            assert!(life.iter().all(|s| (s - life[0]).abs() < 1e-12));
+            lives[usize::from(life[0] > 0.0)] += 1;
+            let ticks = change(false, seed);
+            assert!(ticks.iter().all(|s| (s.abs() - life[0].abs()).abs() < 1e-12));
+            assert!(ticks.iter().any(|&s| s > 0.0) && ticks.iter().any(|&s| s < 0.0));
+        }
+        assert!(lives.iter().all(|&n| n > 30), "{lives:?}");
     }
 }

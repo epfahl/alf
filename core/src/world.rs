@@ -1,7 +1,7 @@
 //! The world and the order of events in a tick.
 
 use crate::smell::SmellMap;
-use crate::{Action, Cause, Config, Genome, Network, Rng, Sense, TickStats, fertility};
+use crate::{Action, Cause, Config, Genome, LearningDirection, Network, Rng, Sense, TickStats, fertility};
 use rand::{RngExt, SeedableRng, seq::SliceRandom};
 use serde::Serialize;
 
@@ -181,7 +181,7 @@ impl World {
         self.config.mutation = mutation;
         for creature in &mut self.creatures {
             creature.genome = choose(creature);
-            creature.network = Network::new(&creature.genome);
+            creature.network = build_network(&self.config, &creature.genome, &mut self.rng);
             creature.ancestor = creature.id;
             creature.generation = 0;
         }
@@ -296,7 +296,9 @@ impl World {
             let rate = creature.genome.learning_rate;
             if creature.energy > 0.0 && rate > 0.0 {
                 let change = learning.energy_change.measure(before, creature.energy, self.config.energy.food);
-                creature.network.learn(rate, learning.average_ticks, change);
+                let shuffle =
+                    (learning.direction == LearningDirection::RandomEachTick).then_some(&mut self.rng);
+                creature.network.learn(rate, learning.average_ticks, change, shuffle);
             }
         }
     }
@@ -486,6 +488,7 @@ impl World {
     ) -> Creature {
         let id = self.next_id;
         self.next_id += 1;
+        let network = build_network(&self.config, &genome, &mut self.rng);
         Creature {
             id,
             parent,
@@ -494,7 +497,7 @@ impl World {
             birth_tick: self.tick,
             position,
             facing: Direction::ALL[self.rng.random_range(0..4)],
-            network: Network::new(&genome),
+            network,
             genome,
             last_action: Action::Wait,
             too_tired_for: None,
@@ -611,4 +614,14 @@ fn record(creature: &Creature, end: Option<(u64, End)>) -> CreatureRecord {
         end: end.map(|e| e.1),
         genome: creature.genome.clone(),
     }
+}
+
+/// The network of a new creature. Draws random numbers only if learning has random directions.
+fn build_network(config: &Config, genome: &Genome, rng: &mut Rng) -> Network {
+    let mut network = Network::new(genome);
+    let random = |l: &crate::LearningConfig| l.direction == LearningDirection::RandomEachLife;
+    if genome.learning_rate > 0.0 && config.learning.as_ref().is_some_and(random) {
+        network.reverse_some(rng);
+    }
+    network
 }

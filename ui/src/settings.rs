@@ -4,7 +4,7 @@
 use crate::colors;
 use alf_core::{
     Action, Config, EnergyChange, FatigueConfig, FertilityConfig, LargeMutationConfig, LearningConfig,
-    LifespanConfig, RunFile, Sense, WearConfig,
+    LearningDirection, LifespanConfig, RunFile, Sense, WearConfig,
 };
 use eframe::egui::{
     self, Button, CollapsingHeader, DragValue, Grid, RichText, ScrollArea, Slider, SliderClamping, Ui,
@@ -327,6 +327,27 @@ impl Settings {
                     parent was born with.";
                 row(ui, "Pass on learning", meaning, &mut l.pass_on, &default.pass_on, |ui, on| {
                     ui.checkbox(on, "")
+                });
+                let meaning = "Which way weights change. The random ones are for comparison: changes are as \
+                    large as learned ones, but some are reversed at random, either each time or for life.";
+                row(ui, "Direction", meaning, &mut l.direction, &default.direction, |ui, direction| {
+                    let name = |d| match d {
+                        LearningDirection::Learned => "Learned",
+                        LearningDirection::RandomEachTick => "Random each tick",
+                        LearningDirection::RandomEachLife => "Random each life",
+                    };
+                    egui::ComboBox::from_id_salt("learning direction")
+                        .selected_text(name(*direction))
+                        .show_ui(ui, |ui| {
+                            for d in [
+                                LearningDirection::Learned,
+                                LearningDirection::RandomEachTick,
+                                LearningDirection::RandomEachLife,
+                            ] {
+                                ui.selectable_value(direction, d, name(d));
+                            }
+                        })
+                        .response
                 });
             }
         });

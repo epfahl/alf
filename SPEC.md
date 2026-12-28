@@ -88,6 +88,7 @@ Off by default. With `learning` set, weights change during life. A connection le
 - The rate belongs to each creature, and offspring inherit it. At 0 a creature doesn't learn. It mutates only if `mutation.learning_rate_sd` is above 0, and can't go below 0.
 - With `average_ticks` set, the running average of the energy change is subtracted first.
 - Offspring start with the weights their parent was born with, or with the learned ones if `pass_on` is on. Traces always restart at 0.
+- As a control for experiments, `direction` can reverse half of the changes at random, either separately on each tick or for a whole life. Each change is then as large as a learned one, but says nothing about what paid off.
 
 Example, with a `rate` of 0.1: a connection carries a signal of 1 at tick 1 only, and the receiver fires with `p` = 0.6. Each tick costs 0.05, until a meal at tick 4 brings 0.97.
 
