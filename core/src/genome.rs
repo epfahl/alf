@@ -86,6 +86,9 @@ impl Genome {
             }
         }
         child.redraw_rates(mutation.rate_redraw, network, rng);
+        if mutation.learning_rate_sd > 0.0 {
+            child.learning_rate = (child.learning_rate + mutation.learning_rate_sd * gaussian(rng)).max(0.0);
+        }
         child
     }
 
@@ -247,6 +250,21 @@ mod tests {
     }
 
     #[test]
+    fn learning_rates_mutate_but_stay_at_or_above_0() {
+        let mut rng = Rng::seed_from_u64(7);
+        let network = NetworkConfig::default();
+        let mutation = MutationConfig { learning_rate_sd: 0.1, ..Default::default() };
+        let mut g = Genome::random(&network, &mut rng);
+        let mut above = 0;
+        for _ in 0..300 {
+            g = g.mutated(&mutation, &network, &mut rng);
+            assert!(g.learning_rate >= 0.0);
+            above += usize::from(g.learning_rate > 0.0);
+        }
+        assert!(above > 200, "{above}");
+    }
+
+    #[test]
     fn no_mutation_means_an_exact_copy() {
         let mut rng = Rng::seed_from_u64(3);
         let network = NetworkConfig::default();
@@ -271,6 +289,7 @@ mod tests {
             bias_sd: 0.0,
             weight_sd: 0.0,
             rate_redraw: 0.0,
+            learning_rate_sd: 0.0,
             large: Some(large),
         };
         let changed = genomes.iter().filter(|g| **g != g.mutated(&mutation, &network, &mut rng)).count();

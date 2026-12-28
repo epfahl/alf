@@ -4,8 +4,8 @@
 //! mutation. Then populations of learners live by themselves, to see what they learn over
 //! many generations.
 
-use alf_core::{Action, Config, EnergyChange, Genome, LearningConfig, Sense, World};
-use alf_experiments::wiring::Builder;
+use alf_core::{Config, EnergyChange, Genome, LearningConfig, World};
+use alf_experiments::wiring::forager;
 use alf_experiments::{Output, SAMPLE, compete, mean, sample, smell_worlds, still, summary};
 use rayon::prelude::*;
 use serde::Serialize;
@@ -36,19 +36,7 @@ const STRONG: Start = Start { name: "strong hand-wired follower", food_to_eat: E
 
 /// The creature of `learning-lab`.
 fn wire(start: &Start, learning_rate: f64) -> Genome {
-    let mut b = Builder::default();
-    let here = b.input(Sense::FoodHere);
-    for _ in 0..2 {
-        let eat = b.neuron(Some(Action::Eat), -0.5);
-        b.connect(here, eat, start.food_to_eat);
-    }
-    let onward = b.adapting(Some(Action::MoveForward), 0.0, 0.2);
-    let turn = b.adapting(Some(Action::TurnLeft), -0.3, 0.2);
-    let smell = b.input(Sense::Smell);
-    b.connect(smell, onward, start.smell);
-    b.connect(smell, turn, -start.smell);
-    b.genome.learning_rate = learning_rate;
-    b.genome
+    Genome { learning_rate, ..forager(start.food_to_eat, Some(start.smell)) }
 }
 
 /// Weights averaged over a population: from food to eating, and from smell toward food.

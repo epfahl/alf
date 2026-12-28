@@ -344,6 +344,10 @@ impl Settings {
             let meaning = "Chance at each split that each neuron's rate of adapting is redrawn. Has no effect \
                 unless some neurons adapt (see Starting networks).";
             number(ui, "Rates redrawn", meaning, &mut m.rate_redraw, m0.rate_redraw, 0.0..=0.5, true);
+            let meaning = "Standard deviation of the change to the learning rate at each split. Has no effect \
+                unless creatures learn (see Learning).";
+            let (sd, d) = (&mut m.learning_rate_sd, m0.learning_rate_sd);
+            number(ui, "Change in learning", meaning, sd, d, 0.0..=1.0, false);
             let meaning = "Some offspring change much more than the rest.";
             let on = switch(ui, "Large mutations", meaning, &mut m.large, &mut parked.large, &m0.large);
             if let Some(l) = on {

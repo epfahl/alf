@@ -91,7 +91,14 @@ pub fn smelling() -> Config {
 
 /// No mutation at all.
 pub fn still() -> MutationConfig {
-    MutationConfig { connection_redraw: 0.0, bias_sd: 0.0, weight_sd: 0.0, rate_redraw: 0.0, large: None }
+    MutationConfig {
+        connection_redraw: 0.0,
+        bias_sd: 0.0,
+        weight_sd: 0.0,
+        rate_redraw: 0.0,
+        learning_rate_sd: 0.0,
+        large: None,
+    }
 }
 
 /// The default world, and one where food is sparse because each piece is worth more.

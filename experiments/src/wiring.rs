@@ -49,6 +49,28 @@ impl Builder {
     }
 }
 
+/// A simple creature: two neurons for eating, and one each for moving and turning, which adapt
+/// at 0.2. Weights go from "food here" to eating, and from smell to "move forward". To "turn
+/// left" it is the opposite. With no weight for smell, it has no sense of smell. The order of
+/// connections is: eating, eating, moving, turning.
+pub fn forager(food_to_eat: f64, smell: Option<f64>) -> Genome {
+    let mut b = Builder::default();
+    let here = b.input(Sense::FoodHere);
+    for _ in 0..2 {
+        // Tries to eat now and then, about 12% of the time, before it has learned anything.
+        let eat = b.neuron(Some(Action::Eat), -0.5);
+        b.connect(here, eat, food_to_eat);
+    }
+    let onward = b.adapting(Some(Action::MoveForward), 0.0, 0.2);
+    let turn = b.adapting(Some(Action::TurnLeft), -0.3, 0.2);
+    if let Some(weight) = smell {
+        let smell = b.input(Sense::Smell);
+        b.connect(smell, onward, weight);
+        b.connect(smell, turn, -weight);
+    }
+    b.genome
+}
+
 /// The first creature's share of a shared world in each of several worlds.
 pub fn contests(
     config: &Config,

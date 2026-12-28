@@ -3,8 +3,8 @@
 //! Each creature lives alone, with plenty of energy, and never splits, ages, or mutates. So
 //! only learning can improve it. How well it does is the number of meals it finds.
 
-use alf_core::{Action, Cause, Config, EnergyChange, FertilityConfig, Genome, LearningConfig, Sense, World};
-use alf_experiments::wiring::Builder;
+use alf_core::{Action, Cause, Config, EnergyChange, FertilityConfig, Genome, LearningConfig, World};
+use alf_experiments::wiring::forager;
 use alf_experiments::{Output, mean, still};
 use rayon::prelude::*;
 use serde::Serialize;
@@ -42,26 +42,6 @@ const STARTS: [Start; 7] = [
 ];
 const TO_LEARN: usize = 4;
 
-/// Two neurons for eating, and one each for moving and turning, which adapt at 0.2. With
-/// eating wired in, it is the creature of `smell-steps`, but with one input for food.
-fn wire(start: &Start) -> Genome {
-    let mut b = Builder::default();
-    let here = b.input(Sense::FoodHere);
-    for _ in 0..2 {
-        // Tries to eat now and then, about 12% of the time, before it has learned anything.
-        let eat = b.neuron(Some(Action::Eat), -0.5);
-        b.connect(here, eat, start.food_to_eat);
-    }
-    let onward = b.adapting(Some(Action::MoveForward), 0.0, 0.2);
-    let turn = b.adapting(Some(Action::TurnLeft), -0.3, 0.2);
-    if let Some(weight) = start.smell {
-        let smell = b.input(Sense::Smell);
-        b.connect(smell, onward, weight);
-        b.connect(smell, turn, -weight);
-    }
-    b.genome
-}
-
 #[derive(Serialize)]
 struct Life {
     seed: u64,
@@ -84,7 +64,7 @@ fn live(config: &Config, learning: Option<&LearningConfig>, start: &Start, seed:
     config.learning = learning.cloned();
     let food = config.energy.food;
     let learning_rate = learning.map_or(0.0, |l| l.rate);
-    let genome = Genome { learning_rate, ..wire(start) };
+    let genome = Genome { learning_rate, ..forager(start.food_to_eat, start.smell) };
     let mut world = World::with_genomes(config, seed, vec![genome]);
     let (mut first, mut last, mut all, mut waiting) = (0.0, 0.0, 0.0, 0.0);
     let (mut learned, mut learned_smell) = (None, None);

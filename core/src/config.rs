@@ -172,6 +172,8 @@ pub struct MutationConfig {
     /// Chance that each neuron's rate of adapting is redrawn. Has no effect unless
     /// `network.adapting` is above 0.
     pub rate_redraw: f64,
+    /// Standard deviation of the noise added to the learning rate, which can't go below 0.
+    pub learning_rate_sd: f64,
     /// Now and then, a much bigger change. `None` turns this off.
     pub large: Option<LargeMutationConfig>,
 }
@@ -342,7 +344,14 @@ impl Default for SplittingConfig {
 
 impl Default for MutationConfig {
     fn default() -> Self {
-        Self { connection_redraw: 0.01, bias_sd: 0.1, weight_sd: 0.1, rate_redraw: 0.02, large: None }
+        Self {
+            connection_redraw: 0.01,
+            bias_sd: 0.1,
+            weight_sd: 0.1,
+            rate_redraw: 0.02,
+            learning_rate_sd: 0.0,
+            large: None,
+        }
     }
 }
 
@@ -432,7 +441,10 @@ impl Config {
             ),
             (self.network.mean_incoming >= 0.0, "network.mean_incoming must not be negative"),
             (
-                self.network.bias_sd >= 0.0 && self.mutation.bias_sd >= 0.0 && self.mutation.weight_sd >= 0.0,
+                self.network.bias_sd >= 0.0
+                    && self.mutation.bias_sd >= 0.0
+                    && self.mutation.weight_sd >= 0.0
+                    && self.mutation.learning_rate_sd >= 0.0,
                 "standard deviations must not be negative",
             ),
             (self.energy.start > 0.0, "energy.start must be above 0"),
