@@ -325,7 +325,7 @@ To test first, since it needs nothing new: whether smell following evolves with 
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-28
 
-**Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). With random networks, passing on learned weights helps, but learning rates don't spread beyond chance (F27). It helps both by adding variation and by its direction (F28). Larger mutations do as well in the end (F31), so for now learning only gives a faster start. Learning biases does harm (F30). A world where learning should matter more is #26.
+**Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). With random networks, passing on learned weights helps, but learning rates don't spread beyond chance (F27). It helps both by adding variation and by its direction (F28). Larger mutations do as well in the end (F31), so for now learning only gives a faster start. Learning biases as fast as weights does harm (F30), and about 100 times more slowly it helps a creature alone but not populations (F32). A world where learning should matter more is #26.
 
 Let weights change during life, by a simple rule that uses only what is at hand at each connection, plus the creature's own energy.
 

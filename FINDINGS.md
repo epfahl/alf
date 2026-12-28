@@ -286,7 +286,7 @@ So F24 stands: evolution without learning doesn't reach it. Weights that are any
 
 ## F30. Learning biases by the same rule as weights does harm
 
-Status: holds | Date: 2026-12-28 | Source: `experiments/learning-biases`
+Status: holds for equal rates; F32 covers slower ones | Date: 2026-12-28 | Source: `experiments/learning-biases`
 
 A creature living alone ate 53 to 88 times per 1,000 ticks with learned weights and fixed biases, and 1 to 7 times when its biases learned too, at rates of 0.3 to 3. That is less than without learning. The biases drifted until neurons nearly always fired or never did, after which nothing more is learned. Subtracting the average energy change didn't help.
 
@@ -307,3 +307,16 @@ In the sparse world with real weights and a third of the usual redrawing of conn
 So learning's advantage in F27 and F29 came from comparing it with mutation that was too small. What remains is a faster start.
 
 **Evidence:** strong that 0.033 was too small. Moderate that scope matters little and that learning has no lasting advantage: differences up to about 12 of 40 are within chance. Only for sparse wiring, and a world whose rules don't change.
+
+## F32. Biases can learn if they do it about 100 times more slowly than weights
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/slow-biases`
+
+Biases learned by the same rule as weights, at a share of their rate. For a creature living alone for 100,000 ticks:
+
+- **At a share of 0.01,** it stopped trying to eat where there is no food (from 15% of ticks to 1% or 2%), which weights alone never achieved. It found as much food as with fixed biases, or more. If it started with bad biases, it averaged 38 meals per 1,000 ticks instead of 5 at a learning rate of 1, though 10 of 40 creatures still ate nothing.
+- **At a share of 0.1 or more,** it was ruined, as in F30.
+
+In evolving populations that passed on what they learned, shares of 0.01 to 0.1 made no clear difference (ahead of fixed biases in 13 to 21 of 40 worlds).
+
+**Evidence:** strong for a creature alone. For populations, no sign of a gain, in one world whose rules don't change. Most of the gain takes over 20,000 ticks, and a creature lives about 55 between splits, so within one life it can't matter there.

@@ -39,4 +39,4 @@ The sparse world of `learning-spreads`, from random networks. Contests are witho
 - **In populations,** selection removes the creatures that this ruins. At a rate of 0.3 it makes no clear difference, and at 1 it does clear harm.
 - **Learning didn't teach creatures not to eat where there is no food.** With fixed biases, evolution does: 1% to 2% at the end, against 15% in the creature alone.
 
-**Limits:** weights and biases had the same rate. A much lower one for biases wasn't tried.
+**Limits:** weights and biases had the same rate. A lower one for biases is tested in `slow-biases`.

@@ -92,7 +92,8 @@ fn evolving(full: bool, rate: f64, biases: bool) -> Config {
         rate_redraw: usual.rate_redraw / 3.0,
         ..usual
     };
-    config.learning = Some(LearningConfig { rate, pass_on: true, biases, ..Default::default() });
+    config.learning =
+        Some(LearningConfig { rate, pass_on: true, biases, bias_share: 1.0, ..Default::default() });
     config
 }
 
@@ -122,8 +123,14 @@ fn main() {
             let mut config = lab.clone();
             // Energy is far above normal here, so relative changes would be tiny.
             let energy_change = EnergyChange::PerFood;
-            config.learning =
-                Some(LearningConfig { rate, biases, average_ticks, energy_change, ..Default::default() });
+            config.learning = Some(LearningConfig {
+                rate,
+                biases,
+                bias_share: 1.0,
+                average_ticks,
+                energy_change,
+                ..Default::default()
+            });
             let genome = Genome { learning_rate: rate, ..forager(food_to_eat, Some(smell)) };
             let lives: Vec<_> =
                 (1..=SEEDS).into_par_iter().map(|seed| live(&config, &genome, seed)).collect();
