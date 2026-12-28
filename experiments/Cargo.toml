@@ -27,6 +27,10 @@ name = "finding-smell"
 path = "finding-smell/main.rs"
 
 [[bin]]
+name = "adding-smell"
+path = "adding-smell/main.rs"
+
+[[bin]]
 name = "smell"
 path = "smell/main.rs"
 
