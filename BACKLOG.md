@@ -379,3 +379,20 @@ Give each connection its own learning rate (#22). If the changes to its weight k
 This grew out of an earlier idea, a tally that collects evidence before a weight of -1, 0, or 1 jumps a whole step. With weights that are real numbers, the tally isn't needed for that.
 
 It needs many meals to build up evidence, and there are only about 2 between splits. So first see whether learning works with one rate, and whether what is learned is passed on.
+
+## 25. Evolved preferences
+
+Status: open | Created: 2026-12-27
+
+Creatures learn only from their energy (#22), so the reward for approaching food comes with the meal. Smaller rewards on the way would teach faster. Instead of choosing them ourselves, let evolution do it.
+
+Each creature inherits one number for each sense: how much it likes that sense to rise. They all start at 0 and mutate. Learning then uses
+
+`reward = energy change + sum over senses of liking * (value now - value a tick ago)`
+
+in place of the energy change alone. A creature might come to like the smell of food, dislike fatigue, or something we wouldn't guess. What they come to like is a result in itself. We open the door, and don't tell creatures to walk through it.
+
+- **Change, not level.** If a strong smell were itself rewarding, a creature could sit in it and never eat. With changes, going in and back out adds up to 0. In reinforcement learning, rewards of nearly this form are known to leave the best behavior the same (Ng, Harada, and Russell, 1999).
+- **Eating lowers the smell,** so a creature that likes smell gets a small penalty with each meal. This matters only if the liking is strong compared with a meal.
+- **It needs learning.** With a learning rate of 0, likings do nothing, so nothing selects for them.
+- **To test:** first set the liking for smell by hand, and see how many fewer meals it takes to learn to follow it in `learning-lab`. Then let likings evolve from 0, and see whether they move the same way in many seeds.
