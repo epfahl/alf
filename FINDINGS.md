@@ -369,3 +369,16 @@ In the world of F35, a creature wired by hand from today's kinds of neurons stop
 - **Against evolved creatures** in worlds with regions, the creature with a fading memory won 67 of 75 contests. That may be because it moves and eats better in general, not because it remembers.
 
 **Evidence:** strong that these neurons can hold a memory. Strong that this memory gives no large advantage here. The likely reason, not tested, is that a split erases it, and creatures split after about 7 meals.
+
+## F37. Larger random networks adapted more slowly, with or without learning
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/network-size`
+
+Populations started from random networks with 6, 24, or 96 hidden neurons (about 40, 112, or 400 weights and biases), with 3 incoming connections per neuron at every size. Food B was toxic everywhere, or the foods traded energies by region as in F35.
+
+- **Habits:** where food B was toxic everywhere, after 10,000 ticks of mutation alone, creatures with 6 hidden neurons chose to eat nourishing food 54% of the time and toxic food 14%. Creatures with 96 hidden neurons ate nourishing food 45% of the time and toxic food 37%. With learning passed on, the figures were 71% and 5% with 6 hidden neurons, and 50% and 29% with 96.
+- **Size in contests:** in that world, creatures with 96 hidden neurons beat creatures with 6 in 8 of 39 contests after mutation alone, and in 4 of 39 after learning.
+- **Learning against mutation:** in that world, learning won 29 of 39, 27 of 39, and 29 of 39 contests with 6, 24, and 96 hidden neurons. So its lead did not grow with size. With regions, it had no clear lead over the usual mutation at any size.
+- **Less noise per value in larger networks,** so that the total change stayed the same, made no clear difference (11 of 25 to 22 of 39).
+
+**Evidence:** strong that these larger networks adapt more slowly over 10,000 ticks. The cause is open. Larger networks have more values to tune, but their senses are also diluted: an eat neuron hears a given food sense directly in 19% of random networks with 6 hidden neurons, and in 3% with 96. Neither task needs a large network, so this says nothing about what more neurons could be good for.

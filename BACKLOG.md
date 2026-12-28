@@ -275,6 +275,7 @@ Let mutations add and remove neurons, inputs, and outputs, so that offspring can
 - **Ids.** The genome already stores neurons as lists with ids. A new neuron needs an id that is unique in its world, so that relatives can still be compared (#8).
 - **Storage.** Make the genome's connections a `BTreeMap` from (receiver, sender) to weight, so that adding and removing one is simple. Not a `HashMap`, whose order differs between runs. The running network stays grouped by receiver. If networks reach hundreds of connections, consider flat arrays (CSR) for it. Its structure doesn't change during life.
 - **Absent is not 0.** A connection with a weight of 0 exists and can be learned. An absent one can't.
+- **Starting large is not the way** (2026-12-28). Populations started from random networks with 24 or 96 hidden neurons adapted more slowly than with 6 (F37). One reason may be that a large random network seldom connects a sense directly to an action. A network that starts small and grows would keep the direct connections it already has. To test it, the world has to offer something that a small network can't do.
 
 ## 18. The dead leave food behind
 
