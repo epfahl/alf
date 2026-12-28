@@ -50,6 +50,15 @@ Eating exhausts the ground, so that a good spot can't be lived on forever. See `
 ### Smell
 Each piece of food adds `1 / (1 + r^2)` to the smell of every square within 10 squares (`range`), where `r` is the distance the short way around the edges. That is 1 on its own square, 0.5 on the next, and 0.2 two squares away. Smell appears and disappears along with the food.
 
+### A second food (optional, off by default)
+With `world.food_b` set, there is a second kind of food, B, next to the first, A.
+
+- Eating it changes energy by `energy`, -10 by default. Below 0 it is toxic, and can kill. Creatures aren't told.
+- It grows at its own average rate (`growth`), on fertile ground of its own: a second random field like the first, drawn separately. So some places are rich in A, some in B, some in both, and some in neither.
+- A square holds one piece of either kind, so food B that nobody eats takes up room.
+- It decays, smells, and wears the ground like A. Both kinds share the condition of the ground.
+- The inputs `food_b_here` and `smell_b` sense it. `food_here`, `smell`, and the sensors for squares nearby sense only A.
+
 ### Inputs (4)
 1. Food on this square (0 or 1)
 2. Own energy / 100 (usually between 0 and 1, but not capped)
@@ -181,7 +190,7 @@ Learning during life. By default, weights and biases are still fixed from birth 
 | Richer neuron types | Give each neuron a kind; version 1 has one |
 
 ## What to record
-- Per tick: number of creatures, amount of food, births, splits, deaths, total energy by cause, and actions that failed because the creature was too tired. A split ends one creature and starts two; it counts as two births and no death.
+- Per tick: number of creatures, amount of food of each kind, births, splits, deaths, total energy by cause, and actions that failed because the creature was too tired. A split ends one creature and starts two; it counts as two births and no death.
 - Per creature: parent, birth tick, the tick it ended and whether it starved, died of age, or split, genome.
 - Action counts, split by what the creature sensed: how often creatures eat with and without food on their square, and how often they move forward with and without food ahead.
 - For a sample of creatures every so often: the shortest path from each input to each action, and the number of neurons and connections.

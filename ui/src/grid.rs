@@ -1,7 +1,7 @@
 //! Draws the world and finds the creature under the pointer.
 
 use crate::colors;
-use alf_core::{Creature, CreatureId, Direction, World};
+use alf_core::{Creature, CreatureId, Direction, Food, World};
 use eframe::egui::epaint::{Mesh, Shape, Stroke};
 use eframe::egui::{Color32, Pos2, Rect, Sense, Ui, Vec2, pos2, vec2};
 
@@ -56,9 +56,10 @@ pub fn show(
         mesh.add_colored_rect(square, ground(position));
     }
     for (position, square) in world.squares().iter().enumerate() {
-        if square.food.is_some() {
+        if let Some(food) = square.food {
+            let color = if food == Food::A { colors::FOOD } else { colors::FOOD_B };
             let food = Rect::from_center_size(layout.center(position), Vec2::splat(cell * 0.6));
-            mesh.add_colored_rect(food, colors::FOOD);
+            mesh.add_colored_rect(food, color);
         }
     }
     // Dark edges first, so that they separate creatures from food but never cover one.

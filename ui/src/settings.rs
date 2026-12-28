@@ -3,8 +3,8 @@
 
 use crate::colors;
 use alf_core::{
-    Action, Config, EnergyChange, FatigueConfig, FertilityConfig, LargeMutationConfig, LearningConfig,
-    LearningDirection, LifespanConfig, RunFile, Sense, WearConfig,
+    Action, Config, EnergyChange, FatigueConfig, FertilityConfig, FoodBConfig, LargeMutationConfig,
+    LearningConfig, LearningDirection, LifespanConfig, RunFile, Sense, WearConfig,
 };
 use eframe::egui::{
     self, Button, CollapsingHeader, DragValue, Grid, RichText, ScrollArea, Slider, SliderClamping, Ui,
@@ -34,6 +34,7 @@ struct Parked {
     starting_food: f64,
     fertility: FertilityConfig,
     wear: WearConfig,
+    food_b: FoodBConfig,
     lifespan: LifespanConfig,
     fatigue: FatigueConfig,
     large: LargeMutationConfig,
@@ -49,6 +50,7 @@ impl Settings {
             starting_food: 0.8,
             fertility: FertilityConfig::default(),
             wear: WearConfig::default(),
+            food_b: FoodBConfig::default(),
             lifespan: LifespanConfig::default(),
             fatigue: FatigueConfig::default(),
             large: LargeMutationConfig::default(),
@@ -166,6 +168,29 @@ impl Settings {
             if let Some(chance) = on {
                 let meaning = "Chance that a square has food at the start.";
                 number(ui, "Starting food", meaning, chance, 0.8, 0.0..=1.0, false);
+            }
+        });
+
+        section(ui, "Second food", w.food_b != w0.food_b, false, |ui| {
+            let meaning = "A second kind of food, B, with its own fertile ground. It decays, smells, and wears \
+                the ground like the first. Creatures can only tell it apart if they have its senses, under \
+                Starting networks.";
+            let on = switch(ui, "Food B", meaning, &mut w.food_b, &mut parked.food_b, &w0.food_b);
+            if let Some(b) = on {
+                let default = FoodBConfig::default();
+                let meaning = "Energy gained by eating one piece. Below 0 it is toxic.";
+                number(
+                    ui,
+                    "B: energy per piece",
+                    meaning,
+                    &mut b.energy,
+                    default.energy,
+                    -50.0..=50.0,
+                    false,
+                );
+                let meaning =
+                    "Chance per tick that a square without food gains some B, averaged over the map.";
+                number(ui, "B: growth", meaning, &mut b.growth, default.growth, 0.0001..=0.1, true);
             }
         });
 

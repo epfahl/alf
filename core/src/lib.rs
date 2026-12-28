@@ -16,7 +16,7 @@ pub use genome::{Connection, Genome, InputGene, NeuronGene, NeuronKind, NodeId};
 pub use network::Network;
 pub use sense::Sense;
 pub use stats::{ByAction, ByCause, Cause, SensedActions, TickStats};
-pub use world::{Creature, CreatureId, CreatureRecord, Direction, End, Food, FoodKind, Square, World};
+pub use world::{Creature, CreatureId, CreatureRecord, Direction, End, Food, Square, World};
 
 /// The generator behind every random choice in a run.
 pub type Rng = rand_xoshiro::Xoshiro256PlusPlus;

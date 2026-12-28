@@ -15,6 +15,7 @@ pub enum Cause {
     Eat,
     Move,
     Food,
+    FoodB,
     Split,
     /// Passing from a splitting creature to its two successors. Sums to zero.
     Inherit,
@@ -22,7 +23,7 @@ pub enum Cause {
     Death,
 }
 
-const CAUSES: [(Cause, &str); 10] = [
+const CAUSES: [(Cause, &str); 11] = [
     (Cause::Start, "start"),
     (Cause::Tick, "tick"),
     (Cause::Wait, "wait"),
@@ -30,6 +31,7 @@ const CAUSES: [(Cause, &str); 10] = [
     (Cause::Eat, "eat"),
     (Cause::Move, "move"),
     (Cause::Food, "food"),
+    (Cause::FoodB, "food_b"),
     (Cause::Split, "split"),
     (Cause::Inherit, "inherit"),
     (Cause::Death, "death"),
@@ -94,10 +96,12 @@ impl Serialize for ByAction {
 }
 
 /// Action counts, split by whether there was food on or ahead of the creature
-/// when it chose. Each action is counted once under "here" and once under "ahead".
+/// when it chose. Each action is counted once under "here" and once under "ahead". Only
+/// "here" tells the second kind of food apart. "Ahead" ignores it.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct SensedActions {
     pub food_here: ByAction,
+    pub food_b_here: ByAction,
     pub no_food_here: ByAction,
     pub food_ahead: ByAction,
     pub no_food_ahead: ByAction,
@@ -106,6 +110,7 @@ pub struct SensedActions {
 impl SensedActions {
     pub fn merge(&mut self, other: &Self) {
         self.food_here.merge(&other.food_here);
+        self.food_b_here.merge(&other.food_b_here);
         self.no_food_here.merge(&other.no_food_here);
         self.food_ahead.merge(&other.food_ahead);
         self.no_food_ahead.merge(&other.no_food_ahead);
@@ -118,6 +123,8 @@ pub struct TickStats {
     pub tick: u64,
     pub creatures: usize,
     pub food: usize,
+    /// Pieces of the second kind.
+    pub food_b: usize,
     /// New creatures: two for every split.
     pub births: usize,
     pub splits: usize,

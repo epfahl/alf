@@ -228,7 +228,7 @@ fn food_starts_and_stays_at_its_settled_level() {
         let mut world = World::new(config.clone(), seed);
         let mut record = |world: &World, column: usize| {
             for position in 0..world.squares().len() {
-                let level = world.settled_food_at(position);
+                let level = world.settled_food_at(position, Food::A);
                 let group = &mut groups[[0.1, 0.5].iter().filter(|&&l| level > l).count()];
                 group[column] += world.food_at(position);
                 group[2] += level / 2.0;
@@ -342,6 +342,46 @@ fn smell_adds_up_over_the_food_in_range() {
     }
     let smell = SmellConfig { range: 10.0, half: 4.0 };
     assert_eq!([0.0, 4.0, 12.0].map(|s| smell.sensed(s)), [0.0, 0.5, 0.75]);
+}
+
+#[test]
+fn a_second_food_has_its_own_ground_smell_and_energy() {
+    let mut config = small(0);
+    config.world.food_b = Some(FoodBConfig { energy: -7.0, growth: 0.006 });
+    config.world.wear = None;
+    config.validate().unwrap();
+    let mut world = World::with_genomes(config.clone(), 3, vec![]);
+    for _ in 0..200 {
+        world.step();
+    }
+    assert!(world.stats().food > 1000 && world.stats().food_b > 1000);
+    // Each grows where its own ground is fertile, and is all that its own sense and smell show.
+    let mut fertility = [[0.0; 2]; 2];
+    for (position, square) in world.squares().iter().enumerate() {
+        let ground = [world.fertility_at(position).ln(), world.fertility_b_at(position).ln()];
+        let kind = match square.food {
+            Some(Food::A) => 0,
+            Some(Food::B) => 1,
+            None => continue,
+        };
+        assert_eq!([world.food_at(position), world.food_b_at(position)], [[1.0, 0.0], [0.0, 1.0]][kind]);
+        assert!([world.smell_at(position), world.smell_b_at(position)][kind] >= 1.0);
+        let count = [world.stats().food, world.stats().food_b][kind] as f64;
+        (0..2).for_each(|g| fertility[kind][g] += ground[g] / count);
+    }
+    assert!(fertility[0][0] > fertility[1][0] && fertility[1][1] > fertility[0][1], "{fertility:?}");
+
+    // Only the second kind, everywhere: eating it costs energy, on top of 1 for the tick and the bite.
+    config.world.fertility = None;
+    config.world.food_growth = 0.0;
+    config.world.food_decay = 0.0;
+    config.world.food_b = Some(FoodBConfig { energy: -7.0, growth: 1.0 });
+    let mut world = World::with_genomes(config, 1, vec![single_minded(Some(Action::Eat))]);
+    assert_eq!((world.stats().food, world.stats().food_b), (0, 10_000));
+    world.step();
+    assert_eq!(world.creatures()[0].energy(), 42.0);
+    assert_eq!(world.stats().energy_changes.get(Cause::FoodB), -7.0);
+    assert_eq!(world.stats().actions.food_b_here.get(Action::Eat), 1);
 }
 
 #[test]

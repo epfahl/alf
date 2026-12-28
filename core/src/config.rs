@@ -46,6 +46,8 @@ pub struct WorldConfig {
     pub food_growth: f64,
     /// Chance per tick that a piece of food disappears. At 0, food stays until it is eaten.
     pub food_decay: f64,
+    /// A second kind of food. `None` leaves it out.
+    pub food_b: Option<FoodBConfig>,
     /// Makes growth differ from place to place. In JSON, `"fertility": null` makes it the
     /// same everywhere.
     pub fertility: Option<FertilityConfig>,
@@ -53,6 +55,18 @@ pub struct WorldConfig {
     pub wear: Option<WearConfig>,
     /// How the smell of food spreads. It matters only to creatures with the sense of smell.
     pub smell: SmellConfig,
+}
+
+/// A second kind of food, which creatures can tell from the first by sight and smell. It has
+/// fertile ground of its own, drawn separately, but decays, smells, and wears the ground like the
+/// first. A square holds one piece of either kind.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct FoodBConfig {
+    /// Energy gained by eating a piece. Below 0 it is toxic.
+    pub energy: f64,
+    /// Chance per tick that a square without food gains some, averaged over the squares.
+    pub growth: f64,
 }
 
 /// Each piece of food adds `1 / (1 + r^2)` to the smell at distance `r`.
@@ -312,10 +326,17 @@ impl Default for WorldConfig {
             starting_food: None,
             food_growth: 0.006,
             food_decay: 0.001,
+            food_b: None,
             fertility: Some(FertilityConfig::default()),
             wear: Some(WearConfig::default()),
             smell: SmellConfig::default(),
         }
+    }
+}
+
+impl Default for FoodBConfig {
+    fn default() -> Self {
+        Self { energy: -10.0, growth: 0.006 }
     }
 }
 
@@ -435,6 +456,7 @@ impl Config {
             (self.world.starting_food.is_none_or(is_chance), "world.starting_food must be 0 to 1"),
             (is_chance(self.world.food_growth), "world.food_growth must be 0 to 1"),
             (is_chance(self.world.food_decay), "world.food_decay must be 0 to 1"),
+            (self.world.food_b.as_ref().is_none_or(|b| is_chance(b.growth)), "food_b.growth must be 0 to 1"),
             (
                 self.world.fertility.as_ref().is_none_or(|f| f.correlation_length > 0.0 && f.log_sd >= 0.0),
                 "fertility.correlation_length must be above 0, and fertility.log_sd must not be negative",

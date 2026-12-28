@@ -214,9 +214,10 @@ impl App {
             ui.separator();
             ui.label("Ground");
             ui.selectable_value(&mut self.ground, Ground::Fertility, "Fertility")
-                .on_hover_text("How fast food grows on each square now");
-            ui.selectable_value(&mut self.ground, Ground::Smell, "Smell")
-                .on_hover_text("How strongly a creature on each square would smell food");
+                .on_hover_text("How fast food grows on each square now. If there are two kinds, food A");
+            ui.selectable_value(&mut self.ground, Ground::Smell, "Smell").on_hover_text(
+                "How strongly a creature on each square would smell food. If there are two kinds, food A",
+            );
             if let Some(origin) = &self.origin {
                 ui.separator();
                 ui.weak(origin);
@@ -255,7 +256,12 @@ impl App {
                 self.playback.families.legend().into_iter().for_each(|(c, text)| row(c, text));
             }
         }
-        row(colors::FOOD, "food".into());
+        if self.playback.world().config().world.food_b.is_some() {
+            row(colors::FOOD, "food A".into());
+            row(colors::FOOD_B, "food B".into());
+        } else {
+            row(colors::FOOD, "food".into());
+        }
         match self.ground {
             Ground::Fertility => row(colors::FERTILE, "fertile".into()),
             Ground::Smell => row(colors::SMELL, "smells".into()),
@@ -278,7 +284,8 @@ impl App {
         ui.add_space(4.0);
         ui.columns(2, |columns| {
             chart(&mut columns[0], "Creatures", history.creatures(), colors::CREATURES_LINE);
-            chart(&mut columns[1], "Food", history.food(), colors::FOOD_LINE);
+            let two = self.playback.world().config().world.food_b.is_some();
+            chart(&mut columns[1], if two { "Food A" } else { "Food" }, history.food(), colors::FOOD_LINE);
         });
         // Without this the panel shrinks back after being resized.
         ui.take_available_space();
@@ -702,6 +709,23 @@ mod tests {
         h.state_mut().color_by = ColorBy::Energy;
         h.run();
         screenshot(&mut h, "definitions");
+    }
+
+    #[test]
+    fn both_kinds_of_food_are_shown() {
+        let mut config = Config::default();
+        config.world.food_b = Some(alf_core::FoodBConfig::default());
+        let source = Source { config, seed: 4, origin: None };
+        let mut h = Harness::builder()
+            .with_size([1280.0, 900.0])
+            .with_max_steps(2000)
+            .wgpu()
+            .build_eframe(|cc| App::new(cc, source, Some(300)));
+        h.run();
+        h.get_by_label("food A");
+        h.get_by_label("Food A");
+        h.get_by_label("food B");
+        screenshot(&mut h, "food_b");
     }
 
     #[test]

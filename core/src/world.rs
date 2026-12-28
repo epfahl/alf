@@ -8,13 +8,9 @@ use serde::Serialize;
 pub type CreatureId = u64;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum FoodKind {
-    Plain,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Food {
-    pub kind: FoodKind,
+pub enum Food {
+    A,
+    B,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -106,9 +102,12 @@ pub struct World {
     squares: Vec<Square>,
     /// Growth rate of each square relative to the average. Empty if all are the same.
     fertility: Vec<f64>,
+    /// The same for the second kind of food. Also empty if there is none.
+    fertility_b: Vec<f64>,
     /// How worn each square is, from 0 (bare) to 1 (fresh). Empty if ground doesn't wear.
     condition: Vec<f64>,
     smell: SmellMap,
+    smell_b: SmellMap,
     creatures: Vec<Creature>,
     next_id: CreatureId,
     stats: TickStats,
@@ -135,17 +134,22 @@ impl World {
         let size = config.world.width * config.world.height;
         assert!(genomes.len() <= size, "more creatures than squares");
         let area = &config.world;
-        let fertility = area
-            .fertility
-            .as_ref()
-            .map_or(Vec::new(), |f| fertility::map(f, area.width, area.height, &mut rng));
+        let mut map = |f: &Option<_>| {
+            f.as_ref().map_or(Vec::new(), |f| fertility::map(f, area.width, area.height, &mut rng))
+        };
+        let fertility = map(&area.fertility);
+        let fertility_b = if area.food_b.is_some() { map(&area.fertility) } else { Vec::new() };
+        let smell = || SmellMap::new(&area.smell, area.width, area.height);
+        let (smell, smell_b) = (smell(), smell());
         let mut world = Self {
             rng,
             tick: 0,
             squares: vec![Square::default(); size],
             fertility,
+            fertility_b,
             condition: vec![1.0; if config.world.wear.is_some() { size } else { 0 }],
-            smell: SmellMap::new(&config.world.smell, config.world.width, config.world.height),
+            smell,
+            smell_b,
             creatures: Vec::with_capacity(genomes.len()),
             next_id: 0,
             stats: TickStats::default(),
@@ -153,8 +157,15 @@ impl World {
             config,
         };
         match world.config.world.starting_food {
-            Some(chance) => world.add_food(chance),
-            None => world.add_settled_food(),
+            Some(chance) => {
+                for square in world.pick_squares(chance) {
+                    world.place_food(square, Food::A);
+                }
+            }
+            None => world.add_settled_food(Food::A),
+        }
+        if world.config.world.food_b.is_some() {
+            world.add_settled_food(Food::B);
         }
         for genome in genomes {
             let position = loop {
@@ -240,19 +251,38 @@ impl World {
         self.fertility.get(position).copied().unwrap_or(1.0) * self.condition_at(position)
     }
 
+    /// The same for the second kind of food.
+    pub fn fertility_b_at(&self, position: usize) -> f64 {
+        self.fertility_b.get(position).copied().unwrap_or(1.0) * self.condition_at(position)
+    }
+
     /// How much of its fertility a square has now: 1 if it is fresh, less if worn.
     pub fn condition_at(&self, position: usize) -> f64 {
         self.condition.get(position).copied().unwrap_or(1.0)
     }
 
-    /// Chance per tick that this square gains food if it has none.
-    fn growth_at(&self, position: usize) -> f64 {
-        (self.config.world.food_growth * self.fertility_at(position)).min(1.0)
+    /// The average chance per tick that a square without food gains some of this kind.
+    fn average_growth(&self, food: Food) -> f64 {
+        let world = &self.config.world;
+        match food {
+            Food::A => world.food_growth,
+            Food::B => world.food_b.as_ref().map_or(0.0, |b| b.growth),
+        }
     }
 
-    /// The share of time this square has food in the long run if nobody eats.
-    pub fn settled_food_at(&self, position: usize) -> f64 {
-        let growth = self.growth_at(position);
+    /// Chance per tick that this square gains food of this kind if it has none.
+    fn growth_at(&self, position: usize, food: Food) -> f64 {
+        let fertility = match food {
+            Food::A => self.fertility_at(position),
+            Food::B => self.fertility_b_at(position),
+        };
+        (self.average_growth(food) * fertility).min(1.0)
+    }
+
+    /// The share of time this square has food in the long run if nobody eats, and if this were the
+    /// only kind of food.
+    pub fn settled_food_at(&self, position: usize, food: Food) -> f64 {
+        let growth = self.growth_at(position, food);
         let stays_empty = (1.0 - growth) * (1.0 - self.config.world.food_decay);
         if growth > 0.0 { growth / (1.0 - stays_empty) } else { 0.0 }
     }
@@ -262,9 +292,19 @@ impl World {
         self.smell.at(position)
     }
 
-    /// 1 if the square has food, otherwise 0.
+    /// The same for the second kind of food.
+    pub fn smell_b_at(&self, position: usize) -> f64 {
+        self.smell_b.at(position)
+    }
+
+    /// 1 if the square has food of the first kind, otherwise 0.
     pub fn food_at(&self, position: usize) -> f64 {
-        f64::from(u8::from(self.squares[position].food.is_some()))
+        f64::from(u8::from(self.squares[position].food == Some(Food::A)))
+    }
+
+    /// 1 if the square has food of the second kind, otherwise 0.
+    pub fn food_b_at(&self, position: usize) -> f64 {
+        f64::from(u8::from(self.squares[position].food == Some(Food::B)))
     }
 
     /// Advances the world by one tick, in the order given in `SPEC.md`.
@@ -322,10 +362,15 @@ impl World {
         for i in 0..self.creatures.len() {
             let creature = &self.creatures[i];
             let action = creature.last_action;
-            let here = Sense::FoodHere.read(self, creature) > 0.0;
+            let here = self.squares[creature.position].food;
             let ahead = Sense::FoodAhead.read(self, creature) > 0.0;
             let actions = &mut self.stats.actions;
-            (if here { &mut actions.food_here } else { &mut actions.no_food_here }).add(action);
+            match here {
+                Some(Food::A) => &mut actions.food_here,
+                Some(Food::B) => &mut actions.food_b_here,
+                None => &mut actions.no_food_here,
+            }
+            .add(action);
             (if ahead { &mut actions.food_ahead } else { &mut actions.no_food_ahead }).add(action);
         }
     }
@@ -363,11 +408,17 @@ impl World {
 
     pub(crate) fn eat(&mut self, i: usize) {
         let position = self.creatures[i].position;
-        if self.remove_food(position) {
+        if let Some(food) = self.remove_food(position) {
             if let Some(wear) = &self.config.world.wear {
                 self.condition[position] *= 1.0 - wear.per_meal;
             }
-            self.change_energy(i, Cause::Food, self.config.energy.food);
+            match food {
+                Food::A => self.change_energy(i, Cause::Food, self.config.energy.food),
+                Food::B => {
+                    let energy = self.config.world.food_b.as_ref().map_or(0.0, |b| b.energy);
+                    self.change_energy(i, Cause::FoodB, energy);
+                }
+            }
         }
     }
 
@@ -513,10 +564,10 @@ impl World {
         self.stats.energy_changes.add(cause, amount);
     }
 
-    fn add_settled_food(&mut self) {
+    fn add_settled_food(&mut self, food: Food) {
         for square in 0..self.squares.len() {
-            if self.rng.random::<f64>() < self.settled_food_at(square) {
-                self.place_food(square);
+            if self.rng.random::<f64>() < self.settled_food_at(square, food) {
+                self.place_food(square, food);
             }
         }
     }
@@ -537,43 +588,54 @@ impl World {
     }
 
     fn grow_food(&mut self) {
-        let average = self.config.world.food_growth;
+        self.grow(Food::A);
+        if self.config.world.food_b.is_some() {
+            self.grow(Food::B);
+        }
+    }
+
+    fn grow(&mut self, food: Food) {
+        let average = self.average_growth(food);
         if self.fertility.is_empty() && self.condition.is_empty() {
-            return self.add_food(average);
+            for square in self.pick_squares(average) {
+                self.place_food(square, food);
+            }
+            return;
         }
         // Try every square at the rate of the most fertile when fresh, and reject to match
         // its own.
-        let most = self.fertility.iter().copied().reduce(f64::max).unwrap_or(1.0);
+        let fertility = if food == Food::A { &self.fertility } else { &self.fertility_b };
+        let most = fertility.iter().copied().reduce(f64::max).unwrap_or(1.0);
         let highest = (average * most).min(1.0);
         for square in self.pick_squares(highest) {
-            let chance = self.growth_at(square) / highest;
+            let chance = self.growth_at(square, food) / highest;
             if self.rng.random::<f64>() < chance {
-                self.place_food(square);
+                self.place_food(square, food);
             }
         }
     }
 
-    /// Gives every square without food this chance of gaining some.
-    fn add_food(&mut self, chance: f64) {
-        for square in self.pick_squares(chance) {
-            self.place_food(square);
-        }
-    }
-
-    fn place_food(&mut self, square: usize) {
+    fn place_food(&mut self, square: usize, food: Food) {
         if self.squares[square].food.is_none() {
-            self.squares[square].food = Some(Food { kind: FoodKind::Plain });
-            self.smell.change(square, true);
+            self.squares[square].food = Some(food);
+            self.smell_of(food).change(square, true);
         }
     }
 
-    /// Returns whether there was any.
-    fn remove_food(&mut self, square: usize) -> bool {
-        let found = self.squares[square].food.take().is_some();
-        if found {
-            self.smell.change(square, false);
+    /// Returns what was there.
+    fn remove_food(&mut self, square: usize) -> Option<Food> {
+        let found = self.squares[square].food.take();
+        if let Some(food) = found {
+            self.smell_of(food).change(square, false);
         }
         found
+    }
+
+    fn smell_of(&mut self, food: Food) -> &mut SmellMap {
+        match food {
+            Food::A => &mut self.smell,
+            Food::B => &mut self.smell_b,
+        }
     }
 
     /// Picks each square independently with this chance. Draws the gaps between picked
@@ -599,7 +661,8 @@ impl World {
 
     fn count(&mut self) {
         self.stats.creatures = self.creatures.len();
-        self.stats.food = self.squares.iter().filter(|s| s.food.is_some()).count();
+        let count = |food| self.squares.iter().filter(|s| s.food == Some(food)).count();
+        (self.stats.food, self.stats.food_b) = (count(Food::A), count(Food::B));
         self.stats.energy = self.creatures.iter().map(|c| c.energy).sum();
     }
 }
