@@ -317,7 +317,7 @@ Evolution misses useful wiring that exists, such as following smell (F18, F20). 
 - **Between generations:** more or larger mutations. Today each possible connection has a 1% chance of being redrawn at a split, and biases shift by about 0.1. Higher rates try more wirings, but also break good ones more often. The rate could itself be inherited, so that evolution sets it.
 - **Within a life:** a creature's connections or biases change as it lives, a lot when young and less with age. Random changes alone would be mostly harmful, because nothing tells good ones from bad. They need feedback, for example keeping changes that were followed by a gain in energy. That is learning. Each weight is already stored separately at birth and now, to allow for this. To decide: whether what is learned is passed on at a split.
 
-**Tested so far (F21, F22):** more or larger mutations didn't help evolution find smell following, and one connection is already enough to profit from it. Learning within a life is now #22.
+**Tested so far (F21, F22):** more or larger mutations didn't help evolution find smell following, and one connection is already enough to profit from it. Learning within a life is now #22. Later, with real weights, noise of 0.033 in weights and biases was too small and 0.1 or more was good, and it mattered little whether 2 values changed at a split or all of them (F31).
 
 To test first, since it needs nothing new: whether smell following evolves with higher mutation rates, more hidden neurons, or more time. Also which of its connections help by themselves, as in `hand-wired-pacing`. If each is useless without the others, evolution has no path to follow.
 
@@ -325,7 +325,7 @@ To test first, since it needs nothing new: whether smell following evolves with 
 
 Status: open | Created: 2026-12-27 | Revised: 2026-12-28
 
-**Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). With random networks, passing on learned weights helps, but learning rates don't spread beyond chance (F27). It helps both by adding variation and by its direction (F28). Experiment 5 is still to do.
+**Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). With random networks, passing on learned weights helps, but learning rates don't spread beyond chance (F27). It helps both by adding variation and by its direction (F28). Larger mutations do as well in the end (F31), so for now learning only gives a faster start. Learning biases does harm (F30). A world where learning should matter more is #26.
 
 Let weights change during life, by a simple rule that uses only what is at hand at each connection, plus the creature's own energy.
 
@@ -359,7 +359,7 @@ So if a neuron did something and energy then rose, it becomes more likely to do 
 2. **World.** Do learners beat identical creatures that can't learn, with and without passing on what they learned?
 3. **Evolution.** First, does learning help creatures with random networks, at a fixed rate and with mutation? Then, with an inherited rate that starts at 0, does learning spread, and do learners beat copies with learning turned off?
 4. **Direction or variation?** Handing down learned weights also gives selection more variation. Compare with changes of the same size in random directions, by flipping the sign of each connection's change at random. If populations gain as much, learning acts only as extra mutation. Done: both matter (F28).
-5. **Would more mutation do?** Learning moves weights several times further than a third of the usual mutation does. Raise only the mutation of weights, in steps, and compare the best with learning. If it does as well, learning isn't worth its complexity yet.
+5. **Would more mutation do?** Learning moves weights several times further than a third of the usual mutation does. Raise only the mutation of weights, in steps, and compare the best with learning. If it does as well, learning isn't worth its complexity yet. Done: it does as well from 10,000 ticks on (F31).
 
 ## 23. Why evolution leaves creatures worse than simple ones
 
@@ -400,3 +400,16 @@ in place of the energy change alone. A creature might come to like the smell of 
 - **Eating lowers the smell,** so a creature that likes smell gets a small penalty with each meal. This matters only if the liking is strong compared with a meal.
 - **It needs learning.** With a learning rate of 0, likings do nothing, so nothing selects for them.
 - **To test:** first set the liking for smell by hand, and see how many fewer meals it takes to learn to follow it in `learning-lab`. Then let likings evolve from 0, and see whether they move the same way in many seeds.
+
+## 26. A world that changes faster than evolution
+
+Status: open | Created: 2026-12-28
+
+In today's world the same behavior is always right: go toward the smell and eat. Evolution can wire that in, so learning adds only a faster start (F31). Learning should matter when what is right changes too fast for evolution to follow, or differs from one life to the next.
+
+One way: two kinds of food, each with its own smell. One gives energy and the other costs it, and which is which changes from time to time. The rules don't tell creatures what to do. They only make it useful to find out.
+
+- **How fast it changes is the main setting.** A generation is about 55 ticks. If it changes over many generations, evolution or passing on learned weights can follow. If it changes within a life, only learning can. A life has about 2 meals, so creatures may need longer lives to have anything to learn from.
+- **To test:** at several speeds of change, do learners beat creatures that can't learn, each with the best mutation found for it?
+- Different foods are also listed in the later layers of `SPEC.md`.
+- It would be a fairer test of evolved preferences too (#25).

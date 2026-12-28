@@ -272,7 +272,7 @@ In the smell test of F26, random changes won as often as learned ones (34 to 38 
 
 ## F29. Only populations that learned and passed it on have beaten the best hand-wired creature
 
-Status: holds | Date: 2026-12-28 | Source: `experiments/same-opponents`
+Status: replaced by F31, since more mutation does as well; the comparison itself holds | Date: 2026-12-28 | Source: `experiments/same-opponents`
 
 F24 and F27 used different hand-wired smell followers. The one of F24 rarely tries to eat when there is no food, and beats the later one in 40 of 40. Against it, after 30,000 ticks in the sparse world at a third of the usual mutation:
 
@@ -293,3 +293,17 @@ A creature living alone ate 53 to 88 times per 1,000 ticks with learned weights 
 In evolving populations that passed on what they learned, learned biases made no clear difference at a rate of 0.3, and did clear harm at 1 (ahead of fixed biases in 6 of 40).
 
 **Evidence:** strong, when biases learn at the same rate as weights. A lower rate wasn't tried.
+
+## F31. With larger mutations, evolution does as well as learning, and it matters little how many values change
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/mutation-scope`
+
+In the sparse world with real weights and a third of the usual redrawing of connections, the noise added to weights and biases at each split was varied, and either all of about 40 values changed or about 2, at the same total variance.
+
+- **Size:** with a standard deviation of 0.033 for all values, as in F27 to F30, populations were ahead of the best hand-wired creature in 6 of 40 worlds after 30,000 ticks. With 0.1 it was 22, and with 0.3 it was 18.
+- **Scope:** changing 2 values gave 8, 23, and 24 at the matching sizes. No clear difference.
+- **Learning:** 26, with noise of 0.033. Without learning but with larger noise, populations were level with it from 10,000 ticks on (16 to 25 of 40). At 3,000 ticks learning was ahead of all of them (they won 4 to 13).
+
+So learning's advantage in F27 and F29 came from comparing it with mutation that was too small. What remains is a faster start.
+
+**Evidence:** strong that 0.033 was too small. Moderate that scope matters little and that learning has no lasting advantage: differences up to about 12 of 40 are within chance. Only for sparse wiring, and a world whose rules don't change.
