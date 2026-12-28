@@ -117,3 +117,7 @@ path = "toxic-regions/main.rs"
 [[bin]]
 name = "remembered-bite"
 path = "remembered-bite/main.rs"
+
+[[bin]]
+name = "network-size"
+path = "network-size/main.rs"
