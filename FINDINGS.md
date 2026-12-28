@@ -382,3 +382,15 @@ Populations started from random networks with 6, 24, or 96 hidden neurons (about
 - **Less noise per value in larger networks,** so that the total change stayed the same, made no clear difference (11 of 25 to 22 of 39).
 
 **Evidence:** strong that these larger networks adapt more slowly over 10,000 ticks. The cause is open. Larger networks have more values to tune, but their senses are also diluted: an eat neuron hears a given food sense directly in 19% of random networks with 6 hidden neurons, and in 3% with 96. Neither task needs a large network, so this says nothing about what more neurons could be good for.
+
+## F38. Creatures without hidden neurons did as well as creatures with 6
+
+Status: holds | Date: 2026-12-28 | Source: `experiments/smaller-networks`
+
+Populations started from random networks with 0, 1, 3, or 6 hidden neurons (about 16, 20, 28, or 40 weights and biases), in the two worlds of F37, for 30,000 ticks. With 0 hidden neurons, only the four action neurons are left, connected to the senses and to each other.
+
+- **Habits:** where food B was toxic everywhere, after 30,000 ticks of mutation alone, creatures with 0 hidden neurons chose to eat nourishing food 71% of the time and toxic food 6%. Creatures with 6 hidden neurons ate nourishing food 66% of the time and toxic food 7%.
+- **Contests:** in that world, after 30,000 ticks, creatures with 0 hidden neurons beat creatures with 6 in 22 of 38 contests after mutation alone, and in 16 of 39 after learning. Both are within chance.
+- **Fewer neurons gave no clear gain either.** The largest lead over 6 hidden neurons was 24 of 32, for 1 hidden neuron with learning in worlds with regions. That is one of 48 comparisons, so it is weak evidence.
+
+**Evidence:** strong that 6 hidden neurons gave no large advantage in these worlds. Together with F37, size cost nothing up to 6 hidden neurons, and slowed adaptation at 24 and above. This gives a test for a new world: if it rewards more complex behavior, creatures with hidden neurons should beat creatures without.
