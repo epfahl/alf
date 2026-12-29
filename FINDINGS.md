@@ -10,7 +10,7 @@ Rules for this file:
 - **Say how strong the evidence is,** and include results that showed nothing.
 - **Say where it came from:** a committed program and the commit it ran on.
 
-Two worlds are mentioned below. The **original world** is `experiments/original-config.json`, with no fatigue. The **default world** has fatigue, as of commit `59fcf5b`: even ground, and food on 60% of squares at the start. The default has since changed twice: to uneven ground and 80%, then to more strongly uneven ground where food also decays (F14). Old age was added after that (F16), then ground that wears out (F17), and smell in place of the sensors for food ahead, left, and right.
+Two worlds are mentioned below. The **original world** is the default of the first version, with no fatigue (`experiments/original-config.json`, up to commit `1331543`). The **default world** has fatigue, as of commit `59fcf5b`: even ground, and food on 60% of squares at the start. The default has since changed twice: to uneven ground and 80%, then to more strongly uneven ground where food also decays (F14). Old age was added after that (F16), then ground that wears out (F17), and smell in place of the sensors for food ahead, left, and right.
 
 Uneven ground is a random Gaussian field for the logarithm of the growth rate. F11 to F13 call its two settings "patch size" and "contrast". They are now `correlation_length` and `log_sd`; nothing has a fixed size.
 
@@ -420,3 +420,17 @@ Creatures wired by hand, in the world of F39, attacked a creature ahead of them 
 - **With an `advantage` of 50,** only attacking above 75 energy beat never attacking (32 of 40).
 
 **Evidence:** strong that combining two senses, energy and a creature ahead, pays with an `advantage` of 25. In F39 no population came to do it. A possible reason, not tested, is that evolution would have to pass through "always attack", which is harmful with an `advantage` of 25. With an `advantage` of 0 that step pays, but the next one gains nothing.
+
+## F41. Evolution rarely finds attacking only when rich, even where each step towards it pays
+
+Status: holds | Date: 2026-12-29 | Source: `experiments/steps-to-attacking-when-rich`, at `1331543`
+
+The world of F39 and F40, with an `advantage` between 0 and 25. `advantage` is how much more energy than its victim an attacker needs to succeed half of the time.
+
+- **Hand-wired creatures, 100 of each side:** with an `advantage` of 15, creatures that always attack won all 40 contests against creatures that never do, and creatures that attack only above 45 energy won 37 of 40 against creatures that always do. So each step pays there.
+- **Hand-wired creatures that start rare, 10 among 190:** with an `advantage` of 15, the share of creatures that always attack grew in 20 of 40 worlds among creatures that never do. The share of creatures that attack above 45 grew in 8 of 40 among creatures that always attack. By chance alone it would grow in 8 of 40.
+- **Evolved creatures, after 100,000 ticks:** with an `advantage` of 0, 5, 10, 15, and 25, creatures off food with a creature ahead tried to eat 60%, 39%, 13%, 3%, and 1% of the time after mutation alone, and about the same with learning. With nobody ahead they did so at most 4% of the time.
+- **Attacking more when rich:** in 3 of 395 evolved populations, creatures with 60 to 80 energy attacked at least twice as often as creatures with 20 to 40, and at least 10 percentage points more often. Two were in worlds with an `advantage` of 10, and one with 15. All three evolved by mutation alone.
+- **F39's statement on rich and poor creatures was checked,** because its measurement left out creatures that split in the same tick. Measured correctly, rich and poor creatures still attacked about equally often with an `advantage` of 0: 30% and 31% after 30,000 ticks of mutation, and 47% and 47% with learning.
+
+**Evidence:** strong that this behavior can evolve, since the wiring for it was common in all three populations, and strong that it seldom does. It was not the lack of paying steps alone that kept evolution from finding it, as F40 suggested. What does is not known. One candidate is that weak tendencies to attack, from which evolution starts, don't pay.

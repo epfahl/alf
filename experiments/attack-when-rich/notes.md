@@ -49,4 +49,6 @@ A creature that attacks only when rich needs two things in one neuron: a connect
 
 Neither world rewards both steps in turn. If this is right, an `advantage` somewhere between 0 and 25 may do so, and evolution may then find it. This wasn't tested. Nor was it tested whether creatures can evolve the needed connections in any world.
 
-**Name:** the program and `results.jsonl` call `advantage` `lead`.
+**Later:** `steps-to-attacking-when-rich` tested this. With an `advantage` of 15 both steps pay, but evolution still rarely found it.
+
+**Name:** the recorded setup and `results.jsonl` call `advantage` `lead`.

@@ -85,7 +85,9 @@ The old `boids` simulations made flocks from three local rules: don't crowd, fac
 
 **Built (2026-12-28):** creatures can eat each other (`attack` in the configuration), and sense each other with `creature_ahead` and `creature_smell`. They come to attack on purpose if `advantage` is 0 (F39). Still open:
 
-- Can evolution find attacking only when rich? It pays with an `advantage` of 25 (F40), but always attacking doesn't, and that may be a step on the way. With an `advantage` between 0 and 25, both steps may pay.
+- Why does evolution so rarely find attacking only when rich (3 of 395 populations), even where each step towards it pays (F41)? Two tests could tell:
+    - Hand-wire creatures that attack 5%, 10%, 25%, or 50% of the time, and see whether small tendencies to attack pay when rare. If they don't, evolution has to jump over a gap.
+    - Start from evolved populations that always attack, with an `advantage` of 10 or 15, and see how often the connection from energy spreads. That tests the second step alone.
 - Do potential victims come to keep away from others, or to flee?
 - Does grouping or spreading out emerge once others are dangerous?
 - Offspring are easy victims for richer neighbors. Safer places to split, or parents that protect them, would need more from the world.
@@ -471,3 +473,15 @@ Attacks are one-sided now. The attacker pays 5 energy and either eats its victim
 - What happens if both creatures attack each other in the same tick: one fight, or two?
 
 **What it might change:** a rich creature would be dangerous to attack, not only hard to eat, so sensing another creature's strength could become worth something. Now creatures can sense that another is ahead, but not how much energy it has. See #6 for what is built, and F39 and F40.
+
+## 30. Faster and larger worlds
+
+Status: open | Created: 2026-12-29
+
+Measured on an M1 MacBook Air with `cargo run --release -p alf-core --example speed`, on one core. A tick of a settled default world takes about 60 microseconds with 118 creatures on 100x100 squares, and 1,600 with 2,450 creatures on 400x400.
+
+- **Growing food is the largest cost.** The ground takes about 45% of a tick in those worlds, and up to 90% where creatures are few. Squares are tried at the rate of the most fertile one, and most are then rejected. Trying each region at its own highest rate would waste fewer. It would change the random numbers, so old runs would no longer repeat.
+- **Creatures choosing in parallel, tried in a prototype.** Each creature got its own random generator, made from the seed, the tick, and its number, so results didn't depend on the number of threads. With 118 creatures, a tick became about 20% slower, because handing out the work costs more than it saves. With 2,450 creatures it became 18% to 20% faster, and with 8,088 about 20%. Choosing itself became 2 to 3 times faster, but the rest of a tick still runs on one core.
+- **Experiments are better served by running worlds at the same time,** which they do already: one seed per core, with nothing to hand out within a tick.
+
+Worth doing when worlds of more than about 1,000 creatures are needed. Then both the ground and the choices should be done, since either alone gains little.

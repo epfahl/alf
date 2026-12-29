@@ -25,6 +25,10 @@ git show <commit>:experiments/<folder>/main.rs
 
 `fatigue-limit` was called `stamina-limit` at its commit. The code then stored stamina, which is `10 - fatigue`, so the recorded results of `fatigue-limit`, `hand-wired-pacing`, and `evolved-pacing` use that name.
 
+## Repeating a recorded result exactly
+
+Use the commit in `setup.json`. The current programs test the same thing, but single worlds can come out differently, because a change in the code can change which random numbers are drawn. For example, `attack-when-rich` was recorded with an option for weights of -1 and 1, which drew no random numbers for changes in weights. Since that option was removed, its contests have the same winners, with slightly different counts.
+
 ## Terms used in the notes
 
 - **Population:** all creatures in one world, started from one seed.

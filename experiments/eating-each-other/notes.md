@@ -31,6 +31,8 @@ At least 39 of 40 populations were alive in every case. With an `advantage` of 0
 
 ## Rich and poor, and siblings, with an `advantage` of 0
 
+**Correction (2026-12-29):** the shares for rich and poor creatures below leave out creatures that split in the same tick, which are mostly rich ones that had just eaten another. Counted correctly in `steps-to-attacking-when-rich`, rich and poor creatures attacked about equally often. The program here still counts in the old way.
+
 - **Rich creatures (60 to 80 energy) attacked slightly less often than poor ones (20 to 40),** by 2 to 4 percentage points, in most populations. With nobody ahead there was no difference. So creatures did not come to attack when they were most likely to succeed. The direction could come from attacks making creatures poor: one that keeps failing against the same victim loses 5.5 energy each time.
 - **Siblings were attacked as often as others.** With a creature from the same split ahead, creatures tried to eat 33%, 48%, 20%, and 34% of the time, against 31%, 47%, 20%, and 35% with any creature ahead. About 20% of the creatures ahead were such siblings.
 
