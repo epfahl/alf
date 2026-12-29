@@ -126,6 +126,10 @@ impl App {
             // No longer the recorded run.
             self.origin = None;
         }
+        let has_regions = config.world.food_b.as_ref().is_some_and(|b| b.trade.is_some());
+        if self.ground == Ground::Regions && !has_regions {
+            self.ground = Ground::Fertility;
+        }
         self.playback = Playback::new(config.clone(), self.seed_field);
         self.target = None;
         self.owed = 0.0;
@@ -163,15 +167,23 @@ impl App {
         }
     }
 
+    /// Plays or pauses. While skipping ahead, stops at the tick it has reached.
+    fn play_or_stop(&mut self) {
+        if self.target.take().is_none() {
+            self.playing = !self.playing;
+            self.owed = 0.0;
+        }
+    }
+
     fn keys(&mut self, ui: &Ui) {
         // Leave the keys alone while a field is being edited.
-        if self.target.is_some() || ui.ctx().memory(|m| m.focused().is_some()) {
+        if ui.ctx().memory(|m| m.focused().is_some()) {
             return;
         }
         if ui.input(|i| i.key_pressed(Key::Space)) {
-            self.playing = !self.playing;
+            self.play_or_stop();
         }
-        if ui.input(|i| i.key_pressed(Key::ArrowRight)) {
+        if self.target.is_none() && ui.input(|i| i.key_pressed(Key::ArrowRight)) {
             self.step_once();
         }
     }
@@ -181,7 +193,8 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             ui.toggle_value(&mut self.settings_open, "Settings")
                 .on_hover_text("Change anything about the world");
-            if self.settings.draft != *self.playback.world().config() {
+            // The settings say so themselves when they are open.
+            if !self.settings_open && self.settings.draft != *self.playback.world().config() {
                 let meaning = "The settings have changed, but this world still runs with the old ones. Click to \
                     restart it with the new ones.";
                 let text = RichText::new("Apply changes").color(colors::NEGATIVE);
@@ -190,17 +203,19 @@ impl App {
                 }
             }
             ui.separator();
-            ui.add_enabled_ui(self.target.is_none(), |ui| {
-                let label = if self.playing { "Pause" } else { "Play" };
-                let button = Button::new(RichText::new(label).strong()).fill(colors::ACCENT);
-                if ui.add_sized([60.0, 22.0], button).on_hover_text("Space").clicked() {
-                    self.playing = !self.playing;
-                    self.owed = 0.0;
-                }
-                if ui.button("Step").on_hover_text("Right arrow").clicked() {
-                    self.step_once();
-                }
-            });
+            let label = match (self.target, self.playing) {
+                (Some(_), _) => "Stop",
+                (None, true) => "Pause",
+                (None, false) => "Play",
+            };
+            let button = Button::new(RichText::new(label).strong()).fill(colors::ACCENT);
+            if ui.add_sized([60.0, 22.0], button).on_hover_text("Space").clicked() {
+                self.play_or_stop();
+            }
+            let step = ui.add_enabled(self.target.is_none(), Button::new("Step"));
+            if step.on_hover_text("Right arrow").clicked() {
+                self.step_once();
+            }
             ui.add(
                 Slider::new(&mut self.ticks_per_second, 1.0..=FASTEST)
                     .logarithmic(true)
@@ -223,18 +238,6 @@ impl App {
                 self.seed_field = random_seed();
                 self.restart();
             }
-            ui.separator();
-            ui.label("Ground");
-            ui.selectable_value(&mut self.ground, Ground::Fertility, "Fertility")
-                .on_hover_text("How fast food grows on each square now. If there are two kinds, food A");
-            ui.selectable_value(&mut self.ground, Ground::Smell, "Smell").on_hover_text(
-                "How strongly a creature on each square would smell food. If there are two kinds, food A",
-            );
-            let food_b = self.playback.world().config().world.food_b.as_ref();
-            if food_b.is_some_and(|b| b.trade.is_some()) {
-                ui.selectable_value(&mut self.ground, Ground::Regions, "Regions")
-                    .on_hover_text("Where food A and food B trade energies");
-            }
             if let Some(origin) = &self.origin {
                 ui.separator();
                 ui.weak(origin);
@@ -255,7 +258,19 @@ impl App {
             ui.label("Color by");
             ui.selectable_value(&mut self.color_by, ColorBy::Energy, "Energy");
             ui.selectable_value(&mut self.color_by, ColorBy::Family, "Family");
-            ui.add_space(6.0);
+            ui.separator();
+            ui.label("Ground");
+            ui.selectable_value(&mut self.ground, Ground::Fertility, "Fertility")
+                .on_hover_text("How fast food grows on each square now. If there are two kinds, food A");
+            ui.selectable_value(&mut self.ground, Ground::Smell, "Smell").on_hover_text(
+                "How strongly a creature on each square would smell food. If there are two kinds, food A",
+            );
+            let food_b = self.playback.world().config().world.food_b.as_ref();
+            if food_b.is_some_and(|b| b.trade.is_some()) {
+                ui.selectable_value(&mut self.ground, Ground::Regions, "Regions")
+                    .on_hover_text("Where food A and food B trade energies");
+            }
+            ui.separator();
             self.legend(ui);
         });
         ui.add_space(4.0);
@@ -278,7 +293,7 @@ impl App {
             }
         }
         if self.playback.world().config().signal.is_some() {
-            row(colors::TEXT, "ring: signaling".into());
+            row(colors::SIGNAL, "signaling".into());
         }
         if self.playback.world().config().world.food_b.is_some() {
             row(colors::FOOD, "food A".into());
@@ -334,7 +349,8 @@ impl App {
         };
         let describe = |c: &Creature| {
             let family = self.playback.families.founder(c.id).unwrap_or(c.ancestor);
-            format!("{}  energy {:.1}  family {family}", c.id, c.energy())
+            let signaling = if c.signaling { "  signaling" } else { "" };
+            format!("{}  energy {:.1}  family {family}{signaling}", c.id, c.energy())
         };
         let ground = |position| match self.ground {
             Ground::Fertility => colors::ground(world.ground().fertility_at(position, Food::A)),
@@ -530,7 +546,7 @@ mod tests {
             .wgpu()
             .build_eframe(|cc| App::new(cc, source, Some(300)));
         h.run();
-        h.get_by_label("ring: signaling");
+        h.get_by_label("signaling");
         let world = h.state().playback.world();
         let id = world.creatures().iter().find(|c| c.signaling).expect("a creature signals").id;
         h.state_mut().playback.select(Some(id));
@@ -675,6 +691,77 @@ mod tests {
             assert_eq!(draft.network.outputs.contains(&alf_core::Action::Signal), on);
             assert_eq!(draft.validate(), Ok(()));
         }
+    }
+
+    /// A file can hold values that the controls don't reach.
+    #[test]
+    fn showing_settings_changes_nothing() {
+        let mut h = harness(None);
+        let draft = &mut h.state_mut().settings.draft;
+        (draft.world.width, draft.network.hidden) = (500, 60);
+        (draft.energy.food, draft.world.food_growth) = (77.123_456_7, 0.000_012_345_6);
+        draft.network.inputs.extend([alf_core::Sense::Smell; 12]);
+        let before = draft.clone();
+        h.get_by_label("Settings").click();
+        h.run();
+        h.get_by_label("World (changed)").click();
+        h.run();
+        h.get_by_label("Starting networks (changed)").click();
+        h.run();
+        assert_eq!(h.state().settings.draft, before);
+    }
+
+    #[test]
+    fn skipping_ahead_can_be_stopped() {
+        let mut h = harness(None);
+        h.state_mut().go_to(u64::MAX);
+        h.run_steps(3);
+        h.get_by_label("Stop").click();
+        h.run_steps(3);
+        let app = h.state();
+        assert!(app.target.is_none() && !app.playing && app.playback.world().tick() > 0);
+        h.get_by_label("Play");
+    }
+
+    #[test]
+    fn shading_of_regions_ends_with_them() {
+        let mut h = harness(None);
+        let trade = Some(alf_core::TradeConfig::default());
+        let food_b = alf_core::FoodBConfig { trade, ..Default::default() };
+        h.state_mut().settings.draft.world.food_b = Some(food_b);
+        h.state_mut().restart();
+        h.run();
+        h.get_by_label("Regions").click();
+        h.run();
+        h.state_mut().restart();
+        assert!(h.state().ground == Ground::Regions);
+        h.state_mut().settings.draft.world.food_b = None;
+        h.state_mut().restart();
+        assert!(h.state().ground == Ground::Fertility);
+    }
+
+    /// The smallest window, with many neurons and a busy legend.
+    #[test]
+    fn a_crowded_window_still_draws() {
+        let mut config = Config { signal: Some(alf_core::SignalConfig::default()), ..Default::default() };
+        config.network.inputs.push(alf_core::Sense::CreatureSmell);
+        config.network.outputs.push(alf_core::Action::Signal);
+        config.network.hidden = 40;
+        let source = Source { config, seed: 4, origin: None };
+        let mut h = Harness::builder()
+            .with_size([900.0, 600.0])
+            .with_max_steps(2000)
+            .wgpu()
+            .build_eframe(|cc| App::new(cc, source, Some(20)));
+        h.run();
+        let id = h.state().playback.world().creatures()[3].id;
+        h.state_mut().playback.select(Some(id));
+        h.state_mut().color_by = ColorBy::Family;
+        h.run();
+        screenshot(&mut h, "crowded-small");
+        h.set_size([1280.0, 900.0].into());
+        h.run();
+        screenshot(&mut h, "crowded");
     }
 
     #[test]

@@ -75,17 +75,22 @@ pub fn show(ui: &mut Ui, playback: &Playback, height: f32) {
     }
 }
 
-/// A colored dot with its meaning beside it.
+/// A colored dot with its meaning beside it. One piece, so that a line never breaks inside it.
 pub fn legend_item(ui: &mut Ui, color: Color32, text: &str) -> Response {
-    let (dot, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+    const DOT: f32 = 10.0;
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let words = ui.painter().layout_no_wrap(text.to_string(), font, colors::MUTED_TEXT);
+    let gap = ui.spacing().item_spacing.x;
+    let size = egui::vec2(DOT + gap + words.size().x, words.size().y.max(DOT));
+    let (area, response) = ui.allocate_exact_size(size, egui::Sense::hover());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, text));
     // The outline keeps dark colors visible.
-    ui.painter().circle(
-        dot.center(),
-        5.0,
-        color,
-        egui::Stroke::new(1.0, colors::MUTED_TEXT.gamma_multiply(0.5)),
-    );
-    ui.label(RichText::new(text).color(colors::MUTED_TEXT))
+    let outline = egui::Stroke::new(1.0, colors::MUTED_TEXT.gamma_multiply(0.5));
+    let center = area.left_center() + egui::vec2(DOT / 2.0, 0.0);
+    ui.painter().circle(center, DOT / 2.0, color, outline);
+    let corner = area.right_center() - egui::vec2(words.size().x, words.size().y / 2.0);
+    ui.painter().galley(corner, words, colors::MUTED_TEXT);
+    response
 }
 
 pub const FAMILY_MEANING: &str = "A family is named by the number of the creature it descends from. In the \
@@ -101,7 +106,8 @@ const FATIGUE_MEANING: &str = "How tired it is. Actions add to it, and waiting l
 
 const NETWORK_MEANING: &str = "The latest tick: what it sensed on the left, which neurons fired, and the \
     votes for each action on the right. A thick blue or orange outline means that a neuron connects to \
-    itself, with that weight. A thin ring around a neuron means that it adapts. A line is thicker for a larger weight. Point at a neuron to see its bias and only its own connections.";
+    itself, with that weight. A thin ring around a neuron means that it adapts. A line is thicker for a \
+    larger weight. Point at a neuron to see its bias and only its own connections.";
 
 /// Name, value, and meaning.
 type Fact = (&'static str, String, &'static str);

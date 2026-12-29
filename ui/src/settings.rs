@@ -556,7 +556,10 @@ fn whole(
     default: usize,
     range: RangeInclusive<usize>,
 ) {
-    row(ui, name, meaning, value, &default, |ui, value| ui.add(DragValue::new(value).range(range)));
+    row(ui, name, meaning, value, &default, |ui, value| {
+        // A file may have a value outside the range. Showing it must not change it.
+        ui.add(DragValue::new(value).range(range).clamp_existing_to_range(false))
+    });
 }
 
 /// How many times an item appears in a list. Keeps the list in the order of `all`, so

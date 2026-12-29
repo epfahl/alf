@@ -7,6 +7,7 @@ use eframe::egui::epaint::{CubicBezierShape, Stroke};
 use eframe::egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Ui, pos2, vec2};
 use std::collections::BTreeMap;
 
+/// Of a circle. Smaller if there are so many that they would overlap.
 const RADIUS: f32 = 9.0;
 
 struct Node {
@@ -29,9 +30,10 @@ pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
     let (area, response) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
     let painter = ui.painter_at(area);
     let nodes = place(creature, area);
+    let radius = radius(creature, height);
     let hovered = response
         .hover_pos()
-        .and_then(|p| nodes.iter().find(|(_, n)| n.at.distance(p) <= RADIUS * 1.5).map(|(&id, _)| id));
+        .and_then(|p| nodes.iter().find(|(_, n)| n.at.distance(p) <= radius * 1.5).map(|(&id, _)| id));
 
     // Connections from a neuron to itself are shown by its outline instead.
     let mut connections: Vec<_> = weights_now(creature).into_iter().filter(|c| c.0 != c.1).collect();
@@ -48,7 +50,7 @@ pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
         // Stays visible when weak, and doesn't take over when strong.
         let width = (1.5 * connection.2.abs() as f32).clamp(0.4, 4.0);
         let stroke = Stroke::new(width + from.lit, color.gamma_multiply(strength));
-        let (start, end) = (from.at + vec2(RADIUS, 0.0), to.at - vec2(RADIUS, 0.0));
+        let (start, end) = (from.at + vec2(radius, 0.0), to.at - vec2(radius, 0.0));
         // Links back or within a column swing out sideways so that they stay visible.
         let bend = vec2(((end.x - start.x) / 2.0).max(45.0), 0.0);
         painter.add(CubicBezierShape::from_points_stroke(
@@ -61,18 +63,18 @@ pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
 
     for (&id, node) in &nodes {
         let outline = match node.to_itself {
-            Some(weight) => Stroke::new(4.0, weight_color(weight)),
+            Some(weight) => Stroke::new(4.0 * radius / RADIUS, weight_color(weight)),
             None if hovered == Some(id) => Stroke::new(1.5, colors::TEXT),
             None => Stroke::new(1.5, colors::MUTED_TEXT),
         };
-        painter.circle(node.at, RADIUS, colors::SURFACE.lerp_to_gamma(colors::TEXT, node.lit), outline);
+        painter.circle(node.at, radius, colors::SURFACE.lerp_to_gamma(colors::TEXT, node.lit), outline);
         if node.adapts {
-            painter.circle_stroke(node.at, RADIUS + 4.0, Stroke::new(1.0, colors::TEXT));
+            painter.circle_stroke(node.at, radius * 1.45, Stroke::new(1.0, colors::TEXT));
         }
         if node.label.is_empty() {
             continue;
         }
-        let gap = RADIUS + 6.0;
+        let gap = radius + 6.0;
         let at = node.at + if node.side == Align2::RIGHT_CENTER { vec2(-gap, 0.0) } else { vec2(gap, 0.0) };
         let color = if node.lit > 0.0 { colors::TEXT } else { colors::MUTED_TEXT };
         let text = painter.layout_no_wrap(node.label.clone(), FontId::proportional(13.0), color);
@@ -84,6 +86,14 @@ pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
     if let Some(id) = hovered {
         response.on_hover_text_at_pointer(&nodes[&id].detail);
     }
+}
+
+/// Leaves some room between the circles of the fullest column.
+fn radius(creature: &Creature, height: f32) -> f32 {
+    let neurons = &creature.genome.neurons;
+    let hidden = neurons.iter().filter(|n| n.action.is_none()).count();
+    let fullest = hidden.max(neurons.len() - hidden).max(creature.genome.inputs.len()).max(1);
+    RADIUS.min(0.35 * height / fullest as f32)
 }
 
 /// The connections with their weights now, which differ from those at birth if creatures learn.

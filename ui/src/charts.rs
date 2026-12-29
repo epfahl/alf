@@ -31,6 +31,12 @@ fn round_marks(input: GridInput) -> Vec<GridMark> {
     let (low, high) = input.bounds;
     let rough = (high - low) / 4.0;
     let power = 10f64.powf(rough.log10().floor());
+    // Everything shown is counted in whole numbers.
+    if rough <= 1.0 {
+        return (low.ceil() as i64..=high.floor() as i64)
+            .map(|i| GridMark { value: i as f64, step_size: 1.0 })
+            .collect();
+    }
     let step = [1.0, 2.0, 5.0, 10.0].map(|m| m * power).into_iter().find(|&s| s >= rough).unwrap_or(rough);
     let marks = (low / step).ceil() as i64..=(high / step).floor() as i64;
     marks.map(|i| GridMark { value: i as f64 * step, step_size: step }).collect()

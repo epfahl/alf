@@ -25,6 +25,8 @@ pub const ACCENT: Color32 = rgb(0x1f6fcc);
 pub const FOOD: Color32 = rgb(0x3b7a48);
 /// The second kind. Dull, so that it isn't taken for a creature.
 pub const FOOD_B: Color32 = rgb(0x8a4a6e);
+/// The glow around a creature that signals. See-through, so that food behind it still shows.
+pub const SIGNAL: Color32 = Color32::from_rgba_premultiplied(150, 158, 170, 150);
 pub const FOOD_LINE: Color32 = rgb(0x62c077);
 pub const CREATURES_LINE: Color32 = rgb(0x5aabff);
 pub const POSITIVE: Color32 = rgb(0x5aabff);
