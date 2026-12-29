@@ -75,6 +75,11 @@ impl Creature {
     pub fn energy(&self) -> f64 {
         self.energy
     }
+
+    /// What it chose in the latest tick, even if it was too tired to do it.
+    pub fn last_choice(&self) -> Action {
+        self.too_tired_for.unwrap_or(self.last_action)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -97,6 +102,8 @@ pub struct CreatureRecord {
     /// `None` if it was still alive when the record was made.
     pub end_tick: Option<u64>,
     pub end: Option<End>,
+    /// What it last chose to do, even if it was too tired to do it.
+    pub last_choice: Action,
     pub genome: Genome,
 }
 
@@ -775,6 +782,7 @@ fn record(creature: &Creature, end: Option<(u64, End)>) -> CreatureRecord {
         birth_tick: creature.birth_tick,
         end_tick: end.map(|e| e.0),
         end: end.map(|e| e.1),
+        last_choice: creature.last_choice(),
         genome: creature.genome.clone(),
     }
 }

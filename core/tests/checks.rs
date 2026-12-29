@@ -575,6 +575,7 @@ fn a_successful_attack_kills_and_feeds() {
     assert_eq!(stats.actions.creature_ahead.get(Action::Eat), 1);
     let ended = world.take_ended();
     assert_eq!((ended.len(), ended[0].end), (1, Some(End::Eaten)));
+    assert_eq!(ended[0].last_choice, Action::Wait);
     assert_eq!(world.squares().iter().filter(|s| s.creature.is_some()).count(), 1);
 }
 
@@ -593,7 +594,7 @@ fn a_failed_attack_costs_only_the_attacker() {
 }
 
 #[test]
-fn chance_of_an_attack_depends_on_the_lead_in_energy() {
+fn chance_of_an_attack_depends_on_the_difference_in_energy() {
     let attack = AttackConfig::default();
     assert_eq!(attack.chance(100.0, 50.0), 0.5);
     let chances =

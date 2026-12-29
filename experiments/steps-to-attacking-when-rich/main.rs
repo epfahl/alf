@@ -8,7 +8,7 @@
 use alf_core::{Action, AttackConfig, ByAction, Cause, Config, CreatureId, Genome, LearningConfig};
 use alf_core::{MutationConfig, Sense, World};
 use alf_experiments::wiring::{attacker, contests};
-use alf_experiments::{Output, mean, sample, smell_worlds, still, summary};
+use alf_experiments::{Output, SAMPLE, compete, mean, sample, smell_worlds, still, summary};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -22,6 +22,11 @@ const WIRED_ADVANTAGES: [f64; 4] = [5.0, 10.0, 15.0, 20.0];
 /// Hand-wired creatures attack only above this energy. The first never does, the second always.
 const ABOVE: [f64; 6] = [f64::INFINITY, 0.0, 30.0, 45.0, 60.0, 75.0];
 const CONTEST_TICKS: u64 = 5000;
+/// Creatures of a rare kind, and of the common kind that they start among.
+const RARE: [usize; 2] = [10, 190];
+/// When to look at creatures that attack half of the time, to check that poor and rich ones are
+/// measured alike.
+const CHECK_AT: u64 = 3000;
 
 const EVOLVED_ADVANTAGES: [f64; 5] = [0.0, 5.0, 10.0, 15.0, 25.0];
 const WAYS: [&str; 2] = ["mutation", "learning"];
@@ -92,8 +97,7 @@ struct Habits {
     energy: f64,
     /// How often creatures off food chose to eat, with nobody ahead and with a creature ahead.
     eats: [Option<f64>; 2],
-    /// The same for poor and rich creatures: nobody ahead, then a creature ahead. Leaves out creatures
-    /// that split or died in the same tick.
+    /// The same for poor and rich creatures: nobody ahead, then a creature ahead.
     by_energy: [[Option<f64>; 2]; 2],
     /// How many choices of poor and rich creatures with a creature ahead that rests on.
     choices: [f64; 2],
@@ -124,10 +128,9 @@ fn situations(world: &World) -> BTreeMap<CreatureId, (usize, usize)> {
 }
 
 /// Habits before each requested tick that the population lived to see.
-fn evolve(config: &Config, seed: u64) -> Vec<Habits> {
-    let mut world = World::new(config.clone(), seed);
+fn watch(mut world: World, sample_at: &[u64]) -> Vec<Habits> {
     let mut found = Vec::new();
-    for tick in SAMPLE_AT {
+    for &tick in sample_at {
         let mut habits = Habits::default();
         // How many choices, and how many to eat.
         let mut chose = [[0.0; 2]; 2];
@@ -137,13 +140,14 @@ fn evolve(config: &Config, seed: u64) -> Vec<Habits> {
             let watching = world.tick() >= tick - WATCH_TICKS;
             let before = if watching { situations(&world) } else { BTreeMap::new() };
             world.step();
-            world.take_ended();
+            // A rich creature that eats another often splits at once, so creatures that ended count too.
+            let ended = world.take_ended();
             if !watching {
                 continue;
             }
-            for creature in world.creatures() {
-                if let Some(&(ahead, band)) = before.get(&creature.id) {
-                    let action = creature.too_tired_for.unwrap_or(creature.last_action);
+            let lived = world.creatures().iter().map(|c| (c.id, c.last_choice()));
+            for (id, action) in lived.chain(ended.iter().map(|r| (r.id, r.last_choice))) {
+                if let Some(&(ahead, band)) = before.get(&id) {
                     by_energy[ahead][band][0] += 1.0;
                     by_energy[ahead][band][1] += f64::from(u8::from(action == Action::Eat));
                 }
@@ -177,6 +181,16 @@ fn evolve(config: &Config, seed: u64) -> Vec<Habits> {
     found
 }
 
+/// Attacks a creature ahead about half of the time, whatever its energy.
+fn indifferent() -> Genome {
+    let mut genome = attacker(0.0);
+    for neuron in genome.neurons.iter_mut().filter(|n| n.action == Some(Action::Eat) && n.bias < -100.0) {
+        // Cancels the weight from "creature ahead".
+        neuron.bias = -500.0;
+    }
+    genome
+}
+
 fn name(above: f64) -> String {
     match above {
         f64::INFINITY => "never".into(),
@@ -194,7 +208,7 @@ fn main() {
         &json!({
             "seeds": SEEDS, "meal": MEAL, "wired_advantages": WIRED_ADVANTAGES, "contest_ticks": CONTEST_TICKS,
             "evolved_advantages": EVOLVED_ADVANTAGES, "ways": WAYS, "sample_at": SAMPLE_AT,
-            "watch_ticks": WATCH_TICKS, "bands": BANDS, "clearly_more": CLEARLY_MORE,
+            "rare": RARE, "check_at": CHECK_AT, "indifferent": indifferent(), "watch_ticks": WATCH_TICKS, "bands": BANDS, "clearly_more": CLEARLY_MORE,
             "wired_configs": WIRED_ADVANTAGES.map(|a| Config { mutation: still(), ..world(a) }),
             "creatures": creatures.iter().map(|k| json!({ "attacks": k.0, "genome": k.1 })).collect::<Vec<_>>(),
             "evolving": configs,
@@ -220,9 +234,57 @@ fn main() {
         }
     }
 
+    println!("Rare hand-wired creatures among common ones: how often their share grew");
+    for advantage in WIRED_ADVANTAGES {
+        let config = Config { mutation: still(), ..world(advantage) };
+        println!("advantage {advantage}");
+        // The first pair is alike, and shows what chance does. "Always" is 1 and "above 45" is 3.
+        for (rare, common) in [(0, 0), (1, 0), (3, 0), (1, 1), (3, 1)] {
+            let group = |kind: usize, count: usize| vec![creatures[kind].1.clone(); count];
+            let (few, many) = (group(rare, RARE[0]), group(common, RARE[1]));
+            let shares: Vec<_> = (1..=SEEDS)
+                .into_par_iter()
+                .map(|seed| compete(&config, 7_000_000 + seed, &few, &many, CONTEST_TICKS))
+                .collect();
+            output.row(&json!({
+                "advantage": advantage, "rare": creatures[rare].0, "common": creatures[common].0,
+                "shares": shares,
+            }));
+            let known: Vec<f64> = shares.into_iter().flatten().collect();
+            println!(
+                "  {} among {}: grew in {} of {}, gone in {}, mean share {:.2}",
+                creatures[rare].0,
+                creatures[common].0,
+                known.iter().filter(|&&s| s > RARE[0] as f64 / (RARE[0] + RARE[1]) as f64).count(),
+                known.len(),
+                known.iter().filter(|&&s| s == 0.0).count(),
+                mean(known.iter().copied()),
+            );
+        }
+    }
+
+    println!("Creatures that attack half of the time, whatever their energy");
+    for advantage in [0.0, 15.0] {
+        let config = Config { mutation: still(), ..world(advantage) };
+        let habits: Vec<_> = (1..=SEEDS)
+            .into_par_iter()
+            .map(|seed| {
+                let start = vec![indifferent(); SAMPLE];
+                watch(World::with_genomes(config.clone(), 8_000_000 + seed, start), &[CHECK_AT]).pop()
+            })
+            .collect();
+        let rate = |band: usize| mean(habits.iter().flatten().filter_map(|h| h.by_energy[1][band]));
+        println!("  advantage {advantage}: poor {:.3}, rich {:.3}", rate(0), rate(1));
+        output.row(&json!({ "advantage": advantage, "check": "indifferent", "habits": habits }));
+    }
+
     println!("Evolved from random networks");
     let jobs: Vec<_> = (1..=SEEDS).flat_map(|seed| configs.iter().map(move |c| (c, seed))).collect();
-    let runs: Vec<_> = jobs.into_par_iter().with_max_len(1).map(|(c, seed)| evolve(c, seed)).collect();
+    let runs: Vec<_> = jobs
+        .into_par_iter()
+        .with_max_len(1)
+        .map(|(c, seed)| watch(World::new(c.clone(), seed), &SAMPLE_AT))
+        .collect();
     for (k, &(advantage, way)) in kinds.iter().enumerate() {
         println!("advantage {advantage}, {}", WAYS[way]);
         let start: Vec<_> =
