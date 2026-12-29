@@ -16,6 +16,12 @@ pub enum Cause {
     Move,
     Food,
     FoodB,
+    /// The cost of attacking, on top of the cost of trying to eat.
+    Attack,
+    /// Gained from an eaten creature.
+    Prey,
+    /// Everything an eaten creature had.
+    Eaten,
     Split,
     /// Passing from a splitting creature to its two successors. Sums to zero.
     Inherit,
@@ -23,7 +29,7 @@ pub enum Cause {
     Death,
 }
 
-const CAUSES: [(Cause, &str); 11] = [
+const CAUSES: [(Cause, &str); 14] = [
     (Cause::Start, "start"),
     (Cause::Tick, "tick"),
     (Cause::Wait, "wait"),
@@ -32,6 +38,9 @@ const CAUSES: [(Cause, &str); 11] = [
     (Cause::Move, "move"),
     (Cause::Food, "food"),
     (Cause::FoodB, "food_b"),
+    (Cause::Attack, "attack"),
+    (Cause::Prey, "prey"),
+    (Cause::Eaten, "eaten"),
     (Cause::Split, "split"),
     (Cause::Inherit, "inherit"),
     (Cause::Death, "death"),
@@ -107,6 +116,11 @@ pub struct SensedActions {
     pub toxic_here: ByAction,
     pub food_ahead: ByAction,
     pub no_food_ahead: ByAction,
+    /// With no food here and a creature ahead, so that eating would be an attack if attacks are on.
+    /// Also counted under `no_food_here`.
+    pub creature_ahead: ByAction,
+    /// The part of `creature_ahead` in which both came from the same split.
+    pub sibling_ahead: ByAction,
 }
 
 impl SensedActions {
@@ -117,6 +131,8 @@ impl SensedActions {
         self.toxic_here.merge(&other.toxic_here);
         self.food_ahead.merge(&other.food_ahead);
         self.no_food_ahead.merge(&other.no_food_ahead);
+        self.creature_ahead.merge(&other.creature_ahead);
+        self.sibling_ahead.merge(&other.sibling_ahead);
     }
 }
 
@@ -131,10 +147,13 @@ pub struct TickStats {
     /// New creatures: two for every split.
     pub births: usize,
     pub splits: usize,
-    /// Creatures that starved or died of age. A creature that splits is not counted.
+    /// Creatures that starved, died of age, or were eaten. A creature that splits is not counted.
     pub deaths: usize,
     /// The deaths that were from age.
     pub deaths_of_age: usize,
+    pub attacks: usize,
+    /// Creatures eaten, which is the number of attacks that succeeded.
+    pub eaten: usize,
     /// Energy held by all creatures.
     pub energy: f64,
     pub energy_changes: ByCause,

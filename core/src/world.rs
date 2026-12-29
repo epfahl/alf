@@ -1,7 +1,9 @@
 //! The world and the order of events in a tick.
 
 use crate::smell::SmellMap;
-use crate::{Action, Cause, Config, Genome, LearningDirection, Network, Rng, Sense, TickStats, fertility};
+use crate::{
+    Action, AttackConfig, Cause, Config, Genome, LearningDirection, Network, Rng, Sense, TickStats, fertility,
+};
 use rand::{RngExt, SeedableRng, seq::SliceRandom};
 use serde::Serialize;
 
@@ -61,6 +63,8 @@ pub struct Creature {
     energy: f64,
     /// 0 when fresh. Always 0 if fatigue is off.
     fatigue: f64,
+    /// Eaten in this tick. It keeps its square until the dead are removed.
+    eaten: bool,
 }
 
 impl Creature {
@@ -78,6 +82,7 @@ impl Creature {
 pub enum End {
     Starved,
     OldAge,
+    Eaten,
     Split,
 }
 
@@ -110,6 +115,8 @@ pub struct World {
     condition: Vec<f64>,
     smell: SmellMap,
     smell_b: SmellMap,
+    /// The smell of creatures. `None` if no creature has a sense for it.
+    creature_smell: Option<SmellMap>,
     creatures: Vec<Creature>,
     next_id: CreatureId,
     stats: TickStats,
@@ -157,6 +164,7 @@ impl World {
             condition: vec![1.0; if config.world.wear.is_some() { size } else { 0 }],
             smell,
             smell_b,
+            creature_smell: None,
             creatures: Vec::with_capacity(genomes.len()),
             next_id: 0,
             stats: TickStats::default(),
@@ -188,6 +196,7 @@ impl World {
             world.creatures.push(creature);
             world.change_energy(index, Cause::Start, world.config.energy.start);
         }
+        world.map_creature_smell();
         world.count();
         world
     }
@@ -202,6 +211,24 @@ impl World {
             creature.network = build_network(&self.config, &creature.genome, &mut self.rng);
             creature.ancestor = creature.id;
             creature.generation = 0;
+        }
+        self.map_creature_smell();
+    }
+
+    /// Senses never change by mutation, so whether the map is needed is known from the start.
+    fn map_creature_smell(&mut self) {
+        let mut senses = self.creatures.iter().flat_map(|c| &c.genome.inputs);
+        self.creature_smell = senses.any(|input| input.sense == Sense::CreatureSmell).then(|| {
+            let area = &self.config.world;
+            let mut map = SmellMap::new(&area.smell, area.width, area.height);
+            self.creatures.iter().for_each(|c| map.change(c.position, true));
+            map
+        });
+    }
+
+    fn change_creature_smell(&mut self, position: usize, appeared: bool) {
+        if let Some(map) = &mut self.creature_smell {
+            map.change(position, appeared);
         }
     }
 
@@ -318,6 +345,18 @@ impl World {
         self.smell_b.at(position)
     }
 
+    /// How strongly creatures smell here, including any on this square. 0 if no creature has a sense
+    /// for it.
+    pub fn creature_smell_at(&self, position: usize) -> f64 {
+        self.creature_smell.as_ref().map_or(0.0, |map| map.at(position))
+    }
+
+    /// The index of the living creature on the square ahead of this one.
+    pub(crate) fn creature_ahead(&self, creature: &Creature) -> Option<usize> {
+        let ahead = self.neighbor(creature.position, creature.facing);
+        self.squares[ahead].creature.filter(|&i| !self.creatures[i].eaten)
+    }
+
     /// 1 if the square has food of the first kind, otherwise 0.
     pub fn food_at(&self, position: usize) -> f64 {
         f64::from(u8::from(self.squares[position].food == Some(Food::A)))
@@ -386,6 +425,9 @@ impl World {
             let here = self.squares[creature.position].food;
             let toxic = here.is_some_and(|food| self.food_energy(creature.position, food) < 0.0);
             let ahead = Sense::FoodAhead.read(self, creature) > 0.0;
+            let other = self.creature_ahead(creature).filter(|_| here.is_none());
+            let sibling = other
+                .is_some_and(|o| creature.parent.is_some() && self.creatures[o].parent == creature.parent);
             let actions = &mut self.stats.actions;
             if toxic {
                 actions.toxic_here.add(action);
@@ -397,6 +439,12 @@ impl World {
             }
             .add(action);
             (if ahead { &mut actions.food_ahead } else { &mut actions.no_food_ahead }).add(action);
+            if other.is_some() {
+                actions.creature_ahead.add(action);
+            }
+            if sibling {
+                actions.sibling_ahead.add(action);
+            }
         }
     }
 
@@ -405,6 +453,9 @@ impl World {
         order.shuffle(&mut self.rng);
         for i in order {
             let creature = &mut self.creatures[i];
+            if creature.eaten {
+                continue;
+            }
             let action = creature.last_action;
             let fatigue = creature.fatigue + action.cost(&self.config.energy);
             if self.config.fatigue.as_ref().is_some_and(|f| fatigue > f.max) {
@@ -428,6 +479,8 @@ impl World {
             self.squares[from].creature = None;
             self.squares[to].creature = Some(i);
             self.creatures[i].position = to;
+            self.change_creature_smell(from, false);
+            self.change_creature_smell(to, true);
         }
     }
 
@@ -439,11 +492,32 @@ impl World {
             }
             let cause = if food == Food::A { Cause::Food } else { Cause::FoodB };
             self.change_energy(i, cause, self.food_energy(position, food));
+        } else if let Some(attack) = self.config.attack.clone()
+            && let Some(victim) = self.creature_ahead(&self.creatures[i])
+        {
+            self.attack(&attack, i, victim);
+        }
+    }
+
+    fn attack(&mut self, attack: &AttackConfig, i: usize, victim: usize) {
+        let chance = attack.chance(self.creatures[i].energy, self.creatures[victim].energy);
+        self.change_energy(i, Cause::Attack, -attack.cost);
+        self.stats.attacks += 1;
+        if self.rng.random::<f64>() < chance {
+            // Below 0 if it just lost an attack of its own.
+            let energy = self.creatures[victim].energy;
+            self.change_energy(victim, Cause::Eaten, -energy);
+            self.change_energy(i, Cause::Prey, attack.gain * energy.max(0.0));
+            self.creatures[victim].eaten = true;
+            self.stats.eaten += 1;
         }
     }
 
     fn charge_costs(&mut self) {
         for i in 0..self.creatures.len() {
+            if self.creatures[i].eaten {
+                continue;
+            }
             let action = self.creatures[i].last_action;
             self.change_energy(i, Cause::Tick, -self.config.energy.tick_cost);
             let cost = action.cost(&self.config.energy);
@@ -464,7 +538,9 @@ impl World {
         // Backwards, so that filling a gap from the end never skips a creature.
         for i in (0..self.creatures.len()).rev() {
             let age = self.tick - self.creatures[i].birth_tick;
-            let end = if self.creatures[i].energy <= 0.0 {
+            let end = if self.creatures[i].eaten {
+                End::Eaten
+            } else if self.creatures[i].energy <= 0.0 {
                 End::Starved
             } else if let Some(lifespan) = &self.config.lifespan
                 && self.rng.random::<f64>() < lifespan.chance_of_death(age)
@@ -477,6 +553,7 @@ impl World {
             self.change_energy(i, Cause::Death, -self.creatures[i].energy);
             let creature = self.creatures.swap_remove(i);
             self.squares[creature.position].creature = None;
+            self.change_creature_smell(creature.position, false);
             if let Some(moved) = self.creatures.get(i) {
                 self.squares[moved.position].creature = Some(i);
             }
@@ -539,6 +616,7 @@ impl World {
         let second = successor(self, other);
         let j = self.creatures.len();
         self.squares[other].creature = Some(j);
+        self.change_creature_smell(other, true);
         self.creatures.push(second);
         // Not reset, so that splitting is no substitute for rest.
         self.creatures[i].fatigue = fatigue;
@@ -575,6 +653,7 @@ impl World {
             too_tired_for: None,
             energy: 0.0,
             fatigue: 0.0,
+            eaten: false,
         }
     }
 

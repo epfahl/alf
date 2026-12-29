@@ -10,6 +10,8 @@ pub struct Playback {
     world: World,
     pub history: History,
     pub families: Families,
+    /// Creatures eaten by others since the start.
+    pub eaten: usize,
     selected: Option<CreatureId>,
     /// What last happened to the selected creature, if it ended.
     pub note: Option<String>,
@@ -21,7 +23,7 @@ impl Playback {
         let mut history = History::default();
         history.push(&world);
         let families = Families::new(&world);
-        Self { config, seed, world, history, families, selected: None, note: None }
+        Self { config, seed, world, history, families, eaten: 0, selected: None, note: None }
     }
 
     /// Starts the same run over.
@@ -55,6 +57,7 @@ impl Playback {
         self.world.step();
         self.history.push(&self.world);
         self.families.update(&self.world);
+        self.eaten += self.world.stats().eaten;
         // Taken every tick even if unused, so that the records don't pile up.
         for ended in self.world.take_ended() {
             if Some(ended.id) != self.selected {
@@ -72,6 +75,7 @@ impl Playback {
                 None if ended.end == Some(End::OldAge) => {
                     format!("{} died of old age at tick {tick}.", ended.id)
                 }
+                None if ended.end == Some(End::Eaten) => format!("{} was eaten at tick {tick}.", ended.id),
                 None => format!("{} starved at tick {tick}.", ended.id),
             });
         }

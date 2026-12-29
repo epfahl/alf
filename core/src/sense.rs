@@ -15,12 +15,14 @@ pub enum Sense {
     Smell,
     FoodBHere,
     SmellB,
+    CreatureAhead,
+    CreatureSmell,
 }
 
 type Read = fn(&World, &Creature) -> f64;
 
 /// In the same order as the variants of `Sense`.
-const TABLE: [(Sense, &str, Read); 9] = [
+const TABLE: [(Sense, &str, Read); 11] = [
     (Sense::FoodHere, "food_here", |w, c| w.food_at(c.position)),
     (Sense::FoodAhead, "food_ahead", |w, c| w.food_at(w.neighbor(c.position, c.facing))),
     (Sense::FoodLeft, "food_left", |w, c| w.food_at(w.neighbor(c.position, c.facing.left()))),
@@ -33,6 +35,11 @@ const TABLE: [(Sense, &str, Read); 9] = [
     // The same for the second kind of food. Always 0 if there is none.
     (Sense::FoodBHere, "food_b_here", |w, c| w.food_b_at(c.position)),
     (Sense::SmellB, "smell_b", |w, c| w.config().world.smell.sensed(w.smell_b_at(c.position))),
+    (Sense::CreatureAhead, "creature_ahead", |w, c| f64::from(u8::from(w.creature_ahead(c).is_some()))),
+    // The smell of other creatures, from 0 to nearly 1. A creature doesn't smell itself.
+    (Sense::CreatureSmell, "creature_smell", |w, c| {
+        w.config().world.smell.sensed_creatures(w.creature_smell_at(c.position) - 1.0)
+    }),
 ];
 
 impl Sense {

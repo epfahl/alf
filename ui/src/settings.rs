@@ -3,8 +3,9 @@
 
 use crate::colors;
 use alf_core::{
-    Action, Config, EnergyChange, FatigueConfig, FertilityConfig, FoodBConfig, LargeMutationConfig,
-    LearningConfig, LearningDirection, LifespanConfig, RunFile, Sense, TradeConfig, WearConfig,
+    Action, AttackConfig, Config, EnergyChange, FatigueConfig, FertilityConfig, FoodBConfig,
+    LargeMutationConfig, LearningConfig, LearningDirection, LifespanConfig, RunFile, Sense, TradeConfig,
+    WearConfig,
 };
 use eframe::egui::{
     self, Button, CollapsingHeader, DragValue, Grid, RichText, ScrollArea, Slider, SliderClamping, Ui,
@@ -37,6 +38,7 @@ struct Parked {
     food_b: FoodBConfig,
     trade: TradeConfig,
     lifespan: LifespanConfig,
+    attack: AttackConfig,
     fatigue: FatigueConfig,
     large: LargeMutationConfig,
     input_to_hidden: f64,
@@ -54,6 +56,7 @@ impl Settings {
             food_b: FoodBConfig::default(),
             trade: TradeConfig::default(),
             lifespan: LifespanConfig::default(),
+            attack: AttackConfig::default(),
             fatigue: FatigueConfig::default(),
             large: LargeMutationConfig::default(),
             input_to_hidden: 1.0,
@@ -244,6 +247,10 @@ impl Settings {
             let meaning = "The smell that creatures sense as 0.5, halfway to the strongest. Lower makes them \
                 more sensitive to faint smells, and less able to tell strong ones apart.";
             number(ui, "Half strength", meaning, &mut w.smell.half, w0.smell.half, 0.1..=20.0, true);
+            let meaning = "The same for the smell of other creatures. A creature adds as much smell as a piece \
+                of food, and doesn't smell itself.";
+            let (half, d) = (&mut w.smell.creature_half, w0.smell.creature_half);
+            number(ui, "Creatures: half strength", meaning, half, d, 0.1..=20.0, true);
         });
 
         section(ui, "Old age", draft.lifespan != defaults.lifespan, true, |ui| {
@@ -264,6 +271,28 @@ impl Settings {
                 let meaning = "At 1 the chance of dying is the same at every age. Above 1 it rises with age, and \
                     higher values bring lifespans closer together.";
                 number(ui, "Shape", meaning, &mut l.shape, default.shape, 0.5..=10.0, false);
+            }
+        });
+
+        section(ui, "Eating each other", draft.attack != defaults.attack, false, |ui| {
+            let meaning = "A creature that tries to eat where there is no food attacks the creature ahead of \
+                it. If the attack succeeds, the victim dies. Creatures can only sense each other if they have \
+                the senses for it, under Starting networks.";
+            let on = switch(ui, "Attacks", meaning, &mut draft.attack, &mut parked.attack, &defaults.attack);
+            if let Some(a) = on {
+                let default = AttackConfig::default();
+                let meaning =
+                    "Energy an attack costs, whether or not it succeeds, on top of the cost of eating.";
+                number(ui, "Cost of an attack", meaning, &mut a.cost, default.cost, 0.0..=50.0, false);
+                let meaning = "The share of the victim's energy that the attacker gains. The rest is lost.";
+                number(ui, "Share gained", meaning, &mut a.gain, default.gain, 0.0..=1.0, false);
+                let meaning = "How much more energy than its victim an attacker needs to succeed half of the \
+                    time.";
+                let (lead, d) = (&mut a.advantage, default.advantage);
+                number(ui, "Lead needed", meaning, lead, d, -100.0..=200.0, false);
+                let meaning = "How gradually the chance of success rises with the attacker's lead, in energy. \
+                    Lower makes the outcome more certain.";
+                number(ui, "Softness", meaning, &mut a.softness, default.softness, 1.0..=100.0, true);
             }
         });
 

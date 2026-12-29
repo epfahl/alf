@@ -60,6 +60,23 @@ With `world.food_b` set, there is a second kind of food, B, next to the first, A
 - With `trade` set, the two kinds trade energies in half of the squares: A gives what B gives elsewhere, and B what A gives. If B is toxic elsewhere, then in these regions A is. They are where a random field like that of the fertile ground, drawn separately, is above its median. Its correlation length is 16 by default, which puts borders about 50 squares apart. Creatures can't sense which region they are in.
 - The inputs `food_b_here` and `smell_b` sense it. `food_here`, `smell`, and the sensors for squares nearby sense only A.
 
+### Creatures that eat each other (optional, off by default)
+With `attack` set, eating does something else where there is no food: a creature that tries to eat on a square without food attacks the creature on the square ahead of it, if there is one. There is no separate action or species. Any creature can attack any other, relatives included.
+
+- An attack succeeds with probability `1 / (1 + exp(-(A - V - advantage) / softness))`, where `A` and `V` are the energies of the attacker and the victim, `advantage` is 50, and `softness` is 15. This is the Elo formula for the chance to win a game, with energy as the rating and a handicap for the attacker.
+- If it succeeds, the victim dies. The attacker gains two thirds (`gain`) of the energy the victim had, and the rest is lost. If it fails, nothing happens to the victim.
+- An attack costs 5 energy (`cost`) either way, on top of the usual 0.5 for trying to eat. It adds no extra fatigue.
+- A victim that hasn't acted yet in this tick no longer does. Its square stays taken until the dead are removed.
+
+| Attacker's energy | Victim's energy | Chance of success |
+|---|---|---|
+| 45 | 45 | 3% |
+| 100 | 70 | 21% |
+| 100 | 50 | 50% |
+| 100 | 40 | 66% |
+
+Two inputs sense other creatures. `creature_ahead` is 1 if there is one on the square ahead. `creature_smell` works like the smell of food: each creature adds `1 / (1 + r^2)`, a creature doesn't smell itself, and the smell sensed as 0.5 is 1 (`creature_half`). Neither says who is a relative or how much energy another creature has.
+
 ### Inputs (4)
 1. Food on this square (0 or 1)
 2. Own energy / 100 (usually between 0 and 1, but not capped)
@@ -192,7 +209,7 @@ Learning during life. By default, weights and biases are still fixed from birth 
 
 ## What to record
 - Per tick: number of creatures, amount of food of each kind, births, splits, deaths, total energy by cause, and actions that failed because the creature was too tired. A split ends one creature and starts two; it counts as two births and no death.
-- Per creature: parent, birth tick, the tick it ended and whether it starved, died of age, or split, genome.
+- Per creature: parent, birth tick, the tick it ended and whether it starved, died of age, was eaten, or split, genome.
 - Action counts, split by what the creature sensed: how often creatures eat with and without food on their square, and how often they move forward with and without food ahead.
 - For a sample of creatures every so often: the shortest path from each input to each action, and the number of neurons and connections.
 - A random seed for each run, so that any run can be repeated exactly. All randomness, including random orderings, comes from this seed. Never loop over a standard Rust `HashMap` or `HashSet`, whose order varies between runs; use ordered collections.

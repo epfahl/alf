@@ -340,7 +340,7 @@ fn smell_adds_up_over_the_food_in_range() {
             assert!((world.smell_at(here) - expected).abs() < 0.01, "{} {expected}", world.smell_at(here));
         }
     }
-    let smell = SmellConfig { range: 10.0, half: 4.0 };
+    let smell = SmellConfig { range: 10.0, half: 4.0, ..Default::default() };
     assert_eq!([0.0, 4.0, 12.0].map(|s| smell.sensed(s)), [0.0, 0.5, 0.75]);
 }
 
@@ -536,4 +536,109 @@ fn learned_weights_are_passed_on_only_if_asked() {
         let same = split.iter().filter(|c| c.genome == genomes[c.ancestor as usize]).count();
         assert_eq!(same, if pass_on { 0 } else { split.len() });
     }
+}
+
+/// Two creatures side by side in a world without food. The first faces the second, and always tries
+/// to eat. The second always waits.
+fn attacker_and_victim(attack: Option<AttackConfig>) -> World {
+    let mut config = small(0);
+    config.world.width = 2;
+    config.world.height = 2;
+    config.world.fertility = None;
+    config.world.food_growth = 0.0;
+    config.lifespan = None;
+    config.attack = attack;
+    config.validate().unwrap();
+    for seed in 0.. {
+        let genomes = vec![single_minded(Some(Action::Eat)), single_minded(None)];
+        let world = World::with_genomes(config.clone(), seed, genomes);
+        let [first, second] = world.creatures() else { panic!("two creatures") };
+        if world.neighbor(first.position, first.facing) == second.position {
+            return world;
+        }
+    }
+    unreachable!()
+}
+
+#[test]
+fn a_successful_attack_kills_and_feeds() {
+    let sure = AttackConfig { advantage: -1e6, ..Default::default() };
+    let mut world = attacker_and_victim(Some(sure));
+    world.step();
+    let stats = world.stats();
+    assert_eq!((stats.attacks, stats.eaten, stats.deaths, stats.creatures), (1, 1, 1, 1));
+    // 50 at first, 1 for the tick and the try, 5 for the attack, and two thirds of the victim's 50.
+    // The victim may have paid nothing yet.
+    assert!((world.creatures()[0].energy() - (44.0 + 100.0 / 3.0)).abs() < 1e-9);
+    assert_eq!(stats.energy_changes.get(Cause::Eaten), -50.0);
+    assert_eq!(stats.energy_changes.get(Cause::Death), 0.0);
+    assert_eq!(stats.actions.creature_ahead.get(Action::Eat), 1);
+    let ended = world.take_ended();
+    assert_eq!((ended.len(), ended[0].end), (1, Some(End::Eaten)));
+    assert_eq!(world.squares().iter().filter(|s| s.creature.is_some()).count(), 1);
+}
+
+#[test]
+fn a_failed_attack_costs_only_the_attacker() {
+    let hopeless = AttackConfig { advantage: 1e6, ..Default::default() };
+    let mut world = attacker_and_victim(Some(hopeless));
+    world.step();
+    assert_eq!((world.stats().attacks, world.stats().eaten), (1, 0));
+    assert_eq!([0, 1].map(|i| world.creatures()[i].energy()), [44.0, 49.5]);
+
+    let mut world = attacker_and_victim(None);
+    world.step();
+    assert_eq!(world.stats().attacks, 0);
+    assert_eq!([0, 1].map(|i| world.creatures()[i].energy()), [49.0, 49.5]);
+}
+
+#[test]
+fn chance_of_an_attack_depends_on_the_lead_in_energy() {
+    let attack = AttackConfig::default();
+    assert_eq!(attack.chance(100.0, 50.0), 0.5);
+    let chances =
+        [(45.0, 45.0), (100.0, 70.0), (100.0, 40.0), (40.0, 100.0)].map(|(a, v)| attack.chance(a, v));
+    for (chance, expected) in chances.iter().zip([0.034, 0.209, 0.661, 0.001]) {
+        assert!((chance - expected).abs() < 1e-3, "{chances:?}");
+    }
+}
+
+#[test]
+fn a_world_with_attacks_stays_consistent() {
+    let mut config = Config { attack: Some(AttackConfig::default()), ..Default::default() };
+    config.network.inputs.extend([Sense::CreatureAhead, Sense::CreatureSmell]);
+    config.validate().unwrap();
+    let run = |check: bool| {
+        let mut world = World::new(config.clone(), 3);
+        let (mut eaten, mut energy) = (0, world.stats().energy);
+        for tick in 0..1000 {
+            world.step();
+            let stats = world.stats();
+            eaten += stats.eaten;
+            energy += stats.energy_changes.total();
+            assert!((stats.energy - energy).abs() < 1e-6);
+            assert!(stats.eaten <= stats.attacks);
+            for (i, c) in world.creatures().iter().enumerate() {
+                assert_eq!(world.squares()[c.position].creature, Some(i));
+            }
+            let occupied = world.squares().iter().filter(|s| s.creature.is_some()).count();
+            assert_eq!(occupied, world.creatures().len());
+            if check && tick % 250 == 0 {
+                let along = |p: usize, q: usize| p.abs_diff(q).min(100 - p.abs_diff(q)) as f64;
+                let r2 = |p, q| {
+                    let (a, b) = (world.coordinates(p), world.coordinates(q));
+                    along(a.0, b.0).powi(2) + along(a.1, b.1).powi(2)
+                };
+                for here in (0..10_000).step_by(97) {
+                    let near = world.creatures().iter().map(|c| r2(here, c.position)).filter(|&r| r <= 100.0);
+                    let expected: f64 = near.map(|r| 1.0 / (1.0 + r)).sum();
+                    assert!((world.creature_smell_at(here) - expected).abs() < 0.01);
+                }
+            }
+        }
+        (eaten, world.creatures().len(), world.stats().clone())
+    };
+    let first = run(true);
+    assert!(first.0 > 0 && first.1 > 0, "{} {}", first.0, first.1);
+    assert!(first == run(false));
 }

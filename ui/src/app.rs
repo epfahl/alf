@@ -237,6 +237,10 @@ impl App {
             if self.playback.is_extinct() {
                 ui.strong("Died out");
             }
+            if self.playback.world().config().attack.is_some() {
+                ui.weak(format!("{} eaten", grouped(self.playback.eaten as f64)))
+                    .on_hover_text("Creatures eaten by others since the start");
+            }
             ui.separator();
             ui.label("Color by");
             ui.selectable_value(&mut self.color_by, ColorBy::Energy, "Energy");
@@ -719,6 +723,21 @@ mod tests {
         h.state_mut().color_by = ColorBy::Energy;
         h.run();
         screenshot(&mut h, "definitions");
+    }
+
+    #[test]
+    fn eaten_creatures_are_counted() {
+        let config = Config { attack: Some(alf_core::AttackConfig::default()), ..Default::default() };
+        let source = Source { config, seed: 4, origin: None };
+        let mut h = Harness::builder()
+            .with_size([1280.0, 900.0])
+            .with_max_steps(2000)
+            .wgpu()
+            .build_eframe(|cc| App::new(cc, source, Some(300)));
+        h.run();
+        assert!(h.state().playback.eaten > 0);
+        h.get_by_label_contains(" eaten");
+        screenshot(&mut h, "attacks");
     }
 
     #[test]

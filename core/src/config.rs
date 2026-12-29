@@ -18,6 +18,8 @@ pub struct Config {
     /// Death from old age. On by default. With `"lifespan": null` in JSON, creatures only
     /// die by starving.
     pub lifespan: Option<LifespanConfig>,
+    /// Creatures that eat each other. Off by default.
+    pub attack: Option<AttackConfig>,
 }
 
 /// Everything needed to repeat a run.
@@ -81,14 +83,17 @@ pub struct TradeConfig {
     pub correlation_length: f64,
 }
 
-/// Each piece of food adds `1 / (1 + r^2)` to the smell at distance `r`.
+/// Each piece of food adds `1 / (1 + r^2)` to the smell at distance `r`. Creatures smell in the
+/// same way, separately from food.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SmellConfig {
     /// Food farther away than this, in squares, can't be smelled.
     pub range: f64,
-    /// The smell that is sensed as 0.5.
+    /// The smell of food that is sensed as 0.5.
     pub half: f64,
+    /// The smell of other creatures that is sensed as 0.5.
+    pub creature_half: f64,
 }
 
 impl SmellConfig {
@@ -96,11 +101,16 @@ impl SmellConfig {
     pub fn sensed(&self, smell: f64) -> f64 {
         smell / (smell + self.half)
     }
+
+    /// The same for the smell of other creatures.
+    pub fn sensed_creatures(&self, smell: f64) -> f64 {
+        smell / (smell + self.creature_half)
+    }
 }
 
 impl Default for SmellConfig {
     fn default() -> Self {
-        Self { range: 10.0, half: 4.0 }
+        Self { range: 10.0, half: 4.0, creature_half: 1.0 }
     }
 }
 
@@ -282,6 +292,38 @@ pub struct FatigueConfig {
     pub exhausted_recovery: f64,
 }
 
+/// A creature that tries to eat on a square without food attacks the creature ahead of it, if there
+/// is one. If the attack succeeds, the victim dies. Creatures aren't told who is a relative, or how
+/// much energy the other has.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct AttackConfig {
+    /// Energy an attack costs, whether or not it succeeds, on top of the cost of trying to eat. It
+    /// doesn't add fatigue.
+    pub cost: f64,
+    /// The share of the victim's energy that the attacker gains. The rest is lost.
+    pub gain: f64,
+    /// How much more energy than the victim an attacker needs to succeed half of the time.
+    pub advantage: f64,
+    /// How gradually the chance of success rises with the attacker's lead, in energy. The odds grow
+    /// by a factor of 2.7 for each step of this size.
+    pub softness: f64,
+}
+
+impl AttackConfig {
+    /// Chance that an attack succeeds, given the energy of both. This is the Elo formula for the
+    /// chance to win a game, with energy as the rating and a handicap for the attacker.
+    pub fn chance(&self, attacker: f64, victim: f64) -> f64 {
+        1.0 / (1.0 + (-(attacker - victim - self.advantage) / self.softness).exp())
+    }
+}
+
+impl Default for AttackConfig {
+    fn default() -> Self {
+        Self { cost: 5.0, gain: 2.0 / 3.0, advantage: 50.0, softness: 15.0 }
+    }
+}
+
 /// Weibull lifetimes: a creature that never starves or splits lives to at least age `a`
 /// with probability `exp(-(a / scale)^shape)`. Age counts from the split that made it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -325,6 +367,7 @@ impl Default for Config {
             fatigue: Some(FatigueConfig::default()),
             learning: None,
             lifespan: Some(LifespanConfig::default()),
+            attack: None,
         }
     }
 }
@@ -492,8 +535,10 @@ impl Config {
                 "wear.per_meal must be 0 to 1, and wear.recovery_ticks must be above 0",
             ),
             (
-                self.world.smell.range >= 0.0 && self.world.smell.half > 0.0,
-                "smell.range must not be negative, and smell.half must be above 0",
+                self.world.smell.range >= 0.0
+                    && self.world.smell.half > 0.0
+                    && self.world.smell.creature_half > 0.0,
+                "smell.range must not be negative, and smell.half and smell.creature_half must be above 0",
             ),
             (is_chance(self.mutation.connection_redraw), "mutation.connection_redraw must be 0 to 1"),
             (self.network.input_to_hidden.is_none_or(is_chance), "network.input_to_hidden must be 0 to 1"),
@@ -544,6 +589,11 @@ impl Config {
             (
                 self.lifespan.as_ref().is_none_or(|l| l.scale > 0.0 && l.shape > 0.0),
                 "lifespan.scale and lifespan.shape must be above 0",
+            ),
+            (
+                self.attack.as_ref().is_none_or(|a| a.cost >= 0.0 && is_chance(a.gain) && a.softness > 0.0),
+                "attack.cost must not be negative, attack.gain must be 0 to 1, and attack.softness must \
+                 be above 0",
             ),
         ];
         match rules.iter().find(|(ok, _)| !ok) {
