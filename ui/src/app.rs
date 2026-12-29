@@ -181,6 +181,14 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             ui.toggle_value(&mut self.settings_open, "Settings")
                 .on_hover_text("Change anything about the world");
+            if self.settings.draft != *self.playback.world().config() {
+                let meaning = "The settings have changed, but this world still runs with the old ones. Click to \
+                    restart it with the new ones.";
+                let text = RichText::new("Apply changes").color(colors::NEGATIVE);
+                if ui.button(text).on_hover_text(meaning).clicked() {
+                    self.restart();
+                }
+            }
             ui.separator();
             ui.add_enabled_ui(self.target.is_none(), |ui| {
                 let label = if self.playing { "Pause" } else { "Play" };
@@ -618,6 +626,55 @@ mod tests {
         h.get_by_label("Reset all").click();
         h.run();
         assert_eq!(h.state().settings.draft, Config::default());
+    }
+
+    /// Types a value into the settings.
+    fn enter(h: &mut Harness<'_, App>, name: &str, value: &str) {
+        h.get_by_role_and_label(Role::SpinButton, name).click();
+        h.run();
+        h.key_press_modifiers(egui::Modifiers::COMMAND, Key::A);
+        h.event(egui::Event::Text(value.into()));
+        h.run();
+        h.key_press(Key::Enter);
+        h.run();
+    }
+
+    #[test]
+    fn changed_networks_reach_the_creatures() {
+        let mut h = harness(None);
+        h.set_size([1280.0, 2200.0].into());
+        h.get_by_label("Settings").click();
+        h.run();
+        h.get_by_label("Starting networks").click();
+        h.run();
+        enter(&mut h, "Hidden neurons", "5");
+        enter(&mut h, "Action: signal", "1");
+        // Visible without the settings, too.
+        h.get_by_label("Settings").click();
+        h.run();
+        screenshot(&mut h, "not-applied");
+        h.get_by_label("Apply changes").click();
+        h.run();
+        assert!(h.query_by_label("Apply changes").is_none());
+        let world = h.state().playback.world();
+        let creature = &world.creatures()[0];
+        let hidden = creature.genome.neurons.iter().filter(|n| n.action.is_none()).count();
+        let signals = creature.genome.neurons.iter().any(|n| n.action == Some(alf_core::Action::Signal));
+        assert_eq!((hidden, signals), (5, true));
+
+        // The switch and the neuron go together.
+        h.get_by_label("Settings").click();
+        h.run();
+        h.get_by_label("Signals (changed)").click();
+        h.run();
+        for on in [false, true] {
+            h.get_by_role_and_label(Role::CheckBox, "Smell by choice").click();
+            h.run();
+            let draft = &h.state().settings.draft;
+            assert_eq!(draft.signal.is_some(), on);
+            assert_eq!(draft.network.outputs.contains(&alf_core::Action::Signal), on);
+            assert_eq!(draft.validate(), Ok(()));
+        }
     }
 
     #[test]

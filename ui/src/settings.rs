@@ -306,8 +306,9 @@ impl Settings {
 
         section(ui, "Signals", draft.signal != defaults.signal, false, |ui| {
             let meaning = "On: a creature smells only while its signal neuron fires, which doesn't keep it from \
-                moving or eating. Off: creatures always smell. To signal and to sense signals, creatures need \
-                \"Action: signal\" and \"Sense: creature smell\", under Starting networks.";
+                moving or eating. Off: creatures always smell. This also adds or removes \"Action: signal\" \
+                under Starting networks. To sense signals, creatures need \"Sense: creature smell\" there.";
+            let before = draft.signal.is_some();
             let on = switch(
                 ui,
                 "Smell by choice",
@@ -316,6 +317,13 @@ impl Settings {
                 &mut parked.signal,
                 &defaults.signal,
             );
+            // The neuron has no effect without the switch, and the switch needs a neuron.
+            let outputs = &mut draft.network.outputs;
+            if on.is_some() && !before && !outputs.contains(&Action::Signal) {
+                outputs.push(Action::Signal);
+            } else if on.is_none() && before {
+                outputs.retain(|&a| a != Action::Signal);
+            }
             if let Some(s) = on {
                 let default = SignalConfig::default();
                 let meaning = "Energy for each tick of signaling, on top of the cost of the other action.";
@@ -456,10 +464,14 @@ impl Settings {
                 copies(ui, &label, meaning, &mut n.inputs, &n0.inputs, sense, Sense::all());
             }
             let meaning = "How many output neurons vote for this. The action with the most votes is taken. \
-                Signaling doesn't compete with the others, and needs Signals to be on.";
+                Signaling doesn't compete with the others, and adding it turns on \"Smell by choice\".";
+            let signaled = n.outputs.contains(&Action::Signal);
             for action in Action::all() {
                 let label = format!("Action: {}", action.name().replace('_', " "));
                 copies(ui, &label, meaning, &mut n.outputs, &n0.outputs, action, Action::all());
+            }
+            if !signaled && n.outputs.contains(&Action::Signal) && draft.signal.is_none() {
+                draft.signal = Some(parked.signal.clone());
             }
         });
     }
