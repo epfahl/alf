@@ -157,12 +157,16 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 - **A call must tell others something they can't sense themselves.** Today food can be smelled up to 10 squares away, as far as a creature can, and a piece feeds one creature. So calling about food would add little and cost the caller. See #31.
 - **Senders may learn to keep quiet.** [Mitri, Floreano, and Keller (2009)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2747196) evolved simulated robots without hidden neurons that could give off light with no fixed meaning. Because robots gathered at food, even random light came to show where food was, and others were drawn to it. Robots then evolved to give off less light near food: in the end 61.5% never did there. The robots in a group were not related, and food got crowded.
 
-**A first version** (proposed 2026-12-29, not decided):
+- **Channon's Geb (2006) worked much like this.** It is a grid world of at most 400 creatures with neural networks, and without food. The only thing a creature senses is the network outputs of others nearby, weaker with distance. Some outputs cause actions, and others do nothing except be sensed. In every run, the first kind of creature to take over turned in circles while fighting and mating. In the example shown, they kept each other active through outputs that cause no action. Then "rebels" arose that sensed those same outputs, turned toward the senders, and attacked them. So a signal that helps its senders can also give them away.
 
-- One more output neuron, which doesn't compete with the actions. When it fires, the creature gives off a signal for that tick, at a small energy cost. The signal spreads like a smell. We give it no meaning.
-- One more sense: the strength of the signals of others.
-- Networks start random, as always. Compare worlds where the signal can be sensed with worlds where it is given off and paid for, but can't be sensed.
-- **It counts as used** if creatures lose contests to copies of themselves that can hear, once they are made deaf. That says more than whether they signal.
+**A first version** (revised 2026-12-29, proposed, not decided): smell is the sense, and signaling is the action that makes it.
+
+- **Sending:** one more output neuron. On each tick that it fires, the creature gives off its smell, at a small energy cost. On other ticks it has none, so it can hide. It replaces the constant smell of creatures.
+- **Not in the vote:** the neuron acts alongside turning, moving, and eating. If it competed with them, a creature would have to stop eating to call others to food.
+- **Sensing:** `creature_smell`, which exists. No new sense.
+- **No meaning is given.** Connections from "food here", energy, or the smell of others to this neuron would give it one, and they are for evolution to find. Wiring some by hand shows whether a behavior could pay, though it must then be tested among evolved creatures (F43).
+- **To tell whether signals matter,** take evolved creatures and make copies that can't smell others, and other copies that never signal. Then see whether either loses to the originals.
+- **Worlds:** with ordinary food, with large finds (#31), and with attacks that pay (`advantage` 0), where signaling could draw attackers.
 - **To avoid endless tuning,** decide the settings and the number of experiments beforehand, and move on if nothing comes of them.
 
 `SPEC.md` lists signaling as a later layer.
@@ -509,3 +513,15 @@ Now and then, let a small spot fill with food, enough for many meals, such as a 
 - **A source made by the creatures themselves** would be the dead (#18), though one body holds only a few meals.
 
 **Why this fits** [Taylor (2015)](https://arxiv.org/abs/1507.07403), see #14. He says that evolution keeps going only if what pays keeps changing, because of other evolving creatures, because creatures change their surroundings, or because they move to new places. Here what pays would depend on what the others do.
+
+## 32. Measuring whether evolution keeps going
+
+Status: open | Created: 2026-12-29
+
+We test for single behaviors that we think of beforehand. A general measure would show whether anything new and useful still appears, even if we can't name it. Bedau and Packard proposed one, and Channon (2006) improved it and applied it to Geb (#11).
+
+- **The idea.** Pick a kind of inherited part, such as a connection between a given sender and receiver with a given sign. Count how long each part stays in use. Parts that help should last longer than chance allows, and new ones should keep reaching that point.
+- **What chance allows** comes from a second population, the shadow. It has the same births, deaths, and mutations as the real one, but who dies and who splits is picked at random. Channon resets the shadow to the real population every 1,000 steps, so that the two stay comparable.
+- **What it needs.** With a fixed set of neurons, only so many different connections are possible, so novelty must run out. The measure becomes interesting once networks can grow (#17).
+- **What it doesn't show.** It says that useful parts keep appearing, not what they do. Channon names this as Geb's main weakness: later creatures were too complex to understand. Whether passing the test proves open-ended evolution is a matter of debate, and he is careful about it himself.
+- **Length of runs.** Channon's first reported run took 6 million steps, with over 580 million births. A run of 100,000 ticks here has roughly 400,000 (an estimate: about 200 creatures that each last about 55 ticks). At today's speed, 6 million ticks of a default world would take several minutes on one core, so much longer runs are possible.
