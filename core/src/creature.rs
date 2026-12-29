@@ -5,6 +5,7 @@ use serde::Serialize;
 
 pub type CreatureId = u64;
 
+#[derive(Clone)]
 pub struct Creature {
     pub id: CreatureId,
     pub parent: Option<CreatureId>,

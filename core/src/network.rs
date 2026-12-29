@@ -3,6 +3,7 @@
 use crate::{ACTION_COUNT, Action, Genome, NodeId, Rng};
 use rand::RngExt;
 
+#[derive(Clone)]
 struct Incoming {
     /// Position of the sender in `Network::values`.
     from: usize,
@@ -17,6 +18,7 @@ struct Incoming {
     usual: f64,
 }
 
+#[derive(Clone)]
 struct Neuron {
     action: Option<Action>,
     /// The bias now. It equals the bias at birth unless biases learn.
@@ -29,6 +31,7 @@ struct Neuron {
     incoming: Vec<Incoming>,
 }
 
+#[derive(Clone)]
 pub struct Network {
     neurons: Vec<Neuron>,
     /// This tick's inputs, then each neuron's output from the previous tick.

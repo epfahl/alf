@@ -13,6 +13,7 @@ pub enum Food {
 }
 
 /// What the ground keeps for one kind of food.
+#[derive(Clone)]
 struct Kind {
     /// Energy gained by eating a piece, where the kinds don't trade energies.
     energy: f64,
@@ -20,10 +21,13 @@ struct Kind {
     growth: f64,
     /// Growth rate of each square relative to that average. Empty if all are the same.
     fertility: Vec<f64>,
+    /// The highest of those rates.
+    most_fertile: f64,
     smell: SmellMap,
     pieces: usize,
 }
 
+#[derive(Clone)]
 pub struct Ground {
     grid: Grid,
     /// Chance per tick that a piece of food disappears.
@@ -41,12 +45,16 @@ pub struct Ground {
 impl Ground {
     /// Fresh ground with its food at the start.
     pub(crate) fn new(config: &WorldConfig, energy: &EnergyConfig, grid: Grid, rng: &mut Rng) -> Self {
-        let kind = |energy, growth, rng: &mut Rng| Kind {
-            energy,
-            growth,
-            fertility: config.fertility.as_ref().map_or(Vec::new(), |f| fertility::map(f, grid, rng)),
-            smell: SmellMap::new(&config.smell, grid),
-            pieces: 0,
+        let kind = |energy, growth, rng: &mut Rng| {
+            let fertility = config.fertility.as_ref().map_or(Vec::new(), |f| fertility::map(f, grid, rng));
+            Kind {
+                energy,
+                growth,
+                most_fertile: fertility.iter().copied().reduce(f64::max).unwrap_or(1.0),
+                fertility,
+                smell: SmellMap::new(&config.smell, grid),
+                pieces: 0,
+            }
         };
         let mut kinds = vec![kind(energy.food, config.food_growth, rng)];
         kinds.extend(config.food_b.as_ref().map(|b| kind(b.energy, b.growth, rng)));
@@ -174,8 +182,7 @@ impl Ground {
         }
         // Try every square at the rate of the most fertile when fresh, and reject to match
         // its own.
-        let most = kind.fertility.iter().copied().reduce(f64::max).unwrap_or(1.0);
-        let highest = (kind.growth * most).min(1.0);
+        let highest = (kind.growth * kind.most_fertile).min(1.0);
         for position in pick_squares(highest, self.grid.size(), rng) {
             let chance = self.growth_at(position, food) / highest;
             if rng.random::<f64>() < chance {

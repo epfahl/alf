@@ -10,6 +10,7 @@ use crate::{
 };
 use rand::{RngExt, SeedableRng, seq::SliceRandom};
 
+#[derive(Clone)]
 pub struct World {
     config: Config,
     rng: Rng,
