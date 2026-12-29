@@ -434,3 +434,16 @@ The world of F39 and F40, with an `advantage` between 0 and 25. `advantage` is h
 - **F39's statement on rich and poor creatures was checked,** because its measurement left out creatures that split in the same tick. Measured correctly, rich and poor creatures still attacked about equally often with an `advantage` of 0: 30% and 31% after 30,000 ticks of mutation, and 47% and 47% with learning.
 
 **Evidence:** strong that this behavior can evolve, since the wiring for it was common in all three populations, and strong that it seldom does. It was not the lack of paying steps alone that kept evolution from finding it, as F40 suggested. What does is not known. One candidate is that weak tendencies to attack, from which evolution starts, don't pay.
+
+## F42. Weak tendencies to attack pay for rare hand-wired creatures
+
+Status: holds | Date: 2026-12-29 | Source: `experiments/weak-attackers`, at `1a8c964`
+
+10 creatures that attack a creature ahead some of the time, whatever their energy, started among 190 that never attack. All were wired by hand, in the world of F39 to F41, without mutation. Shares are averages over 200 worlds after 5,000 ticks, and start at 5%. The standard error is at most 3 percentage points.
+
+- **With an `advantage` of 15,** the descendants of creatures that attack 6% of the time made up 16% of the population. Those of creatures that attack 32% of the time made up 42%, and those of creatures that always attack 35%.
+- **With an `advantage` of 0, 5, and 10,** the descendants of creatures that attack 6% of the time made up 54%, 40%, and 29%.
+- **With an `advantage` of 20,** creatures that attack 57% of the time or more nearly always died out, and those that attack 6% ended at 8%.
+- **By chance alone,** 10 creatures that never attack also ended at 5%, and were gone in 139 of 200 worlds.
+
+**Evidence:** strong that there is no gap to jump over with an `advantage` of 15 or less. This rules out the candidate named in F41, that weak tendencies to attack don't pay, at least among hand-wired creatures. Why evolved populations hardly attack with an `advantage` of 15 is still not known.

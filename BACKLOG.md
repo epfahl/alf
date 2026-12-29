@@ -85,9 +85,8 @@ The old `boids` simulations made flocks from three local rules: don't crowd, fac
 
 **Built (2026-12-28):** creatures can eat each other (`attack` in the configuration), and sense each other with `creature_ahead` and `creature_smell`. They come to attack on purpose if `advantage` is 0 (F39). Still open:
 
-- Why does evolution so rarely find attacking only when rich (3 of 395 populations), even where each step towards it pays (F41)? Two tests could tell:
-    - Hand-wire creatures that attack 5%, 10%, 25%, or 50% of the time, and see whether small tendencies to attack pay when rare. If they don't, evolution has to jump over a gap.
-    - Start from evolved populations that always attack, with an `advantage` of 10 or 15, and see how often the connection from energy spreads. That tests the second step alone.
+- Why do creatures hardly evolve to attack with an `advantage` of 15, although even weak tendencies to attack pay for hand-wired creatures (F41, F42)? Take evolved creatures that don't attack, add a connection from "creature ahead" to a neuron for eating in 10 of them, and put those among 190 unchanged ones. If the 10 gain, mutation supplies or keeps such connections too rarely. If they don't, attacking pays less among evolved creatures than among hand-wired ones.
+- How easily does the second step evolve, from always attacking to attacking only when rich (3 of 395 populations, F41)? Start from evolved populations that always attack, with an `advantage` of 10 or 15, and see how often the connection from energy spreads.
 - Do potential victims come to keep away from others, or to flee?
 - Does grouping or spreading out emerge once others are dangerous?
 - Offspring are easy victims for richer neighbors. Safer places to split, or parents that protect them, would need more from the world.
