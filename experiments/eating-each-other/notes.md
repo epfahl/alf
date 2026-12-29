@@ -59,7 +59,7 @@ With leads of 50 and 25 there was no clear difference in either world.
 ## What it shows
 
 - **Creatures came to attack on purpose, but only where no lead was needed.** The rules didn't tell them to. With leads of 25 or 50, an attack lost energy on average, and creatures hardly ever tried.
-- **Attacks lowered the population, but didn't end it.** With no lead needed, there were about 20% to 30% fewer creatures than without attacks.
+- **Attacks lowered the population, but didn't end it.** With no lead needed, there were 17% to 28% fewer creatures than without attacks.
 - **Hidden neurons still didn't pay.** Creatures with 6 lost most contests against creatures with 0 in all eight cases (104 wins of 318). Attacking whatever is ahead takes one connection.
 - **Attacking gave a small advantage at best.** It was beyond chance in one case of four.
 
