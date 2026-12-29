@@ -1,15 +1,17 @@
-//! The window: controls, map, charts, and the selected creature.
+//! The window: the controls, and what is shown where. Other modules draw the parts.
 
 use crate::colors;
+use crate::inspector::{self, FAMILY_MEANING, legend_item};
 use crate::playback::Playback;
 use crate::settings::{Request, Settings};
-use crate::{grid, network_view};
-use alf_core::{Action, Config, Creature};
-use eframe::egui::{
-    self, Button, CentralPanel, Color32, DragValue, Key, Panel, ProgressBar, Response, RichText, ScrollArea,
-    Slider, Theme, Ui,
+use crate::{
+    charts::{self, grouped},
+    grid,
 };
-use egui_plot::{GridInput, GridMark, HoverPosition, Line, Plot};
+use alf_core::{Config, Creature, Food};
+use eframe::egui::{
+    self, Button, CentralPanel, DragValue, Key, Panel, ProgressBar, RichText, ScrollArea, Slider, Theme, Ui,
+};
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -257,7 +259,7 @@ impl App {
         };
         match self.color_by {
             ColorBy::Energy => {
-                let full = self.full_energy();
+                let full = colors::full_energy(&self.playback.world().config().splitting);
                 for part in [0.0, 0.33, 0.67, 1.0] {
                     let more = if part == 1.0 { "+" } else { "" };
                     row(colors::energy(part), format!("energy {:.0}{more}", part * full));
@@ -284,89 +286,21 @@ impl App {
         }
     }
 
-    /// The energy drawn in the lightest color: halfway up the splitting range, since
-    /// few creatures get past it.
-    fn full_energy(&self) -> f64 {
-        let splitting = &self.playback.world().config().splitting;
-        (splitting.never_at + splitting.always_at) / 2.0
-    }
-
     fn charts(&self, ui: &mut Ui) {
         let history = &self.playback.history;
         ui.add_space(4.0);
         ui.columns(2, |columns| {
-            chart(&mut columns[0], "Creatures", history.creatures(), colors::CREATURES_LINE);
+            charts::show(&mut columns[0], "Creatures", history.creatures(), colors::CREATURES_LINE);
             let two = self.playback.world().config().world.food_b.is_some();
-            chart(&mut columns[1], if two { "Food A" } else { "Food" }, history.food(), colors::FOOD_LINE);
+            charts::show(
+                &mut columns[1],
+                if two { "Food A" } else { "Food" },
+                history.food(),
+                colors::FOOD_LINE,
+            );
         });
         // Without this the panel shrinks back after being resized.
         ui.take_available_space();
-    }
-
-    /// The selected creature. The network takes whatever `height` the rest leaves.
-    fn inspector(&self, ui: &mut Ui, height: f32) {
-        // Clear of the scroll bar.
-        ui.set_max_width(ui.available_width() - 8.0);
-        let top = ui.cursor().top();
-        ui.add_space(4.0);
-        if let Some(note) = &self.playback.note {
-            ui.weak(note);
-        }
-        let Some(creature) = self.playback.selected() else {
-            ui.weak("Click a creature to see its network.");
-            return;
-        };
-        let families = &self.playback.families;
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(format!("Creature {}", creature.id)).strong().size(19.0));
-            if let Some(founder) = families.founder(creature.id) {
-                ui.add_space(8.0);
-                legend_item(ui, families.color(creature.id), &format!("family {founder}"))
-                    .on_hover_text(FAMILY_MEANING);
-            }
-        });
-        ui.add_space(4.0);
-        let world = self.playback.world();
-        let config = world.config();
-        let energy = (colors::energy(creature.energy() / self.full_energy()), config.splitting.always_at);
-        meter(ui, "Energy", creature.energy(), energy.1, energy.0, ENERGY_MEANING);
-        if let Some(fatigue) = &config.fatigue {
-            meter(ui, "Fatigue", creature.fatigue(), fatigue.max, colors::MUTED_TEXT, FATIGUE_MEANING);
-        }
-        ui.add_space(2.0);
-        let facts = facts(creature, world.tick());
-        show_facts(ui, &facts);
-        ui.add_space(4.0);
-        // Room for the legend and the heading of the definitions below it.
-        let left = height - (ui.cursor().top() - top) - 64.0;
-        network_view::show(ui, creature, left.clamp(260.0, 520.0));
-        ui.add_space(4.0);
-        ui.horizontal_wrapped(|ui| {
-            for (color, text) in [
-                (colors::POSITIVE, "weight +1"),
-                (colors::NEGATIVE, "weight -1"),
-                (colors::TEXT, "fired, or input is on"),
-            ] {
-                legend_item(ui, color, text);
-            }
-        });
-        let meanings = ui.collapsing("What these mean", |ui| {
-            let meters = [("Energy", ENERGY_MEANING), ("Fatigue", FATIGUE_MEANING)];
-            let facts = facts.iter().map(|f| (f.0, f.2));
-            let rest = [("Family", FAMILY_MEANING), ("Network", NETWORK_MEANING)];
-            for (name, meaning) in meters.into_iter().chain(facts).chain(rest) {
-                ui.label(RichText::new(name).strong());
-                ui.weak(meaning);
-            }
-        });
-        // They open below what is in view, so bring them up once they have unfolded.
-        let header = meanings.header_response;
-        let unfolding = header.id.with("unfolding");
-        if header.clicked() {
-            ui.data_mut(|d| d.insert_temp(unfolding, true));
-        } else if meanings.openness == 1.0 && ui.data_mut(|d| d.remove_temp::<bool>(unfolding)).is_some() {
-            ui.scroll_to_rect(header.rect, Some(egui::Align::TOP));
-        }
     }
 
     fn map(&mut self, ui: &mut Ui) {
@@ -381,7 +315,7 @@ impl App {
             });
             return;
         }
-        let full = self.full_energy();
+        let full = colors::full_energy(&self.playback.world().config().splitting);
         let world = self.playback.world();
         let color = |c: &Creature| match self.color_by {
             ColorBy::Energy => colors::energy(c.energy() / full),
@@ -392,10 +326,12 @@ impl App {
             format!("{}  energy {:.1}  family {family}", c.id, c.energy())
         };
         let ground = |position| match self.ground {
-            Ground::Fertility => colors::ground(world.fertility_at(position)),
-            Ground::Regions if world.traded_at(position) => colors::TRADED,
+            Ground::Fertility => colors::ground(world.ground().fertility_at(position, Food::A)),
+            Ground::Regions if world.ground().traded_at(position) => colors::TRADED,
             Ground::Regions => colors::MAP,
-            Ground::Smell => colors::smell(world.config().world.smell.sensed(world.smell_at(position))),
+            Ground::Smell => {
+                colors::smell(world.config().world.smell.sensed(world.ground().smell_at(position, Food::A)))
+            }
         };
         let selected = self.playback.selected().map(|c| c.id);
         if let Some(clicked) = grid::show(ui, world, selected, ground, color, describe) {
@@ -436,7 +372,9 @@ impl eframe::App for App {
                     return;
                 }
                 let height = ui.available_height();
-                ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.inspector(ui, height));
+                ScrollArea::vertical()
+                    .auto_shrink(false)
+                    .show(ui, |ui| inspector::show(ui, &self.playback, height));
             });
         });
         CentralPanel::default().show(ui, |ui| self.map(ui));
@@ -447,178 +385,6 @@ impl eframe::App for App {
 fn random_seed() -> u64 {
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
     u64::from(now.subsec_nanos()) / 1000 % 1_000_000
-}
-
-fn legend_item(ui: &mut Ui, color: Color32, text: &str) -> Response {
-    let (dot, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
-    // The outline keeps dark colors visible.
-    ui.painter().circle(
-        dot.center(),
-        5.0,
-        color,
-        egui::Stroke::new(1.0, colors::MUTED_TEXT.gamma_multiply(0.5)),
-    );
-    ui.label(RichText::new(text).color(colors::MUTED_TEXT))
-}
-
-const FAMILY_MEANING: &str = "A family is named by the number of the creature it descends from. In the \
-    legend, the number alive follows in brackets. Families start as the descendants of each starting \
-    creature. When only one family is left, every creature alive at that tick founds a new one, so that \
-    colors stay useful.";
-
-const ENERGY_MEANING: &str = "Stored food. At 0 or below the creature starves. A full bar means enough \
-    energy that it is certain to split if there is room.";
-
-const FATIGUE_MEANING: &str = "How tired it is. Actions add to it, and waiting lowers it. An action that \
-    would fill the bar past its end fails, and the creature must rest.";
-
-const NETWORK_MEANING: &str = "The latest tick: what it sensed on the left, which neurons fired, and the \
-    votes for each action on the right. A thick blue or orange outline means that a neuron connects to \
-    itself, with that weight. A thin ring around a neuron means that it adapts. A line is thicker for a larger weight. Point at a neuron to see its bias and only its own connections.";
-
-/// Name, value, and meaning.
-type Fact = (&'static str, String, &'static str);
-
-fn facts(creature: &Creature, tick: u64) -> [Fact; 5] {
-    let name = |action: Action| action.name().replace('_', " ");
-    let last_action = match creature.too_tired_for {
-        Some(action) => format!("wait (too tired to {})", name(action)),
-        None => name(creature.last_action),
-    };
-    [
-        (
-            "Last action",
-            last_action,
-            "What it did in the latest tick. A move into an occupied square, or an attempt to eat where \
-             there is no food, still counts.",
-        ),
-        (
-            "Age",
-            format!("{} ticks", grouped((tick - creature.birth_tick) as f64)),
-            "Ticks since the split that made it, or since the start.",
-        ),
-        (
-            "Generation",
-            creature.generation.to_string(),
-            "How many splits separate it from its ancestor. Starting creatures are generation 0.",
-        ),
-        (
-            "Parent",
-            creature.parent.map_or("none".into(), |id| id.to_string()),
-            "The number of the creature that split to make it. Creatures are numbered in order of birth, \
-             from 0. A split ends the parent, so it is never still alive.",
-        ),
-        ("Ancestor", creature.ancestor.to_string(), "The number of the starting creature it descends from."),
-    ]
-}
-
-/// The first fact on its own line, since it can be long, and the rest two to a line.
-fn show_facts(ui: &mut Ui, facts: &[Fact]) {
-    let show = |ui: &mut Ui, (name, value, meaning): &Fact| {
-        ui.horizontal(|ui| {
-            let size = egui::vec2(LABEL_WIDTH, ui.spacing().interact_size.y);
-            let label = egui::Label::new(RichText::new(*name).color(colors::MUTED_TEXT));
-            ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                ui.set_min_width(LABEL_WIDTH);
-                ui.add(label).on_hover_text(*meaning);
-            });
-            ui.strong(value).on_hover_text(*meaning);
-        });
-    };
-    ui.spacing_mut().item_spacing.y = 2.0;
-    show(ui, &facts[0]);
-    for pair in facts[1..].chunks(2) {
-        ui.columns(2, |columns| {
-            for (column, fact) in columns.iter_mut().zip(pair) {
-                show(column, fact);
-            }
-        });
-    }
-}
-
-const LABEL_WIDTH: f32 = 80.0;
-
-/// A name, a bar filled in proportion to `value / full`, and the value.
-fn meter(ui: &mut Ui, name: &str, value: f64, full: f64, color: Color32, meaning: &str) {
-    let row = ui.horizontal(|ui| {
-        let (area, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 20.0), egui::Sense::hover());
-        let painter = ui.painter_at(area);
-        let font = egui::TextStyle::Body.resolve(ui.style());
-        let (left, right) = (egui::Align2::LEFT_CENTER, egui::Align2::RIGHT_CENTER);
-        painter.text(area.left_center(), left, name, font.clone(), colors::MUTED_TEXT);
-        let text = format!("{value:.1} / {full}");
-        painter.text(area.right_center(), right, text, font, colors::TEXT);
-        let mut bar = area.shrink2(egui::vec2(0.0, 5.0));
-        bar.min.x += LABEL_WIDTH + 8.0;
-        bar.max.x -= 86.0;
-        painter.rect_filled(bar, 3.0, colors::BUTTON);
-        bar.set_width(bar.width() * (value / full).clamp(0.0, 1.0) as f32);
-        painter.rect_filled(bar, 3.0, color);
-    });
-    row.response.on_hover_text(meaning);
-}
-
-/// A whole number with commas between thousands.
-fn grouped(value: f64) -> String {
-    let digits = format!("{value:.0}");
-    let mut text = String::new();
-    for (i, digit) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            text.push(',');
-        }
-        text.push(digit);
-    }
-    text
-}
-
-/// Short enough for an axis: 5000 is "5k".
-fn short(value: f64) -> String {
-    match value {
-        v if v >= 1e6 => format!("{}M", v / 1e6),
-        v if v >= 1e3 => format!("{}k", v / 1e3),
-        v => format!("{v}"),
-    }
-}
-
-/// A few axis marks at round numbers (steps of 1, 2, or 5 times a power of 10).
-fn round_marks(input: GridInput) -> Vec<GridMark> {
-    let (low, high) = input.bounds;
-    let rough = (high - low) / 4.0;
-    let power = 10f64.powf(rough.log10().floor());
-    let step = [1.0, 2.0, 5.0, 10.0].map(|m| m * power).into_iter().find(|&s| s >= rough).unwrap_or(rough);
-    let marks = (low / step).ceil() as i64..=(high / step).floor() as i64;
-    marks.map(|i| GridMark { value: i as f64 * step, step_size: step }).collect()
-}
-
-/// Fills the space it is given, with the latest value beside the name.
-fn chart(ui: &mut Ui, name: &str, points: Vec<[f64; 2]>, color: Color32) {
-    ui.horizontal(|ui| {
-        ui.label(RichText::new(name).color(colors::MUTED_TEXT));
-        ui.strong(grouped(points.last().map_or(0.0, |p| p[1])));
-    });
-    Plot::new(name)
-        .height(ui.available_height().max(40.0))
-        // Keeps the axes sensible before there is much to show.
-        .include_x(0.0)
-        .include_x(100.0)
-        .include_y(0.0)
-        .x_grid_spacer(round_marks)
-        .y_grid_spacer(round_marks)
-        .x_axis_formatter(|mark, _| short(mark.value))
-        .y_axis_formatter(|mark, _| short(mark.value))
-        .show_grid([false, true])
-        .show_background(false)
-        .allow_drag(false)
-        .allow_zoom(false)
-        .allow_scroll(false)
-        .allow_boxed_zoom(false)
-        .label_formatter(|at| match at {
-            HoverPosition::NearDataPoint { position, .. } => {
-                Some(format!("tick {}: {}", grouped(position.x), grouped(position.y)))
-            }
-            HoverPosition::Elsewhere { .. } => None,
-        })
-        .show(ui, |plot| plot.line(Line::new(name, points).color(color).width(2.0)));
 }
 
 #[cfg(test)]
@@ -711,7 +477,7 @@ mod tests {
             h.run();
             screenshot(&mut h, name);
             // The legend is below the network, so the whole network is in view.
-            let legend = h.get_by_label("weight +1").rect();
+            let legend = h.get_by_label("positive weight").rect();
             assert!(name == "small" || legend.max.y < size[1], "{name}: {legend}");
         }
         h.set_size([1280.0, 900.0].into());

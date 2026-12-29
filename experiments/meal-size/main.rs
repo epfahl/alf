@@ -5,8 +5,10 @@
 //! per tick. More pieces smell stronger, so the sense of smell is made less sensitive to match. Each
 //! meal wears the ground less, so that the same energy eaten wears it equally.
 
-use alf_core::{Cause, Config, Genome, LearningConfig, MutationConfig, World};
-use alf_experiments::{Output, compete, describe_habits, evolve_all, mean, smell_worlds, still, summary};
+use alf_core::{Cause, Config, Genome, LearningConfig, World};
+use alf_experiments::{
+    Output, compete, describe_habits, evolve_all, gentle_rewiring, mean, small_meals, still, summary,
+};
 use rayon::prelude::*;
 use serde_json::json;
 
@@ -22,27 +24,15 @@ const CONTEST_TICKS: u64 = 5000;
 const COUNT_TICKS: u64 = 1000;
 
 fn world(meal: f64) -> Config {
-    let [_, (_, mut config)] = smell_worlds();
-    let more = config.energy.food / meal;
-    config.energy.food = meal;
-    config.world.food_growth *= more;
-    config.world.smell.half *= more;
-    config.world.wear.as_mut().expect("this world has wear").per_meal /= more;
-    config
+    small_meals(meal)
 }
 
 /// Random networks, half of the neurons adapting, and a third of the usual chance that connections
 /// and rates of adapting are redrawn, as in `mutation-scope`.
 fn evolving(meal: f64, way: Option<(f64, bool)>) -> Config {
     let mut config = world(meal);
-    config.network.real_weights = true;
     config.network.adapting = 0.5;
-    let usual = MutationConfig::default();
-    config.mutation = MutationConfig {
-        connection_redraw: usual.connection_redraw / 3.0,
-        rate_redraw: usual.rate_redraw / 3.0,
-        ..usual
-    };
+    config.mutation = gentle_rewiring();
     config.learning = way.map(|(rate, pass_on)| LearningConfig { rate, pass_on, ..Default::default() });
     config
 }

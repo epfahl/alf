@@ -14,13 +14,13 @@ struct Layout<'a> {
 
 impl<'a> Layout<'a> {
     fn new(world: &'a World, area: Rect) -> Self {
-        let size = vec2(world.config().world.width as f32, world.config().world.height as f32);
+        let size = vec2(world.grid().width as f32, world.grid().height as f32);
         let cell = (area.width() / size.x).min(area.height() / size.y).max(1.0);
         Self { world, map: Rect::from_center_size(area.center(), cell * size), cell }
     }
 
     fn center(&self, position: usize) -> Pos2 {
-        let (x, y) = self.world.coordinates(position);
+        let (x, y) = self.world.grid().coordinates(position);
         self.map.min + self.cell * vec2(x as f32 + 0.5, y as f32 + 0.5)
     }
 
@@ -51,12 +51,12 @@ pub fn show(
     painter.rect_filled(layout.map, 0.0, colors::MAP);
 
     let mut mesh = Mesh::default();
-    for position in 0..world.squares().len() {
+    for position in 0..world.grid().size() {
         let square = Rect::from_center_size(layout.center(position), Vec2::splat(cell));
         mesh.add_colored_rect(square, ground(position));
     }
-    for (position, square) in world.squares().iter().enumerate() {
-        if let Some(food) = square.food {
+    for position in 0..world.grid().size() {
+        if let Some(food) = world.ground().food_at(position) {
             let color = if food == Food::A { colors::FOOD } else { colors::FOOD_B };
             let food = Rect::from_center_size(layout.center(position), Vec2::splat(cell * 0.6));
             mesh.add_colored_rect(food, color);

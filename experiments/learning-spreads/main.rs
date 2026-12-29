@@ -3,7 +3,9 @@
 
 use alf_core::{Config, Genome, LearningConfig, MutationConfig};
 use alf_experiments::wiring::forager;
-use alf_experiments::{Evolved, Output, SAMPLE, compete, evolve_all, mean, smell_worlds, summary};
+use alf_experiments::{
+    Evolved, Output, SAMPLE, compete, evolve_all, gentle_rewiring, mean, sparse_world, summary,
+};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -24,23 +26,17 @@ struct Setting {
 /// Random networks with weights that are any number, half of the neurons adapting, and a third
 /// of the usual mutation, at which good networks last (F24).
 fn base() -> Config {
-    let [_, (_, mut config)] = smell_worlds();
-    config.network.real_weights = true;
+    let mut config = sparse_world();
     config.network.adapting = 0.5;
-    let usual = MutationConfig::default();
-    config.mutation = MutationConfig {
-        connection_redraw: usual.connection_redraw / 3.0,
-        bias_sd: usual.bias_sd / 3.0,
-        weight_sd: usual.weight_sd / 3.0,
-        rate_redraw: usual.rate_redraw / 3.0,
-        ..usual
-    };
+    let usual = gentle_rewiring();
+    config.mutation =
+        MutationConfig { bias_sd: usual.bias_sd / 3.0, weight_sd: usual.weight_sd / 3.0, ..usual };
     config
 }
 
 fn settings() -> Vec<Setting> {
     let learning =
-        |rate, pass_on| Some(LearningConfig { rate, pass_on, biases: false, ..Default::default() });
+        |rate, pass_on| Some(LearningConfig { rate, pass_on, bias_share: 0.0, ..Default::default() });
     let mut settings = Vec::new();
     let mut add = |name, without, full: bool, learning: Option<LearningConfig>, evolves: bool| {
         let mut config = base();

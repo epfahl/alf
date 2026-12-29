@@ -27,6 +27,7 @@ When a decision changes, update the file that covers it in the same change.
 - All randomness comes from the run's seed. Never loop over a `HashMap` or `HashSet` in the simulation.
 - Every energy change goes through the one function that records its cause.
 - Don't name neurons after behaviors.
-- `core` has no graphics or file code. The viewer only reads the world.
+- `core` has no graphics or file code. The viewer only reads the world. `ARCHITECTURE.md` lists its modules and what each must not know about.
+- Remove an option once a finding settles it and nothing needs it. Retire the experiments that used it (see `experiments/README.md`).
 - Conclusions come from a committed program in `experiments/`, never a throwaway script.
 - Serialize with `serde`: JSON, or JSON Lines for growing files. No CSV.

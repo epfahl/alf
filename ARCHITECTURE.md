@@ -17,6 +17,22 @@ A Cargo workspace with four crates.
 
 The `alf-` prefix keeps the simulation crate from clashing with Rust's built-in `core`.
 
+## Modules of `core`
+
+| Module | Job | Knows nothing about |
+|---|---|---|
+| `world` | The creatures and everything between them: who is where, moving, attacking, dying, splitting. The order of events in a tick | How food grows, how a network decides |
+| `ground` | Food, how fast it grows, worn ground, and the smell of food | Creatures |
+| `creature` | One creature: its energy, fatigue, and descent, and what is recorded when it ends | Other creatures, the ground |
+| `genome` | What is inherited, how it starts, and how it mutates | Networks, the world |
+| `network` | A working network built from a genome: firing, voting, and learning | What inputs and actions mean |
+| `sense`, `action` | Tables of what a network can read and do | |
+| `grid`, `smell`, `fertility`, `random` | The shape of the world, spreading smell, random fields, Gaussian draws | Everything above |
+| `stats` | What is counted in a tick | |
+| `config` | Every tunable number, in one file per topic, with its default and its checks | |
+
+A creature's energy can only change through `Creature::change_energy`, which records the cause.
+
 ## Runs and repeatability
 
 - A run is defined by its configuration and its seed.

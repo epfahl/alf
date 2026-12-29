@@ -3,9 +3,8 @@
 
 use crate::colors;
 use alf_core::{
-    Action, AttackConfig, Config, EnergyChange, FatigueConfig, FertilityConfig, FoodBConfig,
-    LargeMutationConfig, LearningConfig, LearningDirection, LifespanConfig, RunFile, Sense, TradeConfig,
-    WearConfig,
+    Action, AttackConfig, Config, FatigueConfig, FertilityConfig, FoodBConfig, LearningConfig,
+    LifespanConfig, RunFile, Sense, TradeConfig, WearConfig,
 };
 use eframe::egui::{
     self, Button, CollapsingHeader, DragValue, Grid, RichText, ScrollArea, Slider, SliderClamping, Ui,
@@ -40,11 +39,7 @@ struct Parked {
     lifespan: LifespanConfig,
     attack: AttackConfig,
     fatigue: FatigueConfig,
-    large: LargeMutationConfig,
-    input_to_hidden: f64,
     learning: LearningConfig,
-    average_ticks: f64,
-    values_changed: f64,
 }
 
 impl Settings {
@@ -58,11 +53,7 @@ impl Settings {
             lifespan: LifespanConfig::default(),
             attack: AttackConfig::default(),
             fatigue: FatigueConfig::default(),
-            large: LargeMutationConfig::default(),
-            input_to_hidden: 1.0,
             learning: LearningConfig::default(),
-            average_ticks: 100.0,
-            values_changed: 2.0,
         };
         Self { draft, message: None, defaults: Config::default(), parked }
     }
@@ -372,60 +363,15 @@ impl Settings {
                 let meaning = "The share that is left, after each tick, of a connection's record of what \
                     happened. Higher lets a meal reward earlier actions.";
                 number(ui, "Keep", meaning, &mut l.keep, default.keep, 0.0..=1.0, false);
-                let meaning = "On: energy changes count relative to the creature's energy, so a meal means more \
-                    to a hungry one. Off: relative to the energy in a piece of food.";
-                let mut relative = l.energy_change == EnergyChange::Relative;
-                row(ui, "Hunger matters", meaning, &mut relative, &true, |ui, on| ui.checkbox(on, ""));
-                l.energy_change = if relative { EnergyChange::Relative } else { EnergyChange::PerFood };
-                let meaning = "On: creatures learn from how an energy change differs from its recent average. \
-                    Off: from the energy change itself.";
-                let average = switch(
-                    ui,
-                    "Compare with usual",
-                    meaning,
-                    &mut l.average_ticks,
-                    &mut parked.average_ticks,
-                    &default.average_ticks,
-                );
-                if let Some(ticks) = average {
-                    let meaning = "About how many ticks the average covers.";
-                    number(ui, "Usual: ticks", meaning, ticks, 100.0, 1.0..=1000.0, true);
-                }
                 let meaning = "On: offspring start with the weights learned so far. Off: with the ones their \
                     parent was born with.";
                 row(ui, "Pass on learning", meaning, &mut l.pass_on, &default.pass_on, |ui, on| {
                     ui.checkbox(on, "")
                 });
-                let meaning = "On: each neuron's bias learns too, like the weight of a connection that always \
-                    carries 1.";
-                row(ui, "Biases learn", meaning, &mut l.biases, &default.biases, |ui, on| {
-                    ui.checkbox(on, "")
-                });
-                let meaning = "How fast biases learn, compared with weights. At 1 they learn equally fast. Has \
-                    no effect if biases don't learn.";
+                let meaning = "How fast biases learn, compared with weights. At 1 they learn equally fast, and at 0 \
+                    not at all.";
                 let (share, d) = (&mut l.bias_share, default.bias_share);
-                number(ui, "Biases: share of rate", meaning, share, d, 0.001..=1.0, true);
-                let meaning = "Which way weights change. The random ones are for comparison: changes are as \
-                    large as learned ones, but some are reversed at random, either each time or for life.";
-                row(ui, "Direction", meaning, &mut l.direction, &default.direction, |ui, direction| {
-                    let name = |d| match d {
-                        LearningDirection::Learned => "Learned",
-                        LearningDirection::RandomEachTick => "Random each tick",
-                        LearningDirection::RandomEachLife => "Random each life",
-                    };
-                    egui::ComboBox::from_id_salt("learning direction")
-                        .selected_text(name(*direction))
-                        .show_ui(ui, |ui| {
-                            for d in [
-                                LearningDirection::Learned,
-                                LearningDirection::RandomEachTick,
-                                LearningDirection::RandomEachLife,
-                            ] {
-                                ui.selectable_value(direction, d, name(d));
-                            }
-                        })
-                        .response
-                });
+                number(ui, "Biases: share of rate", meaning, share, d, 0.0..=1.0, true);
             }
         });
 
@@ -436,8 +382,7 @@ impl Settings {
             number(ui, "Connections redrawn", meaning, redraw, d, 0.0..=0.5, true);
             let meaning = "Standard deviation of the change to each bias at each split.";
             number(ui, "Change in biases", meaning, &mut m.bias_sd, m0.bias_sd, 0.0..=2.0, false);
-            let meaning = "Standard deviation of the change to each weight at each split. Has no effect unless \
-                weights can be any number (see Starting networks).";
+            let meaning = "Standard deviation of the change to each weight at each split.";
             number(ui, "Change in weights", meaning, &mut m.weight_sd, m0.weight_sd, 0.0..=2.0, false);
             let meaning = "Chance at each split that each neuron's rate of adapting is redrawn. Has no effect \
                 unless some neurons adapt (see Starting networks).";
@@ -446,64 +391,15 @@ impl Settings {
                 unless creatures learn (see Learning).";
             let (sd, d) = (&mut m.learning_rate_sd, m0.learning_rate_sd);
             number(ui, "Change in learning", meaning, sd, d, 0.0..=1.0, false);
-            let meaning = "On: only a few weights and biases, picked at random, change at each split. Off: all \
-                of them do.";
-            let few = switch(
-                ui,
-                "Change only a few",
-                meaning,
-                &mut m.values_changed,
-                &mut parked.values_changed,
-                &m0.values_changed,
-            );
-            if let Some(count) = few {
-                let meaning = "How many weights and biases change at each split, on average.";
-                number(ui, "Few: how many", meaning, count, 2.0, 0.1..=50.0, true);
-            }
-            let meaning = "Some offspring change much more than the rest.";
-            let on = switch(ui, "Large mutations", meaning, &mut m.large, &mut parked.large, &m0.large);
-            if let Some(l) = on {
-                let default = LargeMutationConfig::default();
-                let meaning = "Chance that an offspring is one of them.";
-                number(ui, "Large: chance", meaning, &mut l.chance, default.chance, 0.0..=1.0, true);
-                let meaning = "For them, the chance that each possible connection is redrawn.";
-                let (redraw, d) = (&mut l.connection_redraw, default.connection_redraw);
-                number(ui, "Large: redrawn", meaning, redraw, d, 0.0..=1.0, true);
-                let meaning = "For them, the standard deviation of the change to each bias.";
-                number(ui, "Large: biases", meaning, &mut l.bias_sd, default.bias_sd, 0.0..=5.0, false);
-                let meaning = "For them, the standard deviation of the change to each weight, if weights can \
-                    be any number.";
-                let (weights, d) = (&mut l.weight_sd, default.weight_sd);
-                number(ui, "Large: weights", meaning, weights, d, 0.0..=5.0, false);
-            }
         });
 
         let (n, n0) = (&mut draft.network, &defaults.network);
         section(ui, "Starting networks", n != n0, false, |ui| {
             let meaning = "Hidden neurons, between the inputs and the actions.";
             whole(ui, "Hidden neurons", meaning, &mut n.hidden, n0.hidden, 0..=50);
-            let meaning = "On: weights are drawn from a normal distribution with standard deviation 1. Off: \
-                each is -1 or 1. Also applies when a connection is redrawn.";
-            row(ui, "Weights: any number", meaning, &mut n.real_weights, &n0.real_weights, |ui, on| {
-                ui.checkbox(on, "")
-            });
             let meaning = "Average number of incoming connections per neuron.";
             let (incoming, d) = (&mut n.mean_incoming, n0.mean_incoming);
             number(ui, "Incoming connections", meaning, incoming, d, 0.0..=20.0, false);
-            let meaning = "On: connections from senses to hidden neurons have their own chance, at the start \
-                and when mutation redraws one. Off: they are like any other.";
-            let on = switch(
-                ui,
-                "Senses wired in",
-                meaning,
-                &mut n.input_to_hidden,
-                &mut parked.input_to_hidden,
-                &n0.input_to_hidden,
-            );
-            if let Some(chance) = on {
-                let meaning = "Chance that each sense connects to each hidden neuron. At 1 all do.";
-                number(ui, "Sense to hidden", meaning, chance, 1.0, 0.0..=1.0, false);
-            }
             let meaning = "Standard deviation of the biases.";
             number(ui, "Spread of biases", meaning, &mut n.bias_sd, n0.bias_sd, 0.0..=5.0, false);
             let meaning = "How sharply a neuron's chance of firing rises with its total input. Applies \

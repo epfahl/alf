@@ -3,9 +3,9 @@
 //! The same worlds and settings as `network-size`, with 0, 1, 3, or 6 hidden neurons, and for
 //! longer, since a small network may start faster and then get no further.
 
-use alf_core::{Action, ByAction, Config, FoodBConfig, Genome, LearningConfig, MutationConfig};
+use alf_core::{Action, ByAction, Config, FoodBConfig, Genome, LearningConfig};
 use alf_core::{Sense, TradeConfig, World};
-use alf_experiments::{Output, compete, mean, sample, smell_worlds, still, summary};
+use alf_experiments::{Output, compete, gentle_rewiring, mean, sample, small_meals, still, summary};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -23,12 +23,7 @@ const WATCH_TICKS: u64 = 500;
 const CONTEST_TICKS: u64 = 3000;
 
 fn world(region: Option<f64>) -> Config {
-    let [_, (_, mut config)] = smell_worlds();
-    let more = config.energy.food / MEAL;
-    config.energy.food = MEAL;
-    config.world.food_growth *= more;
-    config.world.smell.half *= more;
-    config.world.wear.as_mut().expect("this world has wear").per_meal /= more;
+    let mut config = small_meals(MEAL);
     let trade = region.map(|correlation_length| TradeConfig { correlation_length });
     config.world.food_b = Some(FoodBConfig { energy: TOXIN, growth: config.world.food_growth, trade });
     config
@@ -44,15 +39,9 @@ fn values(config: &Config) -> f64 {
 fn evolving(region: Option<f64>, hidden: usize, way: usize) -> Config {
     let mut config = world(region);
     config.network.inputs.extend([Sense::FoodBHere, Sense::SmellB]);
-    config.network.real_weights = true;
     config.network.adapting = 0.5;
     config.network.hidden = hidden;
-    let usual = MutationConfig::default();
-    config.mutation = MutationConfig {
-        connection_redraw: usual.connection_redraw / 3.0,
-        rate_redraw: usual.rate_redraw / 3.0,
-        ..usual
-    };
+    config.mutation = gentle_rewiring();
     config.learning = (way == 1).then(|| LearningConfig { rate: 1.0, pass_on: true, ..Default::default() });
     config
 }

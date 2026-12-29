@@ -1,5 +1,6 @@
 //! Colors, chosen for a dark background.
 
+use alf_core::SplittingConfig;
 use eframe::egui::{Color32, Stroke, Visuals, lerp};
 
 const fn rgb(hex: u32) -> Color32 {
@@ -81,6 +82,12 @@ pub fn energy(amount: f64) -> Color32 {
     let mix = |a: u8, b: u8| lerp(f32::from(a)..=f32::from(b), along - i as f32).round() as u8;
     let (a, b) = (ENERGY[i], ENERGY[i + 1]);
     Color32::from_rgb(mix(a.r(), b.r()), mix(a.g(), b.g()), mix(a.b(), b.b()))
+}
+
+/// The energy drawn in the lightest color: halfway up the splitting range, since few creatures get
+/// past it.
+pub fn full_energy(splitting: &SplittingConfig) -> f64 {
+    (splitting.never_at + splitting.always_at) / 2.0
 }
 
 #[cfg(test)]

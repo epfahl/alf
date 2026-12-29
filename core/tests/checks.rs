@@ -14,7 +14,6 @@ fn single_minded(action: Option<Action>) -> Genome {
         .zip([Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat])
         .map(|(id, a)| NeuronGene {
             id,
-            kind: NeuronKind::Random,
             action: Some(a),
             bias: if Some(a) == action { 100.0 } else { -100.0 },
             rate: 0.0,
@@ -22,6 +21,11 @@ fn single_minded(action: Option<Action>) -> Genome {
         .collect();
     let inputs = (0..).zip(Sense::all()).map(|(id, sense)| InputGene { id, sense }).collect();
     Genome { inputs, neurons, connections: vec![], learning_rate: 0.0 }
+}
+
+/// 1 if there is food of the first kind on this square, otherwise 0.
+fn has_food(world: &World, position: usize) -> f64 {
+    f64::from(u8::from(world.ground().food_at(position) == Some(Food::A)))
 }
 
 #[test]
@@ -117,16 +121,7 @@ fn moving_goes_one_square_the_way_it_faces_and_wraps() {
     let mut world = World::with_genomes(small(1), 1, vec![single_minded(Some(Action::MoveForward))]);
     let (start, facing) = (world.creatures()[0].position, world.creatures()[0].facing);
     world.step();
-    assert_eq!(world.creatures()[0].position, world.neighbor(start, facing));
-    for direction in Direction::ALL {
-        let mut position = start;
-        for _ in 0..100 {
-            position = world.neighbor(position, direction);
-        }
-        assert_eq!(position, start);
-        let back = world.neighbor(world.neighbor(start, direction), direction.left().left());
-        assert_eq!(back, start);
-    }
+    assert_eq!(world.creatures()[0].position, world.grid().neighbor(start, facing));
 }
 
 #[test]
@@ -138,7 +133,7 @@ fn a_split_shares_what_is_left_after_the_cost() {
     let energies: Vec<_> = world.creatures().iter().map(|c| c.energy()).collect();
     assert_eq!(energies, [55.25, 55.25]);
     let [a, b] = world.creatures() else { panic!() };
-    assert!(Direction::ALL.iter().any(|&d| world.neighbor(a.position, d) == b.position));
+    assert!(Direction::ALL.iter().any(|&d| world.grid().neighbor(a.position, d) == b.position));
     assert_eq!((a.parent, b.parent, a.generation), (Some(0), Some(0), 1));
 }
 
@@ -149,7 +144,15 @@ fn split_chance_is_a_straight_line() {
     assert_eq!(chances, [0.0, 0.0, 0.25, 0.5, 1.0, 1.0]);
 }
 
-/// Squares and creatures must agree about who is where, even in a crowd.
+/// Squares and creatures must agree about who is where.
+fn assert_squares_agree(world: &World) {
+    for c in world.creatures() {
+        assert_eq!(world.creature_at(c.position).map(|o| o.id), Some(c.id));
+    }
+    let occupied = (0..world.grid().size()).filter(|&p| world.creature_at(p).is_some()).count();
+    assert_eq!(occupied, world.creatures().len());
+}
+
 #[test]
 fn squares_and_creatures_agree() {
     let mut config = small(60);
@@ -160,12 +163,8 @@ fn squares_and_creatures_agree() {
     let mut world = World::new(config, 3);
     for _ in 0..3000 {
         world.step();
-        let occupied = world.squares().iter().filter(|s| s.creature.is_some()).count();
-        assert_eq!(occupied, world.creatures().len());
-        for (i, c) in world.creatures().iter().enumerate() {
-            assert_eq!(world.squares()[c.position].creature, Some(i));
-            assert!(c.energy() > 0.0);
-        }
+        assert_squares_agree(&world);
+        assert!(world.creatures().iter().all(|c| c.energy() > 0.0));
     }
     assert!(!world.creatures().is_empty());
 }
@@ -205,10 +204,10 @@ fn food_grows_in_proportion_to_fertility() {
         for _ in 0..200 {
             world.step();
         }
-        for position in 0..world.squares().len() {
-            let fertility = world.fertility_at(position);
+        for position in 0..world.grid().size() {
+            let fertility = world.ground().fertility_at(position, Food::A);
             let group = &mut groups[[0.3, 0.8, 2.0].iter().filter(|&&f| fertility > f).count()];
-            group.0 += world.food_at(position);
+            group.0 += has_food(&world, position);
             group.1 += 1.0 - (1.0 - (0.002 * fertility).min(1.0)).powi(200);
         }
     }
@@ -227,10 +226,10 @@ fn food_starts_and_stays_at_its_settled_level() {
     for seed in 0..40 {
         let mut world = World::new(config.clone(), seed);
         let mut record = |world: &World, column: usize| {
-            for position in 0..world.squares().len() {
-                let level = world.settled_food_at(position, Food::A);
+            for position in 0..world.grid().size() {
+                let level = world.ground().settled_food_at(position, Food::A);
                 let group = &mut groups[[0.1, 0.5].iter().filter(|&&l| level > l).count()];
-                group[column] += world.food_at(position);
+                group[column] += has_food(world, position);
                 group[2] += level / 2.0;
             }
         };
@@ -282,15 +281,15 @@ fn ground_wears_where_food_is_eaten_and_recovers() {
     config.validate().unwrap();
     let mut world = World::with_genomes(config, 1, vec![single_minded(Some(Action::Eat))]);
     let eaten = world.creatures()[0].position;
-    let fresh = world.fertility_at(eaten);
+    let fresh = world.ground().fertility_at(eaten, Food::A);
     for tick in 1..=80 {
         world.step();
         // One meal, on the first tick, and then recovery on every tick.
         let expected = 1.0 - 0.4 * (-f64::from(tick) / 50.0).exp();
-        assert!((world.condition_at(eaten) - expected).abs() < 1e-9, "tick {tick}");
-        assert!((world.fertility_at(eaten) - fresh * expected).abs() < 1e-9);
+        assert!((world.ground().condition_at(eaten) - expected).abs() < 1e-9, "tick {tick}");
+        assert!((world.ground().fertility_at(eaten, Food::A) - fresh * expected).abs() < 1e-9);
     }
-    assert!((0..world.squares().len()).all(|p| p == eaten || world.condition_at(p) == 1.0));
+    assert!((0..world.grid().size()).all(|p| p == eaten || world.ground().condition_at(p) == 1.0));
 }
 
 #[test]
@@ -309,7 +308,7 @@ fn worn_ground_grows_less_food() {
         world.step();
     }
     assert!(world.creatures().is_empty());
-    assert!(positions.iter().all(|&p| world.food_at(p) == 0.0));
+    assert!(positions.iter().all(|&p| world.ground().food_at(p).is_none()));
     assert_eq!(world.stats().food, 10_000 - 400);
 }
 
@@ -327,17 +326,21 @@ fn smell_adds_up_over_the_food_in_range() {
             world.step();
         }
         assert!(world.stats().food > 0);
-        for here in 0..world.squares().len() {
+        for here in 0..world.grid().size() {
             let mut expected = 0.0;
-            for food in (0..world.squares().len()).filter(|&p| world.food_at(p) > 0.0) {
-                let (a, b) = (world.coordinates(here), world.coordinates(food));
+            for food in (0..world.grid().size()).filter(|&p| world.ground().food_at(p).is_some()) {
+                let (a, b) = (world.grid().coordinates(here), world.grid().coordinates(food));
                 let along = |p: usize, q: usize, size: usize| p.abs_diff(q).min(size - p.abs_diff(q)) as f64;
                 let r2 = along(a.0, b.0, width).powi(2) + along(a.1, b.1, height).powi(2);
                 if r2 <= range * range {
                     expected += 1.0 / (1.0 + r2);
                 }
             }
-            assert!((world.smell_at(here) - expected).abs() < 0.01, "{} {expected}", world.smell_at(here));
+            assert!(
+                (world.ground().smell_at(here, Food::A) - expected).abs() < 0.01,
+                "{} {expected}",
+                world.ground().smell_at(here, Food::A)
+            );
         }
     }
     let smell = SmellConfig { range: 10.0, half: 4.0, ..Default::default() };
@@ -357,17 +360,14 @@ fn a_second_food_has_its_own_ground_smell_and_energy() {
     assert!(world.stats().food > 1000 && world.stats().food_b > 1000);
     // Each grows where its own ground is fertile, and is all that its own sense and smell show.
     let mut fertility = [[0.0; 2]; 2];
-    for (position, square) in world.squares().iter().enumerate() {
-        let ground = [world.fertility_at(position).ln(), world.fertility_b_at(position).ln()];
-        let kind = match square.food {
-            Some(Food::A) => 0,
-            Some(Food::B) => 1,
-            None => continue,
-        };
-        assert_eq!([world.food_at(position), world.food_b_at(position)], [[1.0, 0.0], [0.0, 1.0]][kind]);
-        assert!([world.smell_at(position), world.smell_b_at(position)][kind] >= 1.0);
+    let ground = world.ground();
+    for position in 0..world.grid().size() {
+        let Some(food) = ground.food_at(position) else { continue };
+        let kind = food as usize;
+        let fertile = [Food::A, Food::B].map(|f| ground.fertility_at(position, f).ln());
+        assert!(ground.smell_at(position, food) >= 1.0);
         let count = [world.stats().food, world.stats().food_b][kind] as f64;
-        (0..2).for_each(|g| fertility[kind][g] += ground[g] / count);
+        (0..2).for_each(|g| fertility[kind][g] += fertile[g] / count);
     }
     assert!(fertility[0][0] > fertility[1][0] && fertility[1][1] > fertility[0][1], "{fertility:?}");
 
@@ -392,13 +392,15 @@ fn foods_trade_energies_in_half_of_the_world() {
     config.validate().unwrap();
     let genomes = vec![single_minded(Some(Action::Eat)); 200];
     let mut world = World::with_genomes(config, 5, genomes);
-    assert_eq!((0..10_000).filter(|&p| world.traded_at(p)).count(), 5_000);
+    assert_eq!((0..10_000).filter(|&p| world.ground().traded_at(p)).count(), 5_000);
     let expected: Vec<_> = world
         .creatures()
         .iter()
-        .map(|c| match world.squares()[c.position].food {
+        .map(|c| match world.ground().food_at(c.position) {
             None => 0.0,
-            Some(food) => [10.0, -7.0][usize::from((food == Food::B) != world.traded_at(c.position))],
+            Some(food) => {
+                [10.0, -7.0][usize::from((food == Food::B) != world.ground().traded_at(c.position))]
+            }
         })
         .collect();
     assert!(expected.contains(&10.0) && expected.contains(&-7.0));
@@ -495,26 +497,6 @@ fn configuration_survives_json_and_fills_in_defaults() {
     assert!(serde_json::from_str::<Config>(r#"{"enery": {}}"#).is_err());
 }
 
-#[test]
-fn rewiring_changes_only_networks_and_families() {
-    let mut world = World::new(Config::default(), 4);
-    (0..500).for_each(|_| world.step());
-    let kept = |w: &World| {
-        w.creatures().iter().map(|c| (c.id, c.position, c.energy(), c.fatigue())).collect::<Vec<_>>()
-    };
-    let before = kept(&world);
-    assert!(!before.is_empty());
-    let genome = single_minded(Some(Action::Eat));
-    world.rewire(
-        MutationConfig { connection_redraw: 0.0, bias_sd: 0.0, weight_sd: 0.0, ..Default::default() },
-        |_| genome.clone(),
-    );
-    assert_eq!(kept(&world), before);
-    assert!(world.creatures().iter().all(|c| c.ancestor == c.id));
-    (0..200).for_each(|_| world.step());
-    assert!(world.creatures().iter().all(|c| c.genome == genome));
-}
-
 /// With no mutation, offspring have the genome of their parent, except for what it learned.
 #[test]
 fn learned_weights_are_passed_on_only_if_asked() {
@@ -553,7 +535,7 @@ fn attacker_and_victim(attack: Option<AttackConfig>) -> World {
         let genomes = vec![single_minded(Some(Action::Eat)), single_minded(None)];
         let world = World::with_genomes(config.clone(), seed, genomes);
         let [first, second] = world.creatures() else { panic!("two creatures") };
-        if world.neighbor(first.position, first.facing) == second.position {
+        if world.grid().neighbor(first.position, first.facing) == second.position {
             return world;
         }
     }
@@ -576,7 +558,7 @@ fn a_successful_attack_kills_and_feeds() {
     let ended = world.take_ended();
     assert_eq!((ended.len(), ended[0].end), (1, Some(End::Eaten)));
     assert_eq!(ended[0].last_choice, Action::Wait);
-    assert_eq!(world.squares().iter().filter(|s| s.creature.is_some()).count(), 1);
+    assert_squares_agree(&world);
 }
 
 #[test]
@@ -619,15 +601,11 @@ fn a_world_with_attacks_stays_consistent() {
             energy += stats.energy_changes.total();
             assert!((stats.energy - energy).abs() < 1e-6);
             assert!(stats.eaten <= stats.attacks);
-            for (i, c) in world.creatures().iter().enumerate() {
-                assert_eq!(world.squares()[c.position].creature, Some(i));
-            }
-            let occupied = world.squares().iter().filter(|s| s.creature.is_some()).count();
-            assert_eq!(occupied, world.creatures().len());
+            assert_squares_agree(&world);
             if check && tick % 250 == 0 {
                 let along = |p: usize, q: usize| p.abs_diff(q).min(100 - p.abs_diff(q)) as f64;
                 let r2 = |p, q| {
-                    let (a, b) = (world.coordinates(p), world.coordinates(q));
+                    let (a, b) = (world.grid().coordinates(p), world.grid().coordinates(q));
                     along(a.0, b.0).powi(2) + along(a.1, b.1).powi(2)
                 };
                 for here in (0..10_000).step_by(97) {

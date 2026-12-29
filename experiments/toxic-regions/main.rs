@@ -6,7 +6,7 @@
 
 use alf_core::{Action, ByAction, Config, CreatureId, FoodBConfig, Genome, Sense, TradeConfig, World};
 use alf_core::{LearningConfig, MutationConfig};
-use alf_experiments::{Output, compete, mean, sample, smell_worlds, still, summary};
+use alf_experiments::{Output, compete, gentle_rewiring, mean, sample, small_meals, still, summary};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -25,12 +25,7 @@ const WATCH_TICKS: u64 = 1000;
 const CONTEST_TICKS: u64 = 5000;
 
 fn world(region: Option<f64>) -> Config {
-    let [_, (_, mut config)] = smell_worlds();
-    let more = config.energy.food / MEAL;
-    config.energy.food = MEAL;
-    config.world.food_growth *= more;
-    config.world.smell.half *= more;
-    config.world.wear.as_mut().expect("this world has wear").per_meal /= more;
+    let mut config = small_meals(MEAL);
     let trade = region.map(|correlation_length| TradeConfig { correlation_length });
     config.world.food_b = Some(FoodBConfig { energy: TOXIN, growth: config.world.food_growth, trade });
     config
@@ -41,17 +36,10 @@ fn world(region: Option<f64>) -> Config {
 fn evolving(region: Option<f64>, way: usize) -> Config {
     let mut config = world(region);
     config.network.inputs.extend([Sense::FoodBHere, Sense::SmellB]);
-    config.network.real_weights = true;
     config.network.adapting = 0.5;
-    let usual = MutationConfig::default();
+    let usual = gentle_rewiring();
     let sd = if way == 1 { 0.3 } else { 0.1 };
-    config.mutation = MutationConfig {
-        connection_redraw: usual.connection_redraw / 3.0,
-        rate_redraw: usual.rate_redraw / 3.0,
-        bias_sd: sd,
-        weight_sd: sd,
-        ..usual
-    };
+    config.mutation = MutationConfig { bias_sd: sd, weight_sd: sd, ..usual };
     config.learning = (way == 2).then(|| LearningConfig { rate: 1.0, pass_on: true, ..Default::default() });
     config
 }
@@ -87,7 +75,7 @@ impl Watch {
             sum.1 += new[1];
         }
         let lines = world.creatures().iter().map(|c| {
-            let here = world.traded_at(c.position);
+            let here = world.ground().traded_at(c.position);
             let known = self.lines.get(&c.id).or_else(|| self.lines.get(&c.parent?));
             let (before, crossed) = known.copied().unwrap_or((here, 0));
             (c.id, (here, crossed + u32::from(before != here)))

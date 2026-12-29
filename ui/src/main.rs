@@ -1,9 +1,11 @@
 //! The viewer. It only reads the world, so a seed plays out as it does in `alf run`.
 
 mod app;
+mod charts;
 mod colors;
 mod families;
 mod grid;
+mod inspector;
 mod network_view;
 mod playback;
 mod settings;

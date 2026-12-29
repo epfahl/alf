@@ -3,9 +3,11 @@
 //! Food A always nourishes. Food B is toxic, worthless, or as good as A, in worlds that are
 //! otherwise the same. Creatures can sense both kinds, and start with random networks.
 
-use alf_core::{Action, Config, FoodBConfig, Genome, LearningConfig, MutationConfig, Sense, World};
+use alf_core::{Action, Config, Food, FoodBConfig, Genome, LearningConfig, Sense, World};
 use alf_experiments::wiring::careful_follower;
-use alf_experiments::{Output, SAMPLE, compete, evolve_all, mean, smell_worlds, still, summary};
+use alf_experiments::{
+    Output, SAMPLE, compete, evolve_all, gentle_rewiring, mean, small_meals, still, summary,
+};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -23,12 +25,7 @@ const CONTEST_TICKS: u64 = 5000;
 const WATCH_TICKS: u64 = 1000;
 
 fn world(value: f64) -> Config {
-    let [_, (_, mut config)] = smell_worlds();
-    let more = config.energy.food / MEAL;
-    config.energy.food = MEAL;
-    config.world.food_growth *= more;
-    config.world.smell.half *= more;
-    config.world.wear.as_mut().expect("this world has wear").per_meal /= more;
+    let mut config = small_meals(MEAL);
     config.world.food_b = Some(FoodBConfig { energy: value, growth: config.world.food_growth, trade: None });
     config
 }
@@ -38,14 +35,8 @@ fn world(value: f64) -> Config {
 fn evolving(value: f64, learning: bool) -> Config {
     let mut config = world(value);
     config.network.inputs.extend([Sense::FoodBHere, Sense::SmellB]);
-    config.network.real_weights = true;
     config.network.adapting = 0.5;
-    let usual = MutationConfig::default();
-    config.mutation = MutationConfig {
-        connection_redraw: usual.connection_redraw / 3.0,
-        rate_redraw: usual.rate_redraw / 3.0,
-        ..usual
-    };
+    config.mutation = gentle_rewiring();
     config.learning = learning.then(|| LearningConfig { rate: 1.0, pass_on: true, ..Default::default() });
     config
 }
@@ -65,7 +56,7 @@ fn watch(value: f64, seed: u64, genomes: &[Genome]) -> Option<Habits> {
     let mut config = world(value);
     config.mutation = still();
     let mut world = World::with_genomes(config, seed, genomes.to_vec());
-    let squares = world.squares().len();
+    let squares = world.grid().size();
     let mut chose = [(0.0, 0.0); 3];
     let (mut b_squares, mut smell_here, mut smell_all) = (0.0, 0.0, 0.0);
     while world.tick() < WATCH_TICKS && !world.creatures().is_empty() {
@@ -82,8 +73,9 @@ fn watch(value: f64, seed: u64, genomes: &[Genome]) -> Option<Habits> {
         // Weighted by creatures, so that crowded and empty times count alike for both.
         let count = living.len() as f64;
         b_squares += count * stats.food_b as f64 / squares as f64;
-        smell_here += living.iter().map(|c| world.smell_b_at(c.position)).sum::<f64>();
-        smell_all += count * (0..squares).map(|p| world.smell_b_at(p)).sum::<f64>() / squares as f64;
+        smell_here += living.iter().map(|c| world.ground().smell_at(c.position, Food::B)).sum::<f64>();
+        smell_all +=
+            count * (0..squares).map(|p| world.ground().smell_at(p, Food::B)).sum::<f64>() / squares as f64;
     }
     (smell_all > 0.0).then(|| Habits {
         eats: chose.map(|(all, ate)| (all > 0.0).then_some(ate / all)),

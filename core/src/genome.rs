@@ -1,19 +1,12 @@
 //! Everything a creature inherits, stored as lists with stable ids.
 
-use crate::{Action, MutationConfig, NetworkConfig, Rng, Sense};
+use crate::{Action, MutationConfig, NetworkConfig, Rng, Sense, random::gaussian};
 use rand::RngExt;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Identifies an input or a neuron. Both share one set of ids within a genome.
 pub type NodeId = u32;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum NeuronKind {
-    /// Outputs 1 with a probability set by its total and bias, otherwise 0.
-    Random,
-}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct InputGene {
@@ -24,7 +17,6 @@ pub struct InputGene {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NeuronGene {
     pub id: NodeId,
-    pub kind: NeuronKind,
     /// The action an output neuron votes for. `None` for a hidden neuron.
     pub action: Option<Action>,
     pub bias: f64,
@@ -54,13 +46,7 @@ impl Genome {
             std::iter::repeat_n(None, config.hidden).chain(config.outputs.iter().copied().map(Some));
         let neurons = (inputs.len() as NodeId..)
             .zip(actions)
-            .map(|(id, action)| NeuronGene {
-                id,
-                kind: NeuronKind::Random,
-                action,
-                bias: config.bias_sd * gaussian(rng),
-                rate: 0.0,
-            })
+            .map(|(id, action)| NeuronGene { id, action, bias: config.bias_sd * gaussian(rng), rate: 0.0 })
             .collect();
         let mut genome = Self { inputs, neurons, connections: Vec::new(), learning_rate: 0.0 };
         genome.redraw_connections(1.0, config, rng);
@@ -71,28 +57,12 @@ impl Genome {
     /// A copy with random changes.
     pub fn mutated(&self, mutation: &MutationConfig, network: &NetworkConfig, rng: &mut Rng) -> Self {
         let mut child = self.clone();
-        let large = mutation.large.as_ref().filter(|l| rng.random_bool(l.chance));
-        let (connection_redraw, bias_sd, weight_sd) = large
-            .map_or((mutation.connection_redraw, mutation.bias_sd, mutation.weight_sd), |l| {
-                (l.connection_redraw, l.bias_sd, l.weight_sd)
-            });
-        child.redraw_connections(connection_redraw, network, rng);
-        let weights = if network.real_weights { child.connections.len() } else { 0 };
-        let values = child.neurons.len() + weights;
-        let chance = mutation.values_changed.map(|n| (n / values as f64).min(1.0));
-        // Draws nothing if all of them change.
-        let picked = |rng: &mut Rng| chance.is_none_or(|chance| rng.random_bool(chance));
+        child.redraw_connections(mutation.connection_redraw, network, rng);
         for neuron in &mut child.neurons {
-            if picked(rng) {
-                neuron.bias += bias_sd * gaussian(rng);
-            }
+            neuron.bias += mutation.bias_sd * gaussian(rng);
         }
-        if network.real_weights {
-            for connection in &mut child.connections {
-                if picked(rng) {
-                    connection.2 += weight_sd * gaussian(rng);
-                }
-            }
+        for connection in &mut child.connections {
+            connection.2 += mutation.weight_sd * gaussian(rng);
         }
         child.redraw_rates(mutation.rate_redraw, network, rng);
         if mutation.learning_rate_sd > 0.0 {
@@ -108,11 +78,9 @@ impl Genome {
         let exists = config.connection_chance(senders.len());
         self.connections.clear();
         for neuron in &self.neurons {
-            for (i, &from) in senders.iter().enumerate() {
+            for &from in &senders {
                 let weight = if rng.random_bool(chance) {
-                    let sensing = i < self.inputs.len() && neuron.action.is_none();
-                    let special = config.input_to_hidden.filter(|_| sensing);
-                    draw_weight(special.unwrap_or(exists), config.real_weights, rng)
+                    rng.random_bool(exists).then(|| gaussian(rng))
                 } else {
                     old.get(&(neuron.id, from)).copied()
                 };
@@ -171,28 +139,9 @@ impl Genome {
     }
 }
 
-fn draw_weight(exists: f64, real: bool, rng: &mut Rng) -> Option<f64> {
-    rng.random_bool(exists).then(|| {
-        if real {
-            gaussian(rng)
-        } else if rng.random_bool(0.5) {
-            1.0
-        } else {
-            -1.0
-        }
-    })
-}
-
-/// Mean 0, standard deviation 1 (Box-Muller method).
-pub(crate) fn gaussian(rng: &mut Rng) -> f64 {
-    let radius = (-2.0 * (1.0 - rng.random::<f64>()).ln()).sqrt();
-    radius * (std::f64::consts::TAU * rng.random::<f64>()).cos()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::LargeMutationConfig;
     use rand::SeedableRng;
 
     #[test]
@@ -226,24 +175,9 @@ mod tests {
     }
 
     #[test]
-    fn inputs_can_be_connected_to_every_hidden_neuron() {
-        let mut rng = Rng::seed_from_u64(5);
-        let network = NetworkConfig { input_to_hidden: Some(1.0), ..Default::default() };
-        let mut g = Genome::random(&network, &mut rng);
-        for _ in 0..200 {
-            g = g.mutated(&MutationConfig::default(), &network, &mut rng);
-        }
-        for hidden in g.neurons.iter().filter(|n| n.action.is_none()) {
-            for input in &g.inputs {
-                assert!(g.connections.iter().any(|c| c.0 == input.id && c.1 == hidden.id));
-            }
-        }
-    }
-
-    #[test]
-    fn weights_can_be_real_numbers() {
+    fn weights_start_and_change_as_configured() {
         let mut rng = Rng::seed_from_u64(6);
-        let network = NetworkConfig { real_weights: true, ..Default::default() };
+        let network = NetworkConfig::default();
         let mutation = MutationConfig { connection_redraw: 0.0, ..Default::default() };
         let sd = |values: Vec<f64>| (values.iter().map(|v| v * v).sum::<f64>() / values.len() as f64).sqrt();
         let genomes: Vec<_> = (0..500).map(|_| Genome::random(&network, &mut rng)).collect();
@@ -274,26 +208,6 @@ mod tests {
     }
 
     #[test]
-    fn a_few_values_change_if_asked() {
-        let mut rng = Rng::seed_from_u64(8);
-        let network = NetworkConfig::default();
-        let mutation =
-            MutationConfig { connection_redraw: 0.0, values_changed: Some(2.0), ..Default::default() };
-        let g = Genome::random(&network, &mut rng);
-        let changed: usize = (0..2000)
-            .map(|_| {
-                let child = g.mutated(&mutation, &network, &mut rng);
-                let biases = g.neurons.iter().zip(&child.neurons).filter(|(a, b)| a.bias != b.bias).count();
-                let weights =
-                    g.connections.iter().zip(&child.connections).filter(|(a, b)| a.2 != b.2).count();
-                biases + weights
-            })
-            .sum();
-        let average = changed as f64 / 2000.0;
-        assert!((average - 2.0).abs() < 0.15, "{average}");
-    }
-
-    #[test]
     fn no_mutation_means_an_exact_copy() {
         let mut rng = Rng::seed_from_u64(3);
         let network = NetworkConfig::default();
@@ -304,7 +218,7 @@ mod tests {
     }
 
     #[test]
-    fn rates_and_large_mutations_follow_the_configuration() {
+    fn rates_follow_the_configuration() {
         let mut rng = Rng::seed_from_u64(4);
         let network = NetworkConfig { adapting: 0.5, ..Default::default() };
         let genomes: Vec<_> = (0..500).map(|_| Genome::random(&network, &mut rng)).collect();
@@ -312,24 +226,11 @@ mod tests {
         let adapting = rates.iter().filter(|&&r| r > 0.0).count() as f64 / rates.len() as f64;
         assert!((adapting - 0.5).abs() < 0.03, "{adapting}");
         assert!(rates.iter().all(|&r| r == 0.0 || (network.slowest_rate..=1.0).contains(&r)));
-
-        let large = LargeMutationConfig { chance: 0.3, connection_redraw: 1.0, bias_sd: 0.0, weight_sd: 0.0 };
-        let mutation = MutationConfig {
-            connection_redraw: 0.0,
-            bias_sd: 0.0,
-            weight_sd: 0.0,
-            rate_redraw: 0.0,
-            learning_rate_sd: 0.0,
-            values_changed: None,
-            large: Some(large),
-        };
-        let changed = genomes.iter().filter(|g| **g != g.mutated(&mutation, &network, &mut rng)).count();
-        assert!((changed as f64 / 500.0 - 0.3).abs() < 0.07, "{changed}");
     }
 
     #[test]
     fn shortest_paths_count_connections() {
-        let neuron = |id, action| NeuronGene { id, kind: NeuronKind::Random, action, bias: 0.0, rate: 0.0 };
+        let neuron = |id, action| NeuronGene { id, action, bias: 0.0, rate: 0.0 };
         let g = Genome {
             inputs: vec![InputGene { id: 0, sense: Sense::FoodHere }],
             neurons: vec![

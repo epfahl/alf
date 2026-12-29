@@ -6,9 +6,9 @@
 //! Then random networks evolve in worlds with such values, and with 0 and 25.
 
 use alf_core::{Action, AttackConfig, ByAction, Cause, Config, CreatureId, Genome, LearningConfig};
-use alf_core::{MutationConfig, Sense, World};
+use alf_core::{Sense, World};
 use alf_experiments::wiring::{attacker, contests};
-use alf_experiments::{Output, SAMPLE, compete, mean, sample, smell_worlds, still, summary};
+use alf_experiments::{Output, SAMPLE, compete, gentle_rewiring, mean, sample, small_meals, still, summary};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -40,12 +40,7 @@ const BANDS: [(f64, f64); 2] = [(20.0, 40.0), (60.0, 80.0)];
 const CLEARLY_MORE: f64 = 0.1;
 
 fn world(advantage: f64) -> Config {
-    let [_, (_, mut config)] = smell_worlds();
-    let more = config.energy.food / MEAL;
-    config.energy.food = MEAL;
-    config.world.food_growth *= more;
-    config.world.smell.half *= more;
-    config.world.wear.as_mut().expect("this world has wear").per_meal /= more;
+    let mut config = small_meals(MEAL);
     config.attack = Some(AttackConfig { advantage, ..Default::default() });
     config
 }
@@ -54,15 +49,9 @@ fn world(advantage: f64) -> Config {
 fn evolving(advantage: f64, way: usize) -> Config {
     let mut config = world(advantage);
     config.network.inputs.extend([Sense::CreatureAhead, Sense::CreatureSmell]);
-    config.network.real_weights = true;
     config.network.adapting = 0.5;
     config.network.hidden = 0;
-    let usual = MutationConfig::default();
-    config.mutation = MutationConfig {
-        connection_redraw: usual.connection_redraw / 3.0,
-        rate_redraw: usual.rate_redraw / 3.0,
-        ..usual
-    };
+    config.mutation = gentle_rewiring();
     config.learning = (way == 1).then(|| LearningConfig { rate: 1.0, pass_on: true, ..Default::default() });
     config
 }
@@ -118,7 +107,7 @@ impl Habits {
 
 /// Whether a creature is ahead, and the band, for creatures off food that are poor or rich.
 fn situations(world: &World) -> BTreeMap<CreatureId, (usize, usize)> {
-    let off_food = world.creatures().iter().filter(|c| world.squares()[c.position].food.is_none());
+    let off_food = world.creatures().iter().filter(|c| world.ground().food_at(c.position).is_none());
     off_food
         .filter_map(|c| {
             let band = BANDS.iter().position(|b| (b.0..b.1).contains(&c.energy()))?;

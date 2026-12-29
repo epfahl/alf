@@ -5,10 +5,12 @@
 //! world it is the other way around. Also with a toxin that costs 15. Creatures are wired by hand. All of them follow the smell of
 //! both foods in the same way, and differ only in what they eat.
 
-use alf_core::{Action, ByAction, Config, FoodBConfig, Genome, LearningConfig, MutationConfig};
+use alf_core::{Action, ByAction, Config, FoodBConfig, Genome, LearningConfig};
 use alf_core::{Sense, TradeConfig, World};
 use alf_experiments::wiring::Builder;
-use alf_experiments::{Output, SAMPLE, compete, evolve_all, mean, smell_worlds, still, summary};
+use alf_experiments::{
+    Output, SAMPLE, compete, evolve_all, gentle_rewiring, mean, small_meals, still, summary,
+};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -28,12 +30,7 @@ const CONTEST_TICKS: u64 = 5000;
 
 /// The world of `toxic-regions`.
 fn world(region: Option<f64>, toxin: f64) -> Config {
-    let [_, (_, mut config)] = smell_worlds();
-    let more = config.energy.food / MEAL;
-    config.energy.food = MEAL;
-    config.world.food_growth *= more;
-    config.world.smell.half *= more;
-    config.world.wear.as_mut().expect("this world has wear").per_meal /= more;
+    let mut config = small_meals(MEAL);
     let trade = region.map(|correlation_length| TradeConfig { correlation_length });
     config.world.food_b = Some(FoodBConfig { energy: toxin, growth: config.world.food_growth, trade });
     config.mutation = still();
@@ -44,14 +41,8 @@ fn world(region: Option<f64>, toxin: f64) -> Config {
 fn evolving(region: Option<f64>) -> Config {
     let mut config = world(region, TOXINS[0]);
     config.network.inputs.extend([Sense::FoodBHere, Sense::SmellB]);
-    config.network.real_weights = true;
     config.network.adapting = 0.5;
-    let usual = MutationConfig::default();
-    config.mutation = MutationConfig {
-        connection_redraw: usual.connection_redraw / 3.0,
-        rate_redraw: usual.rate_redraw / 3.0,
-        ..usual
-    };
+    config.mutation = gentle_rewiring();
     config.learning = Some(LearningConfig { rate: 1.0, pass_on: true, ..Default::default() });
     config
 }

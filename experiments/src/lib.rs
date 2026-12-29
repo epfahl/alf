@@ -3,7 +3,7 @@
 
 pub mod wiring;
 
-use alf_core::{Action, Cause, Config, FatigueConfig, Genome, MutationConfig, Sense, SensedActions, World};
+use alf_core::{Action, Cause, Config, Food, Genome, MutationConfig, SensedActions, World};
 use rayon::prelude::*;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -14,9 +14,6 @@ use std::process::Command;
 
 /// How many genomes stand for a population.
 pub const SAMPLE: usize = 100;
-
-/// The four actions that output neurons vote for by default.
-pub const ACTIONS: [Action; 4] = [Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat];
 
 /// Writes an experiment's files to its folder.
 pub struct Output {
@@ -68,25 +65,38 @@ fn git(args: &[&str]) -> Option<String> {
     output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim().to_string())
 }
 
-/// The default world as it was for the first experiments, before fatigue became part of
-/// it. Read from a file so that later changes to the defaults don't alter their results.
-pub fn original() -> Config {
-    serde_json::from_str(include_str!("../original-config.json")).expect("original-config.json is valid")
+/// The default world of 2026-12-27, read from a file so that later changes to the defaults don't alter
+/// results. Food is sparse, because there are fewer pieces and each is worth more.
+pub fn sparse_world() -> Config {
+    let mut config: Config =
+        serde_json::from_str(include_str!("../smell-config.json")).expect("smell-config.json is valid");
+    config.energy.food = 30.0;
+    config.world.food_growth = 0.002;
+    config.world.smell.half = 1.0;
+    config
 }
 
-/// The default world once it had uneven ground and food that decays. Also read from a file.
-pub fn uneven() -> Config {
-    serde_json::from_str(include_str!("../uneven-config.json")).expect("uneven-config.json is valid")
+/// The sparse world with pieces worth this much. Food grows more often to match, so that the ground
+/// gives the same energy, and smells and wears as much per unit of energy.
+pub fn small_meals(meal: f64) -> Config {
+    let mut config = sparse_world();
+    let more = config.energy.food / meal;
+    config.energy.food = meal;
+    config.world.food_growth *= more;
+    config.world.smell.half *= more;
+    config.world.wear.as_mut().expect("this world has wear").per_meal /= more;
+    config
 }
 
-/// The default world once it had old age as well. Also read from a file.
-pub fn aging() -> Config {
-    serde_json::from_str(include_str!("../aging-config.json")).expect("aging-config.json is valid")
-}
-
-/// The default world once it had worn ground and smell. Also read from a file.
-pub fn smelling() -> Config {
-    serde_json::from_str(include_str!("../smell-config.json")).expect("smell-config.json is valid")
+/// The usual mutation, but connections and rates of adapting are redrawn a third as often. Networks
+/// that work last longer this way (F24).
+pub fn gentle_rewiring() -> MutationConfig {
+    let usual = MutationConfig::default();
+    MutationConfig {
+        connection_redraw: usual.connection_redraw / 3.0,
+        rate_redraw: usual.rate_redraw / 3.0,
+        ..usual
+    }
 }
 
 /// No mutation at all.
@@ -97,39 +107,7 @@ pub fn still() -> MutationConfig {
         weight_sd: 0.0,
         rate_redraw: 0.0,
         learning_rate_sd: 0.0,
-        values_changed: None,
-        large: None,
     }
-}
-
-/// The default world, and one where food is sparse because each piece is worth more.
-pub fn smell_worlds() -> [(&'static str, Config); 2] {
-    let dense = smelling();
-    let mut sparse = dense.clone();
-    sparse.energy.food = 30.0;
-    sparse.world.food_growth = 0.002;
-    sparse.world.smell.half = 1.0;
-    [("default", dense), ("sparse", sparse)]
-}
-
-/// The original world with fatigue on.
-pub fn with_fatigue() -> Config {
-    Config {
-        fatigue: Some(FatigueConfig { max: 10.0, rest_recovery: 2.0, exhausted_recovery: 1.0 }),
-        ..original()
-    }
-}
-
-/// The original world with fatigue on and sensed.
-pub fn sensing_fatigue() -> Config {
-    with_input(&with_fatigue(), Sense::Fatigue)
-}
-
-/// The same configuration with one more input.
-pub fn with_input(config: &Config, sense: Sense) -> Config {
-    let mut config = config.clone();
-    config.network.inputs.push(sense);
-    config
 }
 
 /// What creatures did over the last tenth of a run. Shares are of creature-ticks.
@@ -230,7 +208,8 @@ impl Watch {
         self.food += stats.food as f64;
         let living = world.creatures();
         self.fertility +=
-            living.iter().map(|c| world.fertility_at(c.position)).sum::<f64>() / living.len().max(1) as f64;
+            living.iter().map(|c| world.ground().fertility_at(c.position, Food::A)).sum::<f64>()
+                / living.len().max(1) as f64;
         self.too_tired += stats.too_tired.total() as f64;
         for cause in [Cause::Tick, Cause::Wait, Cause::Turn, Cause::Eat, Cause::Move] {
             self.spent -= stats.energy_changes.get(cause);
@@ -310,95 +289,6 @@ pub fn compete_all(
         .collect()
 }
 
-/// Median ticks until these creatures starve in a fresh world where nobody splits, up
-/// to `limit`.
-fn lifetime(config: &Config, seed: u64, genomes: Vec<Genome>, limit: u64) -> u64 {
-    let count = genomes.len();
-    let mut config = config.clone();
-    config.splitting.never_at = 1e300;
-    config.splitting.always_at = 2e300;
-    config.lifespan = None;
-    let mut world = World::with_genomes(config, seed, genomes);
-    while world.tick() < limit && world.creatures().len() > count / 2 {
-        world.step();
-        world.take_ended();
-    }
-    world.tick()
-}
-
-/// How a kind of world treats its populations.
-#[derive(Clone, Debug, Serialize)]
-pub struct WorldTrial {
-    pub seeds: u64,
-    pub ticks: u64,
-    pub lifetime_limit: u64,
-    pub contest_ticks: u64,
-    /// Each population meets the one this many seeds later, for each of these.
-    pub opponents: Vec<usize>,
-}
-
-impl WorldTrial {
-    /// Evolves populations in this world and measures how many last, how much longer
-    /// they live than random creatures, and how clearly they differ in strength. For the
-    /// last, each pair of populations competes in two worlds. If one is truly stronger
-    /// it should win both; if winning is luck, the two agree half the time.
-    pub fn run(&self, output: &mut Output, name: &str, config: &Config) {
-        let evolved = evolve_all(std::slice::from_ref(config), self.seeds, &[self.ticks]).remove(0);
-        let lifetimes: Vec<_> = evolved
-            .par_iter()
-            .map(|e| {
-                let genomes = e.samples.first()?.clone();
-                let random = World::new(config.clone(), 2_000_000 + e.seed);
-                let random = random.creatures().iter().take(SAMPLE).map(|c| c.genome.clone()).collect();
-                let live = |genomes| lifetime(config, 1_000_000 + e.seed, genomes, self.lifetime_limit);
-                Some((live(genomes), live(random)))
-            })
-            .collect();
-        for (e, lifetimes) in evolved.iter().zip(&lifetimes) {
-            output.row(&serde_json::json!({
-                "world": name, "seed": e.seed, "habits": e.habits, "extinct_tick": e.extinct_tick,
-                "evolved_lifetime": lifetimes.map(|l| l.0), "random_lifetime": lifetimes.map(|l| l.1),
-            }));
-        }
-
-        let pairs: Vec<_> =
-            self.opponents.iter().flat_map(|&k| (0..evolved.len()).map(move |i| (i, k))).collect();
-        let contests: Vec<_> = pairs
-            .into_par_iter()
-            .filter_map(|(i, k)| {
-                let (a, b) = (&evolved[i], &evolved[(i + k) % evolved.len()]);
-                let (ours, theirs) = (a.samples.first()?, b.samples.first()?);
-                let world_seed = 6_000_000 + 1000 * k as u64 + i as u64;
-                let shares = [world_seed, world_seed + 500_000]
-                    .map(|seed| compete(config, seed, ours, theirs, self.contest_ticks));
-                Some((a.seed, b.seed, shares))
-            })
-            .collect();
-        for (first, second, shares) in &contests {
-            output.row(&serde_json::json!({
-                "world": name, "first_seed": first, "second_seed": second, "first_shares": shares,
-            }));
-        }
-
-        println!("{name}: {}", describe_habits(&evolved));
-        let median = |mut values: Vec<u64>| {
-            values.sort_unstable();
-            values.get(values.len() / 2).copied()
-        };
-        let known: Vec<_> = lifetimes.iter().flatten().collect();
-        println!(
-            "  median lifetime: evolved {:?}, random {:?}; evolved longer in {} of {}",
-            median(known.iter().map(|l| l.0).collect()),
-            median(known.iter().map(|l| l.1).collect()),
-            known.iter().filter(|l| l.0 > l.1).count(),
-            known.len()
-        );
-        let decided: Vec<_> = contests.iter().filter_map(|c| Some((c.2[0]? > 0.5, c.2[1]? > 0.5))).collect();
-        let same = decided.iter().filter(|(a, b)| a == b).count();
-        println!("  same winner in both worlds for {same} of {} pairs", decided.len());
-    }
-}
-
 /// "ahead in 20 of 40, mean share 0.51"
 pub fn summary(shares: impl Iterator<Item = Option<f64>>) -> String {
     let shares: Vec<f64> = shares.flatten().collect();
@@ -435,16 +325,4 @@ pub fn describe_habits(group: &[Evolved]) -> String {
             &format!(", chose rest at fatigue 0-2, 2-7, 7+: {:.3} {:.3} {:.3}", rest[0], rest[1], rest[2]);
     }
     line
-}
-
-/// The share of genomes with a connection of this weight from a sense to an action.
-pub fn share_wired(genomes: &[Genome], sense: Sense, action: Action, weight: i8) -> f64 {
-    let wired = |g: &&Genome| {
-        g.connections.iter().any(|c| {
-            c.2 == f64::from(weight)
-                && g.inputs.iter().any(|i| i.id == c.0 && i.sense == sense)
-                && g.neurons.iter().any(|n| n.id == c.1 && n.action == Some(action))
-        })
-    };
-    genomes.iter().filter(wired).count() as f64 / genomes.len() as f64
 }

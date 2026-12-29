@@ -91,9 +91,6 @@ Sensors for food ahead, to the left, and to the right (0 or 1) can still be chos
 - Each neuron outputs 1 with probability `p = 1 / (1 + exp(-4 * (total + b)))`, where `total` is the sum of weight x incoming number and `b` is the bias.
 - The randomness is how creatures explore.
 
-### Senses wired in (optional)
-Off by default. With `network.input_to_hidden` set, for example to 1, each possible connection from an input to a hidden neuron exists with that chance, instead of the usual one. It applies at the start and whenever such a connection is redrawn, so mutation doesn't thin them out. Signs are still random.
-
 ### Neurons that adapt (optional)
 Off by default. Each neuron has a rate from 0 to 1 and keeps a running average of its total, which starts at 0 at birth. It fires according to `total - average + b`, and then the average moves toward the total by the rate: `average = rate * total + (1 - rate) * average`. So it gets used to what is steady and responds to change. At a rate of 0 it is an ordinary neuron.
 
@@ -101,7 +98,7 @@ Off by default. Each neuron has a rate from 0 to 1 and keeps a running average o
 - Rates are drawn between `network.slowest_rate` (0.02) and 1, evenly on a log scale. They are inherited, and at each split each has a 2% chance (`mutation.rate_redraw`) of being redrawn.
 
 ### Weights
-Weights are drawn from a normal distribution with standard deviation 1, and have no limits. At each split, every weight gains Gaussian noise with standard deviation 0.1 (`mutation.weight_sd`). With `network.real_weights` off, each weight is -1 or +1 instead, and changes only when its connection is redrawn. That was the default at first, for simplicity.
+Weights are drawn from a normal distribution with standard deviation 1, and have no limits. At each split, every weight gains Gaussian noise with standard deviation 0.1 (`mutation.weight_sd`). (At first, each weight was -1 or +1. The findings up to F24 come from such networks.)
 
 ### Learning (optional)
 Off by default. With `learning` set, weights change during life. A connection leads from a sender (an input or a neuron) to a receiver (a neuron). Each connection keeps a **trace**: whether the receiver has recently fired more or less than expected while the sender was sending a signal. It is 0 at birth. Every tick, after costs are charged and before splits:
@@ -110,13 +107,11 @@ Off by default. With `learning` set, weights change during life. A connection le
 2. `weight = weight + rate * energy change * trace`
 
 - `signal` is what the sender sent, `p` is the receiver's chance of firing, and `fired` is 1 or 0. For a receiver that adapts, `signal` is the difference from what it is used to, averaged at the neuron's own rate, because that is what its firing depends on.
-- `energy change` covers this tick only. It is either `ln(energy after / energy before)`, so that a meal means more to a hungry creature, or the change divided by the energy in a piece of food. The halving at a split doesn't count.
+- `energy change` covers this tick only. It is `ln(energy after / energy before)`, so that a meal means more to a hungry creature. The halving at a split doesn't count.
 - `keep` is 0.95 and `rate` is 1, which worked well in `experiments/learning-lab`.
-- Biases learn by the same rule, unless `biases` is off. Their rate is the learning rate times `bias_share` (0.01 by default, because at the same rate as weights they ruin the network). A bias acts as the weight of a connection that always carries a signal of 1, so its trace is `keep * trace + (fired - p)`. That holds for adapting neurons too, because they never get used to their bias.
+- Biases learn by the same rule. Their rate is the learning rate times `bias_share` (0.01 by default, because at the same rate as weights they ruin the network). At 0 they don't learn. A bias acts as the weight of a connection that always carries a signal of 1, so its trace is `keep * trace + (fired - p)`. That holds for adapting neurons too, because they never get used to their bias.
 - The rate belongs to each creature, and offspring inherit it. At 0 a creature doesn't learn. It mutates only if `mutation.learning_rate_sd` is above 0, and can't go below 0.
-- With `average_ticks` set, the running average of the energy change is subtracted first.
 - Offspring start with the weights and biases their parent was born with, or with the learned ones if `pass_on` is on. Traces always restart at 0.
-- As a control for experiments, `direction` can reverse half of the changes at random, either separately on each tick or for a whole life. Each change is then as large as a learned one, but says nothing about what paid off.
 
 Example, with a `rate` of 0.1: a connection carries a signal of 1 at tick 1 only, and the receiver fires with `p` = 0.6. Each tick costs 0.05, until a meal at tick 4 brings 0.97.
 
@@ -187,8 +182,7 @@ A creature can also die of age, so that one with plenty of food but no room to s
 
 ### Mutation, at each split, separately for each of the two creatures
 - Each possible connection has a 1% chance of being redrawn by the same rule used at the start (absent with high probability, otherwise a new random weight). Drawing them present and absent more evenly would push networks toward being two-thirds connected, which removes most differences in path length.
-- Every weight and every bias gains its own Gaussian noise with standard deviation 0.1. With `mutation.values_changed` set, for example to 2, only about that many of them change, picked at random.
-- **Large mutations (optional, off by default).** With `mutation.large` set, 5% of offspring get larger values instead: a 20% chance for each connection, and a standard deviation of 0.5 for biases and weights.
+- Every weight and every bias gains its own Gaussian noise with standard deviation 0.1.
 
 ### Not in version 1
 Learning during life. By default, weights and biases are still fixed from birth to death.
@@ -205,7 +199,6 @@ Learning during life. By default, weights and biases are still fixed from birth 
 | Different foods, and foods that change value | Give each food item a kind |
 | Learning during life | Store each weight twice: at birth and now. In version 1 they are always equal |
 | Inheriting learned weights | Same as above |
-| Richer neuron types | Give each neuron a kind; version 1 has one |
 
 ## What to record
 - Per tick: number of creatures, amount of food of each kind, births, splits, deaths, total energy by cause, and actions that failed because the creature was too tired. A split ends one creature and starts two; it counts as two births and no death.

@@ -6,7 +6,7 @@
 
 use alf_core::{Action, AttackConfig, Cause, Config, End, Genome, World};
 use alf_experiments::wiring::attacker;
-use alf_experiments::{Output, SAMPLE, mean, smell_worlds, still, summary};
+use alf_experiments::{Output, SAMPLE, mean, small_meals, still, summary};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -23,12 +23,7 @@ const COUNT_TICKS: u64 = 1000;
 const CONTEST_TICKS: u64 = 5000;
 
 fn world(lead: f64) -> Config {
-    let [_, (_, mut config)] = smell_worlds();
-    let more = config.energy.food / MEAL;
-    config.energy.food = MEAL;
-    config.world.food_growth *= more;
-    config.world.smell.half *= more;
-    config.world.wear.as_mut().expect("this world has wear").per_meal /= more;
+    let mut config = small_meals(MEAL);
     config.attack = Some(AttackConfig { advantage: lead, ..Default::default() });
     config.mutation = still();
     config

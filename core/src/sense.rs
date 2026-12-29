@@ -1,6 +1,6 @@
 //! The table of inputs: each is a function from (world, creature) to a number.
 
-use crate::{Creature, World};
+use crate::{Creature, Food, World};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,24 +23,31 @@ type Read = fn(&World, &Creature) -> f64;
 
 /// In the same order as the variants of `Sense`.
 const TABLE: [(Sense, &str, Read); 11] = [
-    (Sense::FoodHere, "food_here", |w, c| w.food_at(c.position)),
-    (Sense::FoodAhead, "food_ahead", |w, c| w.food_at(w.neighbor(c.position, c.facing))),
-    (Sense::FoodLeft, "food_left", |w, c| w.food_at(w.neighbor(c.position, c.facing.left()))),
-    (Sense::FoodRight, "food_right", |w, c| w.food_at(w.neighbor(c.position, c.facing.right()))),
+    // 1 if there is food of the first kind on that square, otherwise 0.
+    (Sense::FoodHere, "food_here", |w, c| has(w, c.position, Food::A)),
+    (Sense::FoodAhead, "food_ahead", |w, c| has(w, w.grid().neighbor(c.position, c.facing), Food::A)),
+    (Sense::FoodLeft, "food_left", |w, c| has(w, w.grid().neighbor(c.position, c.facing.left()), Food::A)),
+    (Sense::FoodRight, "food_right", |w, c| has(w, w.grid().neighbor(c.position, c.facing.right()), Food::A)),
     (Sense::Energy, "energy", |w, c| c.energy() / w.config().energy.input_scale),
     // 0 when fresh, 1 when too tired to do anything. Always 0 if fatigue is off.
     (Sense::Fatigue, "fatigue", |w, c| w.config().fatigue.as_ref().map_or(0.0, |f| c.fatigue() / f.max)),
     // The strength of the food's smell here, from 0 to nearly 1. It says nothing about direction.
-    (Sense::Smell, "smell", |w, c| w.config().world.smell.sensed(w.smell_at(c.position))),
+    (Sense::Smell, "smell", |w, c| w.config().world.smell.sensed(w.ground().smell_at(c.position, Food::A))),
     // The same for the second kind of food. Always 0 if there is none.
-    (Sense::FoodBHere, "food_b_here", |w, c| w.food_b_at(c.position)),
-    (Sense::SmellB, "smell_b", |w, c| w.config().world.smell.sensed(w.smell_b_at(c.position))),
+    (Sense::FoodBHere, "food_b_here", |w, c| has(w, c.position, Food::B)),
+    (Sense::SmellB, "smell_b", |w, c| {
+        w.config().world.smell.sensed(w.ground().smell_at(c.position, Food::B))
+    }),
     (Sense::CreatureAhead, "creature_ahead", |w, c| f64::from(u8::from(w.creature_ahead(c).is_some()))),
     // The smell of other creatures, from 0 to nearly 1. A creature doesn't smell itself.
     (Sense::CreatureSmell, "creature_smell", |w, c| {
         w.config().world.smell.sensed_creatures(w.creature_smell_at(c.position) - 1.0)
     }),
 ];
+
+fn has(world: &World, position: usize, food: Food) -> f64 {
+    f64::from(u8::from(world.ground().food_at(position) == Some(food)))
+}
 
 impl Sense {
     pub fn all() -> impl Iterator<Item = Sense> {

@@ -72,7 +72,7 @@ pub fn main(args: Args) -> Result<()> {
             creature_lines.write(&record)?;
         }
     }
-    for record in world.living_records() {
+    for record in world.creatures().iter().map(|c| c.record(None)) {
         creature_lines.write(&record)?;
     }
     for lines in [tick_lines, creature_lines, network_lines] {

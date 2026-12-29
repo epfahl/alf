@@ -1,14 +1,14 @@
 //! Ground on which food grows faster in some places than in others.
 
-use crate::{FertilityConfig, Rng, genome::gaussian};
+use crate::{FertilityConfig, Grid, Rng, random::gaussian};
 
 /// The growth rate of each square relative to the average, which is exactly 1.
 ///
 /// `exp(log_sd * z)`, scaled to average 1, where `z` is a random field: each square's
 /// value is Gaussian with mean 0 and standard deviation 1, and squares a distance `r`
 /// apart have correlation `exp(-r^2 / (2 * correlation_length^2))`. It wraps around like the world.
-pub fn map(config: &FertilityConfig, width: usize, height: usize, rng: &mut Rng) -> Vec<f64> {
-    let mut field = field(config.correlation_length, width, height, rng);
+pub fn map(config: &FertilityConfig, grid: Grid, rng: &mut Rng) -> Vec<f64> {
+    let mut field = field(config.correlation_length, grid, rng);
     for z in &mut field {
         *z = (config.log_sd * *z).exp();
     }
@@ -18,8 +18,8 @@ pub fn map(config: &FertilityConfig, width: usize, height: usize, rng: &mut Rng)
 
 /// Splits the world into regions of two kinds, each covering half of the squares: true where a
 /// random field like the one behind `map` is above its median.
-pub fn regions(correlation_length: f64, width: usize, height: usize, rng: &mut Rng) -> Vec<bool> {
-    let field = field(correlation_length, width, height, rng);
+pub fn regions(correlation_length: f64, grid: Grid, rng: &mut Rng) -> Vec<bool> {
+    let field = field(correlation_length, grid, rng);
     let mut sorted = field.clone();
     sorted.sort_by(f64::total_cmp);
     let median = sorted[sorted.len() / 2];
@@ -27,7 +27,8 @@ pub fn regions(correlation_length: f64, width: usize, height: usize, rng: &mut R
 }
 
 /// The random field `z` of `map`.
-fn field(correlation_length: f64, width: usize, height: usize, rng: &mut Rng) -> Vec<f64> {
+fn field(correlation_length: f64, grid: Grid, rng: &mut Rng) -> Vec<f64> {
+    let Grid { width, height } = grid;
     let noise = (0..width * height).map(|_| gaussian(rng)).collect();
     // Blurring independent noise by s gives correlation exp(-r^2 / (4 * s^2)).
     let kernel = kernel(correlation_length / std::f64::consts::SQRT_2);
@@ -73,7 +74,7 @@ mod tests {
         let mut sums = [[0.0; 2]; 7];
         let maps = 200;
         for seed in 0..maps {
-            let map = map(&config, width, height, &mut Rng::seed_from_u64(seed));
+            let map = map(&config, Grid { width, height }, &mut Rng::seed_from_u64(seed));
             assert!((map.iter().sum::<f64>() / map.len() as f64 - 1.0).abs() < 1e-9);
             let logs: Vec<f64> = map.iter().map(|f| f.ln()).collect();
             let mean = logs.iter().sum::<f64>() / logs.len() as f64;
