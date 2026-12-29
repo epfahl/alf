@@ -7,7 +7,7 @@
 
 use alf_core::{Action, AttackConfig, ByAction, Cause, Config, CreatureId, Genome, LearningConfig};
 use alf_core::{Sense, World};
-use alf_experiments::wiring::{attacker, contests};
+use alf_experiments::wiring::{attacker, contests, sometimes_attacker};
 use alf_experiments::{Output, SAMPLE, compete, gentle_rewiring, mean, sample, small_meals, still, summary};
 use rayon::prelude::*;
 use serde::Serialize;
@@ -170,16 +170,6 @@ fn watch(mut world: World, sample_at: &[u64]) -> Vec<Habits> {
     found
 }
 
-/// Attacks a creature ahead about half of the time, whatever its energy.
-fn indifferent() -> Genome {
-    let mut genome = attacker(0.0);
-    for neuron in genome.neurons.iter_mut().filter(|n| n.action == Some(Action::Eat) && n.bias < -100.0) {
-        // Cancels the weight from "creature ahead".
-        neuron.bias = -500.0;
-    }
-    genome
-}
-
 fn name(above: f64) -> String {
     match above {
         f64::INFINITY => "never".into(),
@@ -197,7 +187,7 @@ fn main() {
         &json!({
             "seeds": SEEDS, "meal": MEAL, "wired_advantages": WIRED_ADVANTAGES, "contest_ticks": CONTEST_TICKS,
             "evolved_advantages": EVOLVED_ADVANTAGES, "ways": WAYS, "sample_at": SAMPLE_AT,
-            "rare": RARE, "check_at": CHECK_AT, "indifferent": indifferent(), "watch_ticks": WATCH_TICKS, "bands": BANDS, "clearly_more": CLEARLY_MORE,
+            "rare": RARE, "check_at": CHECK_AT, "indifferent": sometimes_attacker(0.0), "watch_ticks": WATCH_TICKS, "bands": BANDS, "clearly_more": CLEARLY_MORE,
             "wired_configs": WIRED_ADVANTAGES.map(|a| Config { mutation: still(), ..world(a) }),
             "creatures": creatures.iter().map(|k| json!({ "attacks": k.0, "genome": k.1 })).collect::<Vec<_>>(),
             "evolving": configs,
@@ -258,7 +248,7 @@ fn main() {
         let habits: Vec<_> = (1..=SEEDS)
             .into_par_iter()
             .map(|seed| {
-                let start = vec![indifferent(); SAMPLE];
+                let start = vec![sometimes_attacker(0.0); SAMPLE];
                 watch(World::with_genomes(config.clone(), 8_000_000 + seed, start), &[CHECK_AT]).pop()
             })
             .collect();

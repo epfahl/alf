@@ -64,8 +64,8 @@ pub fn forager(food_to_eat: f64, smell: Option<f64>) -> Genome {
     b.genome
 }
 
-/// The best hand-wired creature so far: the smell follower of `keeping-smell`, without its unused neurons and inputs. It eats 98% of
-/// the time on food and 2% off it. `forager` eats 98% and 12%.
+/// The best hand-wired creature so far: the smell follower of `keeping-smell`, without its unused
+/// neurons and inputs. It eats 98% of the time on food and 2% off it. `forager` eats 98% and 12%.
 pub fn careful_follower() -> Genome {
     let mut b = Builder::default();
     let here = [b.input(Sense::FoodHere), b.input(Sense::FoodHere)];
@@ -82,8 +82,9 @@ pub fn careful_follower() -> Genome {
 }
 
 /// Wanders by smell, eats on food, and attacks a creature ahead only above some energy: always if that
-/// is 0, and never if it is infinite. Weights are large, so that these neurons hardly ever do the unexpected. Only within a few units
-/// of energy of the threshold is it a matter of chance whether a creature attacks.
+/// is 0, and never if it is infinite. Weights are large, so that these neurons hardly ever do the
+/// unexpected. Only within a few units of energy of the threshold is it a matter of chance whether a
+/// creature attacks.
 pub fn attacker(above: f64) -> Genome {
     let mut b = Builder::default();
     let here = b.input(Sense::FoodHere);
@@ -111,6 +112,18 @@ pub fn attacker(above: f64) -> Genome {
         }
     }
     b.genome
+}
+
+/// The same creature, but it attacks a creature ahead only some of the time, whatever its energy.
+/// With a creature ahead, `pull` is the total of each of the two neurons that attack: at 0 each fires
+/// half of the time. How often that makes it attack also depends on its votes to move and turn.
+pub fn sometimes_attacker(pull: f64) -> Genome {
+    let mut genome = attacker(0.0);
+    let ahead = 500.0;
+    for neuron in genome.neurons.iter_mut().filter(|n| n.action == Some(Action::Eat) && n.bias < -100.0) {
+        neuron.bias = pull - ahead;
+    }
+    genome
 }
 
 /// The first creature's share of a shared world in each of several worlds.
