@@ -85,8 +85,7 @@ The old `boids` simulations made flocks from three local rules: don't crowd, fac
 
 **Built (2026-12-28):** creatures can eat each other (`attack` in the configuration), and sense each other with `creature_ahead` and `creature_smell`. They come to attack on purpose if `advantage` is 0 (F39). Still open:
 
-- Why do creatures hardly evolve to attack with an `advantage` of 15, although even weak tendencies to attack pay for hand-wired creatures (F41, F42)? Take evolved creatures that don't attack, add a connection from "creature ahead" to a neuron for eating in 10 of them, and put those among 190 unchanged ones. If the 10 gain, mutation supplies or keeps such connections too rarely. If they don't, attacking pays less among evolved creatures than among hand-wired ones.
-- How easily does the second step evolve, from always attacking to attacking only when rich (3 of 395 populations, F41)? Start from evolved populations that always attack, with an `advantage` of 10 or 15, and see how often the connection from energy spreads.
+- Attacking only when rich evolved in 3 of 395 populations (F41). Whether it pays among evolved creatures wasn't tested. Attacking whatever their energy doesn't with an `advantage` of 15 (F43). Set aside on 2026-12-29: more tests would tell us about one formula and its settings, not about whether complex behavior emerges.
 - Do potential victims come to keep away from others, or to flee?
 - Does grouping or spreading out emerge once others are dangerous?
 - Offspring are easy victims for richer neighbors. Safer places to split, or parents that protect them, would need more from the world.
@@ -144,7 +143,7 @@ Save strong networks and use them to seed new worlds.
 
 ## 11. Creature signaling
 
-Status: open | Created: 2026-12-27
+Status: open | Created: 2026-12-27 | Revised: 2026-12-29
 
 A creature gives off a signal that weakens with distance, like a smell (#5), and others can sense it. The signal could carry how strongly the sender smells food, so that creatures out of range of the food can still climb toward it.
 
@@ -154,7 +153,15 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 - **What others found.** In Witkowski and Ikegami (2016, see #6), each agent's network set the strength of its signal, at a small energy cost, separately from moving. Others received the strength divided by distance. Nothing gave the signal a meaning, yet signaling evolved, and agents gathered around food only with it on. Silent agents added to a signaling population took over, and the swarming ended, so watch for freeloaders here too. Newborns were placed at random, so nearness to relatives wasn't what kept signaling going.
 - **Separate from other smells,** so that a creature can tell a signal from food.
 
-`SPEC.md` lists signaling as a later layer. Best after #5 and #6.
+**A first version** (proposed 2026-12-29, not decided):
+
+- One more output neuron, which doesn't compete with the actions. When it fires, the creature gives off a signal for that tick, at a small energy cost. The signal spreads like a smell. We give it no meaning.
+- One more sense: the strength of the signals of others.
+- Networks start random, as always. Compare worlds where the signal can be sensed with worlds where it is given off and paid for, but can't be sensed.
+- **It counts as used** if creatures lose contests to copies of themselves that can hear, once they are made deaf. That says more than whether they signal.
+- **To avoid endless tuning,** decide the settings and the number of experiments beforehand, and move on if nothing comes of them.
+
+`SPEC.md` lists signaling as a later layer.
 
 ## 12. Terrain
 

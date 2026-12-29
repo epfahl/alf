@@ -447,3 +447,14 @@ Status: holds | Date: 2026-12-29 | Source: `experiments/weak-attackers`, at `1a8
 - **By chance alone,** 10 creatures that never attack also ended at 5%, and were gone in 139 of 200 worlds.
 
 **Evidence:** strong that there is no gap to jump over with an `advantage` of 15 or less. This rules out the candidate named in F41, that weak tendencies to attack don't pay, at least among hand-wired creatures. Why evolved populations hardly attack with an `advantage` of 15 is still not known.
+
+## F43. With an `advantage` of 15, attacking doesn't pay among evolved creatures, so evolution didn't miss it
+
+Status: holds | Date: 2026-12-29 | Source: `experiments/added-attack`, at `e479e7c`
+
+40 populations evolved for 100,000 ticks with an `advantage` of 15. In the 37 that hardly attacked, 10 creatures got a stronger connection from "creature ahead" to eating, and started among 190 unchanged ones from the same population. Shares are averages after 5,000 ticks, and start at 5%.
+
+- **With an `advantage` of 15,** changed creatures that attack 6%, 14%, 40%, and 63% of the time ended at 5.3%, 5.1%, 3.4%, and 1.7%. Unchanged creatures ended at 4.8%. The standard error is at most 0.6 percentage points.
+- **With an `advantage` of 0,** creatures changed in the same ways attacked 11%, 26%, 53%, and 76% of the time, and ended at 12%, 25%, 49%, and 58%.
+
+**Evidence:** strong that attacking pays less among evolved creatures than among the hand-wired ones of F42, and that this is why it stays rare with an `advantage` of 15. **What pays among hand-wired creatures can fail to pay among evolved ones,** so test a behavior among evolved creatures before asking why evolution didn't find it. That also limits what F40 to F42 say about evolution. Why the two differ is not known.
