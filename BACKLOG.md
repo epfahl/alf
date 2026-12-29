@@ -69,7 +69,7 @@ To test: smell alone against today's directional sensors, then against the other
 
 ## 6. Creature interaction
 
-Status: open | Created: 2026-12-27 | Revised: 2026-12-27
+Status: open | Created: 2026-12-27 | Revised: 2026-12-28
 
 Nothing about interaction has been explored yet. Creatures only block each other's way and compete for food. Letting them sense each other could be powerful.
 
@@ -82,6 +82,13 @@ The old `boids` simulations made flocks from three local rules: don't crowd, fac
 - **It has been done with signals.** [Witkowski and Ikegami (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4847771/) evolved agents that couldn't sense food, only each other's signals. Agents near food gained energy without knowing it, and lived to signal; those far away died. So a crowd tended to mark food, and creatures that stayed with the crowd did better than ones that wandered. See #11.
 - **Reasons to flee.** [Olson and others (2013)](https://arxiv.org/abs/1209.3330) found that predators confused by many targets were pressure enough for prey to evolve swarming. Here there are no predators yet, because creatures can't harm each other. Attacking or eating another creature would have to be added first, with energy passing between creatures. `SPEC.md` lists such transfers as a later layer.
 - **How to tell.** Compare the spacing and facing of neighbors with what chance gives, and with creatures that can't sense each other.
+
+**Built (2026-12-28):** creatures can eat each other (`attack` in the configuration), and sense each other with `creature_ahead` and `creature_smell`. They come to attack on purpose if no lead in energy is needed (F39). Still open:
+
+- Would attacking only when rich pay? Evolved creatures don't do it. A creature wired by hand could show whether it is worth finding.
+- Do potential victims come to keep away from others, or to flee?
+- Does grouping or spreading out emerge once others are dangerous?
+- Offspring are easy victims for richer neighbors. Safer places to split, or parents that protect them, would need more from the world.
 
 Signals that creatures choose to send are in #11.
 
