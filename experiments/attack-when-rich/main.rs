@@ -4,8 +4,8 @@
 //! and eat in the same way, and differ only in when they attack a creature ahead of them: never,
 //! always, or only above some energy.
 
-use alf_core::{Action, AttackConfig, Cause, Config, End, Genome, Sense, World};
-use alf_experiments::wiring::Builder;
+use alf_core::{Action, AttackConfig, Cause, Config, End, Genome, World};
+use alf_experiments::wiring::attacker;
 use alf_experiments::{Output, SAMPLE, mean, smell_worlds, still, summary};
 use rayon::prelude::*;
 use serde::Serialize;
@@ -32,37 +32,6 @@ fn world(lead: f64) -> Config {
     config.attack = Some(AttackConfig { advantage: lead, ..Default::default() });
     config.mutation = still();
     config
-}
-
-/// Weights are large, so that these neurons hardly ever do the unexpected. Only within a few units
-/// of energy of the threshold is it a matter of chance whether a creature attacks.
-fn wire(above: f64) -> Genome {
-    let mut b = Builder::default();
-    let here = b.input(Sense::FoodHere);
-    let smell = b.input(Sense::Smell);
-    let onward = b.adapting(Some(Action::MoveForward), 0.0, 0.2);
-    let turn = b.adapting(Some(Action::TurnLeft), -0.3, 0.2);
-    b.connect(smell, onward, 1);
-    b.connect(smell, turn, -1);
-    // Two votes to eat, so that eating wins over moving or turning.
-    for _ in 0..2 {
-        let eat = b.neuron(Some(Action::Eat), -4.0);
-        b.connect(here, eat, 8);
-    }
-    if above.is_finite() {
-        let ahead = b.input(Sense::CreatureAhead);
-        let energy = b.input(Sense::Energy);
-        for _ in 0..2 {
-            // Energy is sensed divided by 100. Without a creature ahead, the total stays far below 0
-            // up to 1,000 energy.
-            let (per_energy, enough) = (50.0, 500.0);
-            let threshold = if above > 0.0 { per_energy * above / 100.0 } else { -4.0 };
-            let eat = b.neuron(Some(Action::Eat), -enough - threshold);
-            b.connect(ahead, eat, enough);
-            b.connect(energy, eat, if above > 0.0 { per_energy } else { 0.0 });
-        }
-    }
-    b.genome
 }
 
 #[derive(Default, Serialize)]
@@ -130,7 +99,7 @@ fn name(above: f64) -> String {
 }
 
 fn main() {
-    let kinds = ABOVE.map(|above| (name(above), wire(above)));
+    let kinds = ABOVE.map(|above| (name(above), attacker(above)));
     let mut output = Output::new(
         "attack-when-rich",
         &json!({

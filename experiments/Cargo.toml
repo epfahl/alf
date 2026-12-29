@@ -133,3 +133,7 @@ path = "eating-each-other/main.rs"
 [[bin]]
 name = "attack-when-rich"
 path = "attack-when-rich/main.rs"
+
+[[bin]]
+name = "steps-to-attacking-when-rich"
+path = "steps-to-attacking-when-rich/main.rs"

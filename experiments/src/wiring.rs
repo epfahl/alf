@@ -88,6 +88,38 @@ pub fn careful_follower() -> Genome {
     b.genome
 }
 
+/// Wanders by smell, eats on food, and attacks a creature ahead only above some energy: always if that
+/// is 0, and never if it is infinite. Weights are large, so that these neurons hardly ever do the unexpected. Only within a few units
+/// of energy of the threshold is it a matter of chance whether a creature attacks.
+pub fn attacker(above: f64) -> Genome {
+    let mut b = Builder::default();
+    let here = b.input(Sense::FoodHere);
+    let smell = b.input(Sense::Smell);
+    let onward = b.adapting(Some(Action::MoveForward), 0.0, 0.2);
+    let turn = b.adapting(Some(Action::TurnLeft), -0.3, 0.2);
+    b.connect(smell, onward, 1);
+    b.connect(smell, turn, -1);
+    // Two votes to eat, so that eating wins over moving or turning.
+    for _ in 0..2 {
+        let eat = b.neuron(Some(Action::Eat), -4.0);
+        b.connect(here, eat, 8);
+    }
+    if above.is_finite() {
+        let ahead = b.input(Sense::CreatureAhead);
+        let energy = b.input(Sense::Energy);
+        for _ in 0..2 {
+            // Energy is sensed divided by 100. Without a creature ahead, the total stays far below 0
+            // up to 1,000 energy.
+            let (per_energy, enough) = (50.0, 500.0);
+            let threshold = if above > 0.0 { per_energy * above / 100.0 } else { -4.0 };
+            let eat = b.neuron(Some(Action::Eat), -enough - threshold);
+            b.connect(ahead, eat, enough);
+            b.connect(energy, eat, if above > 0.0 { per_energy } else { 0.0 });
+        }
+    }
+    b.genome
+}
+
 /// The first creature's share of a shared world in each of several worlds.
 pub fn contests(
     config: &Config,
