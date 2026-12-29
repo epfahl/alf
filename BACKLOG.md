@@ -69,7 +69,7 @@ To test: smell alone against today's directional sensors, then against the other
 
 ## 6. Creature interaction
 
-Status: open | Created: 2026-12-27 | Revised: 2026-12-28
+Status: open | Created: 2026-12-27 | Revised: 2026-12-29
 
 Nothing about interaction has been explored yet. Creatures only block each other's way and compete for food. Letting them sense each other could be powerful.
 
@@ -85,7 +85,7 @@ The old `boids` simulations made flocks from three local rules: don't crowd, fac
 
 **Built (2026-12-28):** creatures can eat each other (`attack` in the configuration), and sense each other with `creature_ahead` and `creature_smell`. They come to attack on purpose if no lead in energy is needed (F39). Still open:
 
-- Would attacking only when rich pay? Evolved creatures don't do it. A creature wired by hand could show whether it is worth finding.
+- Can evolution find attacking only when rich? It pays when attackers need a lead of 25 (F40), but always attacking doesn't, and that may be a step on the way. With a lead between 0 and 25, both steps may pay.
 - Do potential victims come to keep away from others, or to flee?
 - Does grouping or spreading out emerge once others are dangerous?
 - Offspring are easy victims for richer neighbors. Safer places to split, or parents that protect them, would need more from the world.

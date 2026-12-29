@@ -408,3 +408,15 @@ A creature that tries to eat off food attacks the creature ahead. An attack cost
 - **Attackers against creatures raised without attacks,** in a world where no lead is needed: 24 of 39, 29 of 40, 21 of 39, and 22 of 40. In a world without attacks they won 11 to 18 of about 40.
 
 **Evidence:** strong that attacking on purpose emerges where it pays, and not where it doesn't. Strong that 6 hidden neurons gave no advantage here, and moderate that they are a handicap (F38 saw no clear difference, in other worlds and with other senses). Weak that attacking helps in contests.
+
+## F40. Attacking only when rich pays if an attacker needs a lead in energy, though evolution didn't find it
+
+Status: holds | Date: 2026-12-29 | Source: `experiments/attack-when-rich`
+
+Creatures wired by hand, in the world of F39, attacked a creature ahead of them never, always, or only above 30, 45, 60, or 75 energy. Contests lasted 5,000 ticks, in 40 worlds each.
+
+- **With a lead of 25 needed to succeed half of the time,** creatures that attack only above 45, 60, or 75 energy won all 40 contests against creatures that never attack, and all 40 against creatures that always do. Creatures that always attack lost all 40 to creatures that never do.
+- **With no lead needed,** creatures that always attack won all 40 against creatures that never do. Attacking only above 30 energy made no clear difference to that (22 of 40), and a higher threshold lost.
+- **With a lead of 50,** only attacking above 75 energy beat never attacking (32 of 40).
+
+**Evidence:** strong that combining two senses, energy and a creature ahead, pays with a lead of 25. In F39 no population came to do it. A possible reason, not tested, is that evolution would have to pass through "always attack", which is harmful with a lead of 25. With no lead needed that step pays, but the next one gains nothing.

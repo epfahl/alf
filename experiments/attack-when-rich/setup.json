@@ -1,0 +1,894 @@
+{
+  "commit": "2fc591f2fca8f76673abc4ce67444c41620960dc",
+  "uncommitted_changes": false,
+  "configs": [
+    {
+      "attack": {
+        "advantage": 0.0,
+        "cost": 5.0,
+        "gain": 0.6666666666666666,
+        "softness": 15.0
+      },
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": null,
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.0,
+        "connection_redraw": 0.0,
+        "large": null,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.0,
+        "values_changed": null,
+        "weight_sd": 0.0
+      },
+      "network": {
+        "adapting": 0.0,
+        "bias_sd": 1.0,
+        "hidden": 6,
+        "input_to_hidden": null,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "real_weights": false,
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": null,
+        "food_decay": 0.001,
+        "food_growth": 0.004,
+        "height": 100,
+        "smell": {
+          "creature_half": 1.0,
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    },
+    {
+      "attack": {
+        "advantage": 25.0,
+        "cost": 5.0,
+        "gain": 0.6666666666666666,
+        "softness": 15.0
+      },
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": null,
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.0,
+        "connection_redraw": 0.0,
+        "large": null,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.0,
+        "values_changed": null,
+        "weight_sd": 0.0
+      },
+      "network": {
+        "adapting": 0.0,
+        "bias_sd": 1.0,
+        "hidden": 6,
+        "input_to_hidden": null,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "real_weights": false,
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": null,
+        "food_decay": 0.001,
+        "food_growth": 0.004,
+        "height": 100,
+        "smell": {
+          "creature_half": 1.0,
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    },
+    {
+      "attack": {
+        "advantage": 50.0,
+        "cost": 5.0,
+        "gain": 0.6666666666666666,
+        "softness": 15.0
+      },
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": null,
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.0,
+        "connection_redraw": 0.0,
+        "large": null,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.0,
+        "values_changed": null,
+        "weight_sd": 0.0
+      },
+      "network": {
+        "adapting": 0.0,
+        "bias_sd": 1.0,
+        "hidden": 6,
+        "input_to_hidden": null,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "real_weights": false,
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": null,
+        "food_decay": 0.001,
+        "food_growth": 0.004,
+        "height": 100,
+        "smell": {
+          "creature_half": 1.0,
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    }
+  ],
+  "contest_ticks": 5000,
+  "count_ticks": 1000,
+  "creatures": [
+    {
+      "attacks": "never",
+      "genome": {
+        "connections": [
+          [
+            1,
+            2,
+            1.0
+          ],
+          [
+            1,
+            3,
+            -1.0
+          ],
+          [
+            0,
+            4,
+            8.0
+          ],
+          [
+            0,
+            5,
+            8.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "smell"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 2,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 3,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "attacks": "always",
+      "genome": {
+        "connections": [
+          [
+            1,
+            2,
+            1.0
+          ],
+          [
+            1,
+            3,
+            -1.0
+          ],
+          [
+            0,
+            4,
+            8.0
+          ],
+          [
+            0,
+            5,
+            8.0
+          ],
+          [
+            6,
+            8,
+            500.0
+          ],
+          [
+            7,
+            8,
+            0.0
+          ],
+          [
+            6,
+            9,
+            500.0
+          ],
+          [
+            7,
+            9,
+            0.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "smell"
+          },
+          {
+            "id": 6,
+            "sense": "creature_ahead"
+          },
+          {
+            "id": 7,
+            "sense": "energy"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 2,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 3,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -496.0,
+            "id": 8,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -496.0,
+            "id": 9,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "attacks": "above 30",
+      "genome": {
+        "connections": [
+          [
+            1,
+            2,
+            1.0
+          ],
+          [
+            1,
+            3,
+            -1.0
+          ],
+          [
+            0,
+            4,
+            8.0
+          ],
+          [
+            0,
+            5,
+            8.0
+          ],
+          [
+            6,
+            8,
+            500.0
+          ],
+          [
+            7,
+            8,
+            50.0
+          ],
+          [
+            6,
+            9,
+            500.0
+          ],
+          [
+            7,
+            9,
+            50.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "smell"
+          },
+          {
+            "id": 6,
+            "sense": "creature_ahead"
+          },
+          {
+            "id": 7,
+            "sense": "energy"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 2,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 3,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -515.0,
+            "id": 8,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -515.0,
+            "id": 9,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "attacks": "above 45",
+      "genome": {
+        "connections": [
+          [
+            1,
+            2,
+            1.0
+          ],
+          [
+            1,
+            3,
+            -1.0
+          ],
+          [
+            0,
+            4,
+            8.0
+          ],
+          [
+            0,
+            5,
+            8.0
+          ],
+          [
+            6,
+            8,
+            500.0
+          ],
+          [
+            7,
+            8,
+            50.0
+          ],
+          [
+            6,
+            9,
+            500.0
+          ],
+          [
+            7,
+            9,
+            50.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "smell"
+          },
+          {
+            "id": 6,
+            "sense": "creature_ahead"
+          },
+          {
+            "id": 7,
+            "sense": "energy"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 2,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 3,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -522.5,
+            "id": 8,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -522.5,
+            "id": 9,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "attacks": "above 60",
+      "genome": {
+        "connections": [
+          [
+            1,
+            2,
+            1.0
+          ],
+          [
+            1,
+            3,
+            -1.0
+          ],
+          [
+            0,
+            4,
+            8.0
+          ],
+          [
+            0,
+            5,
+            8.0
+          ],
+          [
+            6,
+            8,
+            500.0
+          ],
+          [
+            7,
+            8,
+            50.0
+          ],
+          [
+            6,
+            9,
+            500.0
+          ],
+          [
+            7,
+            9,
+            50.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "smell"
+          },
+          {
+            "id": 6,
+            "sense": "creature_ahead"
+          },
+          {
+            "id": 7,
+            "sense": "energy"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 2,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 3,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -530.0,
+            "id": 8,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -530.0,
+            "id": 9,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "attacks": "above 75",
+      "genome": {
+        "connections": [
+          [
+            1,
+            2,
+            1.0
+          ],
+          [
+            1,
+            3,
+            -1.0
+          ],
+          [
+            0,
+            4,
+            8.0
+          ],
+          [
+            0,
+            5,
+            8.0
+          ],
+          [
+            6,
+            8,
+            500.0
+          ],
+          [
+            7,
+            8,
+            50.0
+          ],
+          [
+            6,
+            9,
+            500.0
+          ],
+          [
+            7,
+            9,
+            50.0
+          ]
+        ],
+        "inputs": [
+          {
+            "id": 0,
+            "sense": "food_here"
+          },
+          {
+            "id": 1,
+            "sense": "smell"
+          },
+          {
+            "id": 6,
+            "sense": "creature_ahead"
+          },
+          {
+            "id": 7,
+            "sense": "energy"
+          }
+        ],
+        "learning_rate": 0.0,
+        "neurons": [
+          {
+            "action": "move_forward",
+            "bias": 0.0,
+            "id": 2,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "turn_left",
+            "bias": -0.3,
+            "id": 3,
+            "kind": "random",
+            "rate": 0.2
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 4,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -4.0,
+            "id": 5,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -537.5,
+            "id": 8,
+            "kind": "random",
+            "rate": 0.0
+          },
+          {
+            "action": "eat",
+            "bias": -537.5,
+            "id": 9,
+            "kind": "random",
+            "rate": 0.0
+          }
+        ]
+      }
+    }
+  ],
+  "leads": [
+    0.0,
+    25.0,
+    50.0
+  ],
+  "meal": 15.0,
+  "seeds": 40,
+  "watch_ticks": 3000
+}

@@ -98,7 +98,7 @@ fn watch(config: &Config, seed: u64, genome: &Genome) -> Option<Habits> {
     }
     habits.energy /= habits.creatures * COUNT_TICKS as f64;
     habits.attacks_when_ahead = (ahead > 0.0).then_some(chose / ahead);
-    habits.profit = (habits.attacks > 0).then(|| gained / habits.attacks as f64 - config.energy.eat_cost);
+    habits.profit = (habits.attacks > 0).then_some(gained / habits.attacks as f64 - config.energy.eat_cost);
     (!world.creatures().is_empty()).then_some(habits)
 }
 
