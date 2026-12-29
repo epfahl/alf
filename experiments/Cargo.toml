@@ -53,3 +53,7 @@ path = "steps-to-attacking-when-rich/main.rs"
 [[bin]]
 name = "weak-attackers"
 path = "weak-attackers/main.rs"
+
+[[bin]]
+name = "added-attack"
+path = "added-attack/main.rs"
