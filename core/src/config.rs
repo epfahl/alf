@@ -305,7 +305,7 @@ pub struct AttackConfig {
     pub gain: f64,
     /// How much more energy than the victim an attacker needs to succeed half of the time.
     pub advantage: f64,
-    /// How gradually the chance of success rises with the attacker's lead, in energy. The odds grow
+    /// How gradually the chance of success rises with how much more energy the attacker has. The odds grow
     /// by a factor of 2.7 for each step of this size.
     pub softness: f64,
 }

@@ -395,28 +395,28 @@ Populations started from random networks with 0, 1, 3, or 6 hidden neurons (abou
 
 **Evidence:** strong that 6 hidden neurons gave no large advantage in these worlds. Together with F37, size cost nothing up to 6 hidden neurons, and slowed adaptation at 24 and above. This gives a test for a new world: if it rewards more complex behavior, creatures with hidden neurons should beat creatures without.
 
-## F39. Creatures come to attack each other when no lead in energy is needed, and hidden neurons still don't pay
+## F39. Creatures come to attack each other when `advantage` is 0, and hidden neurons still don't pay
 
 Status: holds | Date: 2026-12-28 | Source: `experiments/eating-each-other`
 
-A creature that tries to eat off food attacks the creature ahead. An attack costs 5 energy, and a success gives two thirds of the victim's. The lead in energy needed to succeed half of the time was 50, 25, or 0. Populations started from random networks with 0 or 6 hidden neurons.
+A creature that tries to eat off food attacks the creature ahead. An attack costs 5 energy, and a success gives two thirds of the victim's. How much more energy than its victim an attacker needs to succeed half of the time (`advantage`) was 50, 25, or 0. Populations started from random networks with 0 or 6 hidden neurons.
 
-- **With no lead needed,** after 30,000 ticks, creatures with learning and 0 hidden neurons tried to eat 47% of the time when off food with a creature ahead, and 4% of the time with nobody ahead. Prey gave them 13% of their energy. Their populations averaged 190 creatures, against 263 without attacks.
-- **With a lead of 25 or 50 needed,** 22% and 8% to 10% of attacks succeeded. Creatures of every kind tried to eat with a creature ahead at most 8% of the time, about as often as with nobody ahead or less.
+- **With an `advantage` of 0,** after 30,000 ticks, creatures with learning and 0 hidden neurons tried to eat 47% of the time when off food with a creature ahead, and 4% of the time with nobody ahead. Prey gave them 13% of their energy. Their populations averaged 190 creatures, against 263 without attacks.
+- **With an `advantage` of 25 or 50,** 22% and 8% to 10% of attacks succeeded. Creatures of every kind tried to eat with a creature ahead at most 8% of the time, about as often as with nobody ahead or less.
 - **Rich creatures didn't attack more than poor ones,** though they succeed more often. Siblings were attacked as often as others.
 - **Hidden neurons:** creatures with 6 won 104 of 318 contests against creatures with 0, over all eight cases, including without attacks. They were behind in each of them.
-- **Attackers against creatures raised without attacks,** in a world where no lead is needed: 24 of 39, 29 of 40, 21 of 39, and 22 of 40. In a world without attacks they won 11 to 18 of about 40.
+- **Attackers against creatures raised without attacks,** in a world with an `advantage` of 0: 24 of 39, 29 of 40, 21 of 39, and 22 of 40. In a world without attacks they won 11 to 18 of about 40.
 
 **Evidence:** strong that attacking on purpose emerges where it pays, and not where it doesn't. Strong that 6 hidden neurons gave no advantage here, and moderate that they are a handicap (F38 saw no clear difference, in other worlds and with other senses). Weak that attacking helps in contests.
 
-## F40. Attacking only when rich pays if an attacker needs a lead in energy, though evolution didn't find it
+## F40. Attacking only when rich pays if `advantage` is 25, though evolution didn't find it
 
 Status: holds | Date: 2026-12-29 | Source: `experiments/attack-when-rich`
 
 Creatures wired by hand, in the world of F39, attacked a creature ahead of them never, always, or only above 30, 45, 60, or 75 energy. Contests lasted 5,000 ticks, in 40 worlds each.
 
-- **With a lead of 25 needed to succeed half of the time,** creatures that attack only above 45, 60, or 75 energy won all 40 contests against creatures that never attack, and all 40 against creatures that always do. Creatures that always attack lost all 40 to creatures that never do.
-- **With no lead needed,** creatures that always attack won all 40 against creatures that never do. Attacking only above 30 energy made no clear difference to that (22 of 40), and a higher threshold lost.
-- **With a lead of 50,** only attacking above 75 energy beat never attacking (32 of 40).
+- **With an `advantage` of 25, which is how much more energy than its victim an attacker needs to succeed half of the time,** creatures that attack only above 45, 60, or 75 energy won all 40 contests against creatures that never attack, and all 40 against creatures that always do. Creatures that always attack lost all 40 to creatures that never do.
+- **With an `advantage` of 0,** creatures that always attack won all 40 against creatures that never do. Attacking only above 30 energy made no clear difference to that (22 of 40), and a higher threshold lost.
+- **With an `advantage` of 50,** only attacking above 75 energy beat never attacking (32 of 40).
 
-**Evidence:** strong that combining two senses, energy and a creature ahead, pays with a lead of 25. In F39 no population came to do it. A possible reason, not tested, is that evolution would have to pass through "always attack", which is harmful with a lead of 25. With no lead needed that step pays, but the next one gains nothing.
+**Evidence:** strong that combining two senses, energy and a creature ahead, pays with an `advantage` of 25. In F39 no population came to do it. A possible reason, not tested, is that evolution would have to pass through "always attack", which is harmful with an `advantage` of 25. With an `advantage` of 0 that step pays, but the next one gains nothing.

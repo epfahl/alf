@@ -83,9 +83,9 @@ The old `boids` simulations made flocks from three local rules: don't crowd, fac
 - **Reasons to flee.** [Olson and others (2013)](https://arxiv.org/abs/1209.3330) found that predators confused by many targets were pressure enough for prey to evolve swarming. Here there are no predators yet, because creatures can't harm each other. Attacking or eating another creature would have to be added first, with energy passing between creatures. `SPEC.md` lists such transfers as a later layer.
 - **How to tell.** Compare the spacing and facing of neighbors with what chance gives, and with creatures that can't sense each other.
 
-**Built (2026-12-28):** creatures can eat each other (`attack` in the configuration), and sense each other with `creature_ahead` and `creature_smell`. They come to attack on purpose if no lead in energy is needed (F39). Still open:
+**Built (2026-12-28):** creatures can eat each other (`attack` in the configuration), and sense each other with `creature_ahead` and `creature_smell`. They come to attack on purpose if `advantage` is 0 (F39). Still open:
 
-- Can evolution find attacking only when rich? It pays when attackers need a lead of 25 (F40), but always attacking doesn't, and that may be a step on the way. With a lead between 0 and 25, both steps may pay.
+- Can evolution find attacking only when rich? It pays with an `advantage` of 25 (F40), but always attacking doesn't, and that may be a step on the way. With an `advantage` between 0 and 25, both steps may pay.
 - Do potential victims come to keep away from others, or to flee?
 - Does grouping or spreading out emerge once others are dangerous?
 - Offspring are easy victims for richer neighbors. Safer places to split, or parents that protect them, would need more from the world.

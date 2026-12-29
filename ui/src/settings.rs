@@ -288,9 +288,9 @@ impl Settings {
                 number(ui, "Share gained", meaning, &mut a.gain, default.gain, 0.0..=1.0, false);
                 let meaning = "How much more energy than its victim an attacker needs to succeed half of the \
                     time.";
-                let (lead, d) = (&mut a.advantage, default.advantage);
-                number(ui, "Lead needed", meaning, lead, d, -100.0..=200.0, false);
-                let meaning = "How gradually the chance of success rises with the attacker's lead, in energy. \
+                let (advantage, d) = (&mut a.advantage, default.advantage);
+                number(ui, "Advantage needed", meaning, advantage, d, -100.0..=200.0, false);
+                let meaning = "How gradually the chance of success rises with how much more energy the attacker has. \
                     Lower makes the outcome more certain.";
                 number(ui, "Softness", meaning, &mut a.softness, default.softness, 1.0..=100.0, true);
             }
