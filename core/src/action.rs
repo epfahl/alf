@@ -1,6 +1,6 @@
 //! The table of actions: what each one does and what it costs.
 
-use crate::{Cause, EnergyConfig, World};
+use crate::{Cause, Config, World};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -11,44 +11,81 @@ pub enum Action {
     TurnRight,
     MoveForward,
     Eat,
+    /// Give off a smell for this tick. Has no effect unless `Config::signal` is set.
+    Signal,
 }
 
-pub const ACTION_COUNT: usize = 5;
+pub const ACTION_COUNT: usize = 6;
+
+/// What a creature can't do at the same time. In each tick it takes at most one action from each
+/// group, so it can move and signal, but not move and turn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Group {
+    /// Always one action. It waits if no neuron asks for anything else.
+    Body,
+    Voice,
+}
 
 struct Row {
     action: Action,
     name: &'static str,
+    group: Group,
     cause: Cause,
-    cost: fn(&EnergyConfig) -> f64,
+    cost: fn(&Config) -> f64,
     /// Carries out the action for the creature at this index.
     perform: fn(&mut World, usize),
 }
 
 /// In the same order as the variants of `Action`.
 const TABLE: [Row; ACTION_COUNT] = [
-    Row { action: Action::Wait, name: "wait", cause: Cause::Wait, cost: |e| e.wait_cost, perform: |_, _| {} },
+    Row {
+        action: Action::Wait,
+        name: "wait",
+        group: Group::Body,
+        cause: Cause::Wait,
+        cost: |c| c.energy.wait_cost,
+        perform: |_, _| {},
+    },
     Row {
         action: Action::TurnLeft,
         name: "turn_left",
+        group: Group::Body,
         cause: Cause::Turn,
-        cost: |e| e.turn_cost,
+        cost: |c| c.energy.turn_cost,
         perform: |w, i| w.turn(i, |d| d.left()),
     },
     Row {
         action: Action::TurnRight,
         name: "turn_right",
+        group: Group::Body,
         cause: Cause::Turn,
-        cost: |e| e.turn_cost,
+        cost: |c| c.energy.turn_cost,
         perform: |w, i| w.turn(i, |d| d.right()),
     },
     Row {
         action: Action::MoveForward,
         name: "move_forward",
+        group: Group::Body,
         cause: Cause::Move,
-        cost: |e| e.move_cost,
+        cost: |c| c.energy.move_cost,
         perform: World::move_forward,
     },
-    Row { action: Action::Eat, name: "eat", cause: Cause::Eat, cost: |e| e.eat_cost, perform: World::eat },
+    Row {
+        action: Action::Eat,
+        name: "eat",
+        group: Group::Body,
+        cause: Cause::Eat,
+        cost: |c| c.energy.eat_cost,
+        perform: World::eat,
+    },
+    Row {
+        action: Action::Signal,
+        name: "signal",
+        group: Group::Voice,
+        cause: Cause::Signal,
+        cost: |c| c.signal.as_ref().map_or(0.0, |s| s.cost),
+        perform: World::signal,
+    },
 ];
 
 impl Action {
@@ -60,12 +97,17 @@ impl Action {
         TABLE[self as usize].name
     }
 
+    pub fn group(self) -> Group {
+        TABLE[self as usize].group
+    }
+
     pub(crate) fn cause(self) -> Cause {
         TABLE[self as usize].cause
     }
 
-    pub fn cost(self, energy: &EnergyConfig) -> f64 {
-        (TABLE[self as usize].cost)(energy)
+    /// The energy it costs.
+    pub fn cost(self, config: &Config) -> f64 {
+        (TABLE[self as usize].cost)(config)
     }
 
     pub(crate) fn perform(self, world: &mut World, creature: usize) {

@@ -39,9 +39,11 @@ const TABLE: [(Sense, &str, Read); 11] = [
         w.config().world.smell.sensed(w.ground().smell_at(c.position, Food::B))
     }),
     (Sense::CreatureAhead, "creature_ahead", |w, c| f64::from(u8::from(w.creature_ahead(c).is_some()))),
-    // The smell of other creatures, from 0 to nearly 1. A creature doesn't smell itself.
+    // The smell of other creatures, from 0 to nearly 1. A creature doesn't smell itself. If signals are
+    // on, only creatures that signaled in the last tick smell.
     (Sense::CreatureSmell, "creature_smell", |w, c| {
-        w.config().world.smell.sensed_creatures(w.creature_smell_at(c.position) - 1.0)
+        let own = if w.smells(c) { 1.0 } else { 0.0 };
+        w.config().world.smell.sensed_creatures(w.creature_smell_at(c.position) - own)
     }),
 ];
 

@@ -108,10 +108,13 @@ type Fact = (&'static str, String, &'static str);
 
 fn facts(creature: &Creature, tick: u64) -> [Fact; 5] {
     let name = |action: Action| action.name().replace('_', " ");
-    let last_action = match creature.too_tired_for {
+    let mut last_action = match creature.too_tired_for {
         Some(action) => format!("wait (too tired to {})", name(action)),
         None => name(creature.last_action),
     };
+    if creature.signaling {
+        last_action += ", signal";
+    }
     [
         (
             "Last action",

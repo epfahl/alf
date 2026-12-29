@@ -22,7 +22,7 @@ mod smell;
 mod stats;
 mod world;
 
-pub use action::{ACTION_COUNT, Action};
+pub use action::{ACTION_COUNT, Action, Group};
 pub use config::*;
 pub use creature::{Creature, CreatureId, CreatureRecord, End};
 pub use genome::{Connection, Genome, InputGene, NeuronGene, NodeId};

@@ -1,7 +1,7 @@
 //! What a creature spends and gains, and how it splits and dies.
 
-use super::{is_chance, require};
-use crate::Action;
+use super::{Config, is_chance, require};
+use crate::{Action, Group};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -88,8 +88,9 @@ impl Default for FatigueConfig {
 }
 
 impl FatigueConfig {
-    pub(super) fn check(&self, energy: &EnergyConfig) -> Result<(), String> {
-        let dearest = Action::all().map(|a| a.cost(energy)).fold(0.0, f64::max);
+    pub(super) fn check(&self, config: &Config) -> Result<(), String> {
+        let costs = Action::all().filter(|a| a.group() == Group::Body).map(|a| a.cost(config));
+        let dearest = costs.chain(config.signal.as_ref().map(|s| s.fatigue)).fold(0.0, f64::max);
         require(self.max >= dearest && self.max > 0.0, "fatigue.max must cover every action")?;
         require(
             self.rest_recovery > 0.0 && self.exhausted_recovery > 0.0,
@@ -163,5 +164,32 @@ impl AttackConfig {
         require(self.cost >= 0.0, "attack.cost must not be negative")?;
         require(is_chance(self.gain), "attack.gain must be 0 to 1")?;
         require(self.softness > 0.0, "attack.softness must be above 0")
+    }
+}
+
+/// Creatures choose when to smell. A creature with an output neuron for `Action::Signal` gives off its
+/// smell on each tick in which that neuron fires, and has none on other ticks. Others sense it with
+/// `Sense::CreatureSmell` on the next tick. Signaling doesn't keep a creature from acting.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SignalConfig {
+    /// Energy per tick of signaling, on top of the cost of the other action.
+    pub cost: f64,
+    /// Fatigue per tick of signaling, on top of that of the other action.
+    pub fatigue: f64,
+}
+
+impl Default for SignalConfig {
+    fn default() -> Self {
+        Self { cost: 0.1, fatigue: 0.0 }
+    }
+}
+
+impl SignalConfig {
+    pub(super) fn check(&self) -> Result<(), String> {
+        require(
+            self.cost >= 0.0 && self.fatigue >= 0.0,
+            "signal.cost and signal.fatigue must not be negative",
+        )
     }
 }

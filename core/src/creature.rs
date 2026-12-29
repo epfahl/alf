@@ -23,6 +23,10 @@ pub struct Creature {
     pub last_action: Action,
     /// What it chose instead, if it was too tired and had to wait.
     pub too_tired_for: Option<Action>,
+    /// Whether it gave off a signal in the latest tick.
+    pub signaling: bool,
+    /// Whether it chose to signal in this tick. It may be too tired.
+    pub(crate) chose_signal: bool,
     /// Changed only by `change_energy`.
     energy: f64,
     /// 0 when fresh. Always 0 if fatigue is off.
@@ -46,6 +50,8 @@ impl Creature {
             genome,
             last_action: Action::Wait,
             too_tired_for: None,
+            signaling: false,
+            chose_signal: false,
             energy: 0.0,
             fatigue: 0.0,
             eaten: false,
@@ -96,19 +102,19 @@ impl Creature {
         stats.energy_changes.add(cause, amount);
     }
 
-    /// Whether an action of this cost would take fatigue above the limit.
-    pub(crate) fn is_too_tired(&self, cost: f64, fatigue: &FatigueConfig) -> bool {
-        self.fatigue + cost > fatigue.max
+    /// Whether this much more fatigue would take it above the limit.
+    pub(crate) fn is_too_tired(&self, more: f64, fatigue: &FatigueConfig) -> bool {
+        self.fatigue + more > fatigue.max
     }
 
-    /// Adds the fatigue of its latest action, or takes away what it recovered by waiting.
-    pub(crate) fn tire(&mut self, cost: f64, fatigue: &FatigueConfig) {
+    /// Adds the fatigue of its latest actions, and takes away what it recovered by waiting.
+    pub(crate) fn tire(&mut self, more: f64, fatigue: &FatigueConfig) {
         let recovery = match self.last_action {
             Action::Wait if self.too_tired_for.is_some() => fatigue.exhausted_recovery,
             Action::Wait => fatigue.rest_recovery,
             _ => 0.0,
         };
-        self.fatigue = (self.fatigue + cost - recovery).max(0.0);
+        self.fatigue = (self.fatigue + more - recovery).max(0.0);
     }
 
     /// What to keep about it. `end` is the tick it ended and how, or `None` if it is alive.

@@ -1,6 +1,6 @@
 //! What is recorded each tick.
 
-use crate::{ACTION_COUNT, Action};
+use crate::{ACTION_COUNT, Action, Group};
 use serde::{Serialize, Serializer};
 
 /// Why a creature's energy changed.
@@ -14,6 +14,7 @@ pub enum Cause {
     Turn,
     Eat,
     Move,
+    Signal,
     Food,
     FoodB,
     /// The cost of attacking, on top of the cost of trying to eat.
@@ -29,13 +30,14 @@ pub enum Cause {
     Death,
 }
 
-const CAUSES: [(Cause, &str); 14] = [
+const CAUSES: [(Cause, &str); 15] = [
     (Cause::Start, "start"),
     (Cause::Tick, "tick"),
     (Cause::Wait, "wait"),
     (Cause::Turn, "turn"),
     (Cause::Eat, "eat"),
     (Cause::Move, "move"),
+    (Cause::Signal, "signal"),
     (Cause::Food, "food"),
     (Cause::FoodB, "food_b"),
     (Cause::Attack, "attack"),
@@ -79,11 +81,13 @@ impl ByAction {
         self.0[action as usize]
     }
 
+    /// How many times a creature acted. Signals are left out: they come on top of another action,
+    /// and every creature takes exactly one of the others in each tick, even if only to wait.
     pub fn total(&self) -> u64 {
-        self.0.iter().sum()
+        Action::all().filter(|a| a.group() == Group::Body).map(|a| self.get(a)).sum()
     }
 
-    /// The share of all actions that were this one, or `None` if there were none.
+    /// How often this action was taken, as a share of `total`, or `None` if that is 0.
     pub fn share(&self, action: Action) -> Option<f64> {
         let total = self.total();
         (total > 0).then(|| self.get(action) as f64 / total as f64)

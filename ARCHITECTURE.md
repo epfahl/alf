@@ -26,7 +26,7 @@ The `alf-` prefix keeps the simulation crate from clashing with Rust's built-in 
 | `creature` | One creature: its energy, fatigue, and descent, and what is recorded when it ends | Other creatures, the ground |
 | `genome` | What is inherited, how it starts, and how it mutates | Networks, the world |
 | `network` | A working network built from a genome: firing, voting, and learning | What inputs and actions mean |
-| `sense`, `action` | Tables of what a network can read and do | |
+| `sense`, `action` | Tables of what a network can read and do, and which actions exclude each other | |
 | `grid`, `smell`, `fertility`, `random` | The shape of the world, spreading smell, random fields, Gaussian draws | Everything above |
 | `stats` | What is counted in a tick | |
 | `config` | Every tunable number, in one file per topic, with its default and its checks | |
@@ -93,7 +93,7 @@ Without a file it starts a new world. Its seed and every setting can be changed 
 
 First version:
 - Play, pause, single step, speed, and "go to tick".
-- The grid, showing food and which way each creature faces. The ground is shaded by how fertile it is now, or by how strongly it smells of food. Creatures are colored by energy or by family. A family is at first everything descended from one starting creature. When only one is left, each creature alive at that tick founds a new family, so that the colors stay useful. The seven largest families get their own color; past three, some pairs look alike to color-blind viewers, so hovering names the family too.
+- The grid, showing food and which way each creature faces. The ground is shaded by how fertile it is now, or by how strongly it smells of food. A white ring marks a creature that signals. Creatures are colored by energy or by family. A family is at first everything descended from one starting creature. When only one is left, each creature alive at that tick founds a new family, so that the colors stay useful. The seven largest families get their own color; past three, some pairs look alike to color-blind viewers, so hovering names the family too.
 - Click a creature to see its energy, ancestry, last action, and network, with firing neurons lit up and definitions of each item. The network is sized to fit the space left below the facts. When it splits, the viewer follows one of the two successors.
 - Settings: every number in the configuration, with its meaning, a reset to its default, and a switch for each optional part. Changes are a draft until the world is restarted. Settings can be saved, and opened from a saved file or a `run.json`. A new field in `Config` needs a row in `ui/src/settings.rs`.
 - Charts of population and food over time, side by side above the creature's details on the right. Drag the dividers to resize.

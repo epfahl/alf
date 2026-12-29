@@ -24,6 +24,8 @@ pub struct WorldConfig {
     pub fertility: Option<FertilityConfig>,
     /// Makes ground less fertile where food is eaten. In JSON, `"wear": null` turns it off.
     pub wear: Option<WearConfig>,
+    /// Spots that fill with food now and then. `None` leaves them out.
+    pub patches: Option<PatchConfig>,
     /// How the smell of food spreads. It matters only to creatures with the sense of smell.
     pub smell: SmellConfig,
 }
@@ -40,6 +42,7 @@ impl Default for WorldConfig {
             food_b: None,
             fertility: Some(FertilityConfig::default()),
             wear: Some(WearConfig::default()),
+            patches: None,
             smell: SmellConfig::default(),
         }
     }
@@ -66,6 +69,13 @@ impl WorldConfig {
         if let Some(w) = &self.wear {
             require(is_chance(w.per_meal), "wear.per_meal must be 0 to 1")?;
             require(w.recovery_ticks > 0.0, "wear.recovery_ticks must be above 0")?;
+        }
+        if let Some(p) = &self.patches {
+            require(
+                (1..=self.width.min(self.height)).contains(&p.size),
+                "patches.size must be at least 1 and fit in the world",
+            )?;
+            require(p.interval >= 1.0, "patches.interval must be at least 1")?;
         }
         require(self.smell.range >= 0.0, "smell.range must not be negative")?;
         require(
@@ -144,6 +154,24 @@ pub struct WearConfig {
 impl Default for WearConfig {
     fn default() -> Self {
         Self { per_meal: 0.05, recovery_ticks: 3000.0 }
+    }
+}
+
+/// Now and then, every free square in a block at a random place gains a piece of food of the first
+/// kind. This comes on top of ordinary growth, and doesn't depend on how fertile or worn the ground
+/// is.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct PatchConfig {
+    /// Squares along each side of the block.
+    pub size: usize,
+    /// Average number of ticks from one patch to the next. The chance is the same on every tick.
+    pub interval: f64,
+}
+
+impl Default for PatchConfig {
+    fn default() -> Self {
+        Self { size: 10, interval: 25.0 }
     }
 }
 

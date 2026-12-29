@@ -95,7 +95,7 @@ fn weights_now(creature: &Creature) -> Vec<Connection> {
 fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
     let genome = &creature.genome;
     let weights = weights_now(creature);
-    let (left, right) = (area.left() + 95.0, area.right() - 110.0);
+    let (left, right) = (area.left() + 108.0, area.right() - 110.0);
     let row = |i: usize, count: usize| area.top() + area.height() * (i as f32 + 0.5) / count as f32;
     let mut nodes = BTreeMap::new();
 

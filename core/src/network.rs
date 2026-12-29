@@ -1,6 +1,6 @@
 //! A creature's working network, built from its genome at birth.
 
-use crate::{ACTION_COUNT, Action, Genome, NodeId, Rng};
+use crate::{ACTION_COUNT, Action, Genome, Group, NodeId, Rng};
 use rand::RngExt;
 
 #[derive(Clone)]
@@ -151,21 +151,22 @@ impl Network {
         }
     }
 
-    /// The action with the most votes. Ties are broken at random; no votes means wait.
-    pub(crate) fn choose_action(&self, rng: &mut Rng) -> Action {
+    /// The action of this group with the most votes: one from each of its neurons that fired. Ties
+    /// are broken at random. `None` if there are no votes.
+    pub(crate) fn choose(&self, group: Group, rng: &mut Rng) -> Option<Action> {
         let mut votes = [0u32; ACTION_COUNT];
         for (neuron, _) in self.neurons.iter().zip(&self.fired).filter(|(_, fired)| **fired) {
-            if let Some(action) = neuron.action {
+            if let Some(action) = neuron.action.filter(|a| a.group() == group) {
                 votes[action as usize] += 1;
             }
         }
         let most = votes.into_iter().max().unwrap_or(0);
         if most == 0 {
-            return Action::Wait;
+            return None;
         }
         let tied = votes.iter().filter(|&&v| v == most).count();
         let pick = if tied == 1 { 0 } else { rng.random_range(0..tied) };
-        Action::all().filter(|&a| votes[a as usize] == most).nth(pick).expect("pick is below tied")
+        Action::all().filter(|&a| votes[a as usize] == most).nth(pick)
     }
 }
 
@@ -215,7 +216,8 @@ mod tests {
             let mut rng = Rng::seed_from_u64(1);
             network.update(4.0, None, &mut rng);
             let mut counts = [0; ACTION_COUNT];
-            (0..1000).for_each(|_| counts[network.choose_action(&mut rng) as usize] += 1);
+            (0..1000)
+                .for_each(|_| counts[network.choose(Group::Body, &mut rng).map_or(0, |a| a as usize)] += 1);
             counts
         };
         let (eat, left, right) = (Some(Action::Eat), Some(Action::TurnLeft), Some(Action::TurnRight));
@@ -224,6 +226,9 @@ mod tests {
         let tied = choices(&[left, eat, None]);
         assert_eq!(tied[Action::Eat as usize] + tied[Action::TurnLeft as usize], 1000);
         assert!((400..600).contains(&tied[Action::Eat as usize]), "{tied:?}");
+        // A signal doesn't compete with the actions of the body.
+        let signal = Some(Action::Signal);
+        assert_eq!(choices(&[signal, signal, eat])[Action::Eat as usize], 1000);
     }
 
     /// The example in backlog #13: a total of 0.5 for a long time, then 0.7.

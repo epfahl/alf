@@ -50,6 +50,9 @@ Eating exhausts the ground, so that a good spot can't be lived on forever. See `
 ### Smell
 Each piece of food adds `1 / (1 + r^2)` to the smell of every square within 10 squares (`range`), where `r` is the distance the short way around the edges. That is 1 on its own square, 0.5 on the next, and 0.2 two squares away. Smell appears and disappears along with the food.
 
+### Food patches (optional, off by default)
+With `world.patches` set, a block of 10 x 10 squares (`size`) at a random place now and then fills with ordinary food, enough for many creatures. The chance is the same on every tick, and puts 25 ticks (`interval`) between patches on average. Squares that already have food stay as they are. Patches come on top of ordinary growth, and can appear on any ground, however barren or worn.
+
 ### A second food (optional, off by default)
 With `world.food_b` set, there is a second kind of food, B, next to the first, A.
 
@@ -76,6 +79,15 @@ With `attack` set, eating does something else where there is no food: a creature
 | 100 | 40 | 66% |
 
 Two inputs sense other creatures. `creature_ahead` is 1 if there is one on the square ahead. `creature_smell` works like the smell of food: each creature adds `1 / (1 + r^2)`, a creature doesn't smell itself, and the smell sensed as 0.5 is 1 (`creature_half`). Neither says who is a relative or how much energy another creature has.
+
+### Signals (optional, off by default)
+By default every creature smells all the time. With `signal` set, a creature smells only when it chooses to.
+
+- An output neuron labelled `signal` belongs to a group of actions of its own (see Choosing an action). On each tick in which it wins, the creature gives off its smell for that tick, from the square it ends up on. Otherwise it has none, and can't be smelled.
+- Others sense it on the next tick through `creature_smell`. It says nothing about who sent it or why. Whatever it comes to mean depends on when creatures signal.
+- Each tick of signaling costs 0.1 energy (`cost`) and no fatigue (`fatigue`), on top of the other action. If `fatigue` is above 0, a creature too tired for it doesn't signal.
+- New creatures start out silent, so the signal of a creature that splits or dies ends in that tick.
+- Starting networks need the output `signal` and the input `creature_smell`, which aren't among the defaults.
 
 ### Inputs (4)
 1. Food on this square (0 or 1)
@@ -130,8 +142,11 @@ Example, with a `rate` of 0.1: a connection carries a signal of 1 at tick 1 only
 - A chain of neurons can carry a signal for as many ticks as it has links. A loop of connections is the only way a network can hold information indefinitely.
 
 ### Choosing an action
-- For each action, count how many of its output neurons output 1.
-- The action with the highest count is taken. Ties are broken at random. If all counts are 0, the creature waits.
+Actions come in groups. Those in one group exclude each other, and those in different groups can happen in the same tick: a creature can move and signal, but not move and turn. Turning, moving, eating, and waiting form one group (the body). Signaling is a group of its own (the voice).
+
+- For each action in a group, count how many of its output neurons output 1.
+- The action with the highest count is taken. Ties are broken at random. If all counts are 0, the group does nothing, which for the body means waiting.
+- With one output neuron per action, as in the default, a count is 0 or 1. So a creature picks at random among the actions whose neurons fired.
 - Several output neurons may share a label. This is deliberate: it allows redundancy.
 
 ### Order of events in a tick
@@ -140,7 +155,7 @@ Example, with a `rate` of 0.1: a connection carries a signal of 1 at tick 1 only
 3. Actions are carried out in random order. Moving into an occupied square fails but still costs energy and adds fatigue. An action the creature is too tired for isn't tried.
 4. Costs are charged, fatigue rises for those that acted and falls for those that waited, and dead creatures are removed.
 5. In random order, each creature with a free neighboring square may split (see Splitting).
-6. Worn ground recovers a little, food decays, and then food grows.
+6. Worn ground recovers a little, food decays, food grows, and a patch of food may appear.
 
 ### Energy
 | Event | Change |
@@ -194,7 +209,7 @@ Learning during life. By default, weights and biases are still fixed from birth 
 | Adding and removing neurons, inputs, and outputs | Store the genome as lists with stable ids, not a fixed-size matrix |
 | Redundancy | Allow several inputs of the same kind and several output neurons with the same label |
 | Sensing other creatures | Keep inputs in a table of functions from (world, creature) to a number |
-| Signaling | Let a square hold extra values besides food; keep actions in a table |
+| Signaling (built) | Let a square hold extra values besides food; keep actions in a table |
 | Richer energy: cost per neuron and connection, food left by the dead, transfers between creatures | Route every energy change through one function that records its cause |
 | Different foods, and foods that change value | Give each food item a kind |
 | Learning during life | Store each weight twice: at birth and now. In version 1 they are always equal |
@@ -203,7 +218,7 @@ Learning during life. By default, weights and biases are still fixed from birth 
 ## What to record
 - Per tick: number of creatures, amount of food of each kind, births, splits, deaths, total energy by cause, and actions that failed because the creature was too tired. A split ends one creature and starts two; it counts as two births and no death.
 - Per creature: parent, birth tick, the tick it ended and whether it starved, died of age, was eaten, or split, genome.
-- Action counts, split by what the creature sensed: how often creatures eat with and without food on their square, and how often they move forward with and without food ahead.
+- Action counts, split by what the creature sensed: how often creatures eat with and without food on their square, and how often they move forward with and without food ahead. Signals are counted along with them. They come on top of another action, so they don't add to the total.
 - For a sample of creatures every so often: the shortest path from each input to each action, and the number of neurons and connections.
 - A random seed for each run, so that any run can be repeated exactly. All randomness, including random orderings, comes from this seed. Never loop over a standard Rust `HashMap` or `HashSet`, whose order varies between runs; use ordered collections.
 
@@ -224,7 +239,7 @@ If the answer to 1 or 2 is no, fix that before adding any layer.
 1. Sensing other creatures
 2. Foods that change value
 3. Learning during life
-4. Signaling
+4. Signaling (built)
 
 Adding and removing neurons is now backlog #17.
 

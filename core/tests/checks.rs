@@ -586,6 +586,140 @@ fn chance_of_an_attack_depends_on_the_difference_in_energy() {
     }
 }
 
+/// The smell of creatures on a square, added up from the creatures that smell.
+fn smell_of_creatures(world: &World, here: usize) -> f64 {
+    let grid = world.grid();
+    let along = |p: usize, q: usize, size: usize| p.abs_diff(q).min(size - p.abs_diff(q)) as f64;
+    let (x, y) = grid.coordinates(here);
+    let smelling = world.creatures().iter().filter(|c| world.smells(c));
+    let distances = smelling.map(|c| {
+        let (cx, cy) = grid.coordinates(c.position);
+        along(x, cx, grid.width).powi(2) + along(y, cy, grid.height).powi(2)
+    });
+    distances.filter(|&r2| r2 <= 100.0).map(|r2| 1.0 / (1.0 + r2)).sum()
+}
+
+/// A creature that almost always takes one action, and signals if `signals` is set.
+fn signaler(action: Option<Action>, signals: bool) -> Genome {
+    let mut genome = single_minded(action);
+    let bias = if signals { 100.0 } else { -100.0 };
+    genome.neurons.push(NeuronGene { id: 200, action: Some(Action::Signal), bias, rate: 0.0 });
+    genome
+}
+
+/// A world without food or old age, in which creatures choose when to smell.
+fn world_of_signals(signal: SignalConfig, genomes: Vec<Genome>) -> World {
+    let mut config = Config { signal: Some(signal), lifespan: None, ..small(0) };
+    (config.world.width, config.world.height) = (8, 8);
+    (config.world.fertility, config.world.food_growth) = (None, 0.0);
+    config.validate().unwrap();
+    World::with_genomes(config, 1, genomes)
+}
+
+#[test]
+fn creatures_move_and_signal_in_the_same_tick() {
+    let genomes = vec![signaler(Some(Action::MoveForward), true), signaler(None, false)];
+    let mut world = world_of_signals(SignalConfig::default(), genomes);
+    let sense = Sense::all().position(|s| s == Sense::CreatureSmell).unwrap();
+    // Nobody has signaled yet.
+    world.step();
+    assert!(world.creatures().iter().all(|c| c.network.inputs()[sense] == 0.0));
+    for tick in 1..4 {
+        let expected = world.creature_smell_at(world.creatures()[1].position);
+        assert!(expected > 0.0);
+        assert_eq!([0, 1].map(|i| world.creatures()[i].signaling), [true, false]);
+        assert_eq!(world.creatures()[0].last_action, Action::MoveForward);
+        assert!((world.creatures()[0].energy() - (50.0 - 1.6 * f64::from(tick))).abs() < 1e-9);
+        assert!((world.stats().energy_changes.get(Cause::Signal) + 0.1).abs() < 1e-12);
+        let actions = &world.stats().actions.no_food_here;
+        assert_eq!((actions.get(Action::Signal), actions.total()), (1, 2));
+        world.step();
+        // The sender doesn't smell itself. The other sensed the signal of the tick before.
+        let sensed = [0, 1].map(|i| world.creatures()[i].network.inputs()[sense]);
+        assert_eq!(sensed, [0.0, expected / (expected + 1.0)]);
+    }
+}
+
+#[test]
+fn signaling_can_tire() {
+    let signal = SignalConfig { cost: 0.0, fatigue: 4.0 };
+    let mut world = world_of_signals(signal, vec![signaler(Some(Action::MoveForward), true)]);
+    // 5 per tick, up to the limit of 10. Then neither moving nor signaling is possible.
+    for (signals, fatigue) in [(true, 5.0), (true, 10.0), (false, 9.0), (false, 10.0)] {
+        world.step();
+        let creature = &world.creatures()[0];
+        assert_eq!((creature.signaling, creature.fatigue()), (signals, fatigue));
+        assert_eq!(world.stats().too_tired.get(Action::Signal), u64::from(!signals));
+    }
+}
+
+#[test]
+fn a_world_with_signals_stays_consistent() {
+    let mut config = Config {
+        attack: Some(AttackConfig { advantage: 0.0, ..Default::default() }),
+        signal: Some(SignalConfig::default()),
+        ..Default::default()
+    };
+    config.network.inputs.extend([Sense::CreatureAhead, Sense::CreatureSmell]);
+    config.network.outputs.push(Action::Signal);
+    config.world.patches = Some(PatchConfig::default());
+    config.validate().unwrap();
+    let mut world = World::new(config, 3);
+    let (mut signals, mut splits, mut deaths, mut energy) = (0, 0, 0, world.stats().energy);
+    for _ in 0..1000 {
+        world.step();
+        let stats = world.stats();
+        energy += stats.energy_changes.total();
+        assert!((stats.energy - energy).abs() < 1e-6);
+        signals += world.creatures().iter().filter(|c| c.signaling).count();
+        (splits, deaths) = (splits + stats.splits, deaths + stats.deaths);
+        assert_squares_agree(&world);
+        for here in (0..10_000).step_by(997) {
+            assert!((world.creature_smell_at(here) - smell_of_creatures(&world, here)).abs() < 0.01);
+        }
+    }
+    assert!(signals > 0 && splits > 0 && deaths > 0, "{signals} {splits} {deaths}");
+}
+
+#[test]
+fn patches_fill_blocks_of_squares() {
+    let mut config = small(0);
+    (config.world.width, config.world.height) = (30, 20);
+    (config.world.food_growth, config.world.food_decay) = (0.0, 0.0);
+    config.world.patches = Some(PatchConfig { size: 6, interval: 50.0 });
+    config.validate().unwrap();
+    let mut world = World::with_genomes(config.clone(), 1, vec![]);
+    while world.stats().food == 0 {
+        world.step();
+    }
+    // Six neighboring rows and columns, perhaps around the edges.
+    let filled: Vec<_> = (0..600).filter(|&p| has_food(&world, p) == 1.0).collect();
+    assert_eq!(filled.len(), 36);
+    let grid = world.grid();
+    let is_block = |corner: usize| {
+        let row = |p| (0..6).scan(p, |p, _| Some(std::mem::replace(p, grid.neighbor(*p, Direction::East))));
+        let mut block: Vec<_> =
+            std::iter::successors(Some(corner), |&p| Some(grid.neighbor(p, Direction::South)))
+                .take(6)
+                .flat_map(row)
+                .collect();
+        block.sort_unstable();
+        block == filled
+    };
+    assert!((0..600).any(is_block));
+
+    // One in 50 ticks on average. Every piece decays at once, so each tick shows only its own patch.
+    config.world.food_decay = 1.0;
+    let mut world = World::with_genomes(config, 2, vec![]);
+    let patches = (0..20_000)
+        .filter(|_| {
+            world.step();
+            world.stats().food > 0
+        })
+        .count();
+    assert!((330..470).contains(&patches), "{patches}");
+}
+
 #[test]
 fn a_world_with_attacks_stays_consistent() {
     let mut config = Config { attack: Some(AttackConfig::default()), ..Default::default() };
@@ -603,15 +737,8 @@ fn a_world_with_attacks_stays_consistent() {
             assert!(stats.eaten <= stats.attacks);
             assert_squares_agree(&world);
             if check && tick % 250 == 0 {
-                let along = |p: usize, q: usize| p.abs_diff(q).min(100 - p.abs_diff(q)) as f64;
-                let r2 = |p, q| {
-                    let (a, b) = (world.grid().coordinates(p), world.grid().coordinates(q));
-                    along(a.0, b.0).powi(2) + along(a.1, b.1).powi(2)
-                };
                 for here in (0..10_000).step_by(97) {
-                    let near = world.creatures().iter().map(|c| r2(here, c.position)).filter(|&r| r <= 100.0);
-                    let expected: f64 = near.map(|r| 1.0 / (1.0 + r)).sum();
-                    assert!((world.creature_smell_at(here) - expected).abs() < 0.01);
+                    assert!((world.creature_smell_at(here) - smell_of_creatures(&world, here)).abs() < 0.01);
                 }
             }
         }

@@ -6,10 +6,13 @@ mod body;
 mod network;
 mod world;
 
-pub use body::{AttackConfig, EnergyConfig, FatigueConfig, LifespanConfig, SplittingConfig};
+pub use body::{AttackConfig, EnergyConfig, FatigueConfig, LifespanConfig, SignalConfig, SplittingConfig};
 pub use network::{LearningConfig, MutationConfig, NetworkConfig};
-pub use world::{FertilityConfig, FoodBConfig, SmellConfig, TradeConfig, WearConfig, WorldConfig};
+pub use world::{
+    FertilityConfig, FoodBConfig, PatchConfig, SmellConfig, TradeConfig, WearConfig, WorldConfig,
+};
 
+use crate::Action;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -29,6 +32,8 @@ pub struct Config {
     pub lifespan: Option<LifespanConfig>,
     /// Creatures that eat each other. Off by default.
     pub attack: Option<AttackConfig>,
+    /// Creatures that smell only when they choose to. Off by default, so that they always smell.
+    pub signal: Option<SignalConfig>,
 }
 
 impl Default for Config {
@@ -43,6 +48,7 @@ impl Default for Config {
             learning: None,
             lifespan: Some(LifespanConfig::default()),
             attack: None,
+            signal: None,
         }
     }
 }
@@ -55,10 +61,15 @@ impl Config {
         self.mutation.check()?;
         self.energy.check()?;
         self.splitting.check()?;
-        self.fatigue.as_ref().map_or(Ok(()), |f| f.check(&self.energy))?;
+        self.fatigue.as_ref().map_or(Ok(()), |f| f.check(self))?;
         self.learning.as_ref().map_or(Ok(()), LearningConfig::check)?;
         self.lifespan.as_ref().map_or(Ok(()), LifespanConfig::check)?;
-        self.attack.as_ref().map_or(Ok(()), AttackConfig::check)
+        self.attack.as_ref().map_or(Ok(()), AttackConfig::check)?;
+        self.signal.as_ref().map_or(Ok(()), SignalConfig::check)?;
+        require(
+            self.signal.is_some() || !self.network.outputs.contains(&Action::Signal),
+            "network.outputs has a signal, which needs signal to be on",
+        )
     }
 }
 

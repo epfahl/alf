@@ -269,6 +269,9 @@ impl App {
                 self.playback.families.legend().into_iter().for_each(|(c, text)| row(c, text));
             }
         }
+        if self.playback.world().config().signal.is_some() {
+            row(colors::TEXT, "ring: signaling".into());
+        }
         if self.playback.world().config().world.food_b.is_some() {
             row(colors::FOOD, "food A".into());
             row(colors::FOOD_B, "food B".into());
@@ -507,6 +510,28 @@ mod tests {
     }
 
     #[test]
+    fn signals_and_patches_are_shown() {
+        let mut config = Config { signal: Some(alf_core::SignalConfig::default()), ..Default::default() };
+        config.network.inputs.push(alf_core::Sense::CreatureSmell);
+        config.network.outputs.push(alf_core::Action::Signal);
+        config.world.patches = Some(alf_core::PatchConfig::default());
+        let source = Source { config, seed: 4, origin: None };
+        let mut h = Harness::builder()
+            .with_size([1280.0, 900.0])
+            .with_max_steps(2000)
+            .wgpu()
+            .build_eframe(|cc| App::new(cc, source, Some(300)));
+        h.run();
+        h.get_by_label("ring: signaling");
+        let world = h.state().playback.world();
+        let id = world.creatures().iter().find(|c| c.signaling).expect("a creature signals").id;
+        h.state_mut().playback.select(Some(id));
+        h.run();
+        h.get_by_label_contains(", signal");
+        screenshot(&mut h, "signals");
+    }
+
+    #[test]
     fn both_kinds_of_food_are_shown() {
         let mut config = Config::default();
         let trade = Some(alf_core::TradeConfig::default());
@@ -601,7 +626,16 @@ mod tests {
         h.set_size([1280.0, 2200.0].into());
         h.get_by_label("Settings").click();
         h.run();
-        for title in ["World", "Splitting", "Energy costs", "Fatigue", "Mutation", "Starting networks"] {
+        for title in [
+            "World",
+            "Splitting",
+            "Energy costs",
+            "Fatigue",
+            "Mutation",
+            "Food patches",
+            "Signals",
+            "Starting networks",
+        ] {
             h.get_by_label(title).click();
             h.run();
         }

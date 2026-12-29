@@ -4,7 +4,7 @@
 use crate::colors;
 use alf_core::{
     Action, AttackConfig, Config, FatigueConfig, FertilityConfig, FoodBConfig, LearningConfig,
-    LifespanConfig, RunFile, Sense, TradeConfig, WearConfig,
+    LifespanConfig, PatchConfig, RunFile, Sense, SignalConfig, TradeConfig, WearConfig,
 };
 use eframe::egui::{
     self, Button, CollapsingHeader, DragValue, Grid, RichText, ScrollArea, Slider, SliderClamping, Ui,
@@ -38,6 +38,8 @@ struct Parked {
     trade: TradeConfig,
     lifespan: LifespanConfig,
     attack: AttackConfig,
+    patches: PatchConfig,
+    signal: SignalConfig,
     fatigue: FatigueConfig,
     learning: LearningConfig,
 }
@@ -52,6 +54,8 @@ impl Settings {
             trade: TradeConfig::default(),
             lifespan: LifespanConfig::default(),
             attack: AttackConfig::default(),
+            patches: PatchConfig::default(),
+            signal: SignalConfig::default(),
             fatigue: FatigueConfig::default(),
             learning: LearningConfig::default(),
         };
@@ -164,6 +168,19 @@ impl Settings {
             if let Some(chance) = on {
                 let meaning = "Chance that a square has food at the start.";
                 number(ui, "Starting food", meaning, chance, 0.8, 0.0..=1.0, false);
+            }
+        });
+
+        section(ui, "Food patches", w.patches != w0.patches, false, |ui| {
+            let meaning = "Now and then, a block of squares at a random place fills with food, on top of \
+                ordinary growth.";
+            let on = switch(ui, "Patches", meaning, &mut w.patches, &mut parked.patches, &w0.patches);
+            if let Some(p) = on {
+                let default = PatchConfig::default();
+                let meaning = "Squares along each side of a patch. At 10, a patch has 100 squares.";
+                whole(ui, "Size", meaning, &mut p.size, default.size, 1..=50);
+                let meaning = "Average number of ticks from one patch to the next.";
+                number(ui, "Ticks between", meaning, &mut p.interval, default.interval, 1.0..=10_000.0, true);
             }
         });
 
@@ -284,6 +301,27 @@ impl Settings {
                 let meaning = "How gradually the chance of success rises with how much more energy the attacker has. \
                     Lower makes the outcome more certain.";
                 number(ui, "Softness", meaning, &mut a.softness, default.softness, 1.0..=100.0, true);
+            }
+        });
+
+        section(ui, "Signals", draft.signal != defaults.signal, false, |ui| {
+            let meaning = "On: a creature smells only while its signal neuron fires, which doesn't keep it from \
+                moving or eating. Off: creatures always smell. To signal and to sense signals, creatures need \
+                \"Action: signal\" and \"Sense: creature smell\", under Starting networks.";
+            let on = switch(
+                ui,
+                "Smell by choice",
+                meaning,
+                &mut draft.signal,
+                &mut parked.signal,
+                &defaults.signal,
+            );
+            if let Some(s) = on {
+                let default = SignalConfig::default();
+                let meaning = "Energy for each tick of signaling, on top of the cost of the other action.";
+                number(ui, "Cost of a signal", meaning, &mut s.cost, default.cost, 0.0..=5.0, false);
+                let meaning = "Fatigue for each tick of signaling, on top of that of the other action.";
+                number(ui, "Fatigue of a signal", meaning, &mut s.fatigue, default.fatigue, 0.0..=5.0, false);
             }
         });
 
@@ -417,7 +455,8 @@ impl Settings {
                 let label = format!("Sense: {}", sense.name().replace('_', " "));
                 copies(ui, &label, meaning, &mut n.inputs, &n0.inputs, sense, Sense::all());
             }
-            let meaning = "How many output neurons vote for this. The action with the most votes is taken.";
+            let meaning = "How many output neurons vote for this. The action with the most votes is taken. \
+                Signaling doesn't compete with the others, and needs Signals to be on.";
             for action in Action::all() {
                 let label = format!("Action: {}", action.name().replace('_', " "));
                 copies(ui, &label, meaning, &mut n.outputs, &n0.outputs, action, Action::all());

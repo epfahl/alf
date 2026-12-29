@@ -2,7 +2,7 @@
 //! nothing about creatures.
 
 use crate::smell::SmellMap;
-use crate::{EnergyConfig, Grid, Rng, WearConfig, WorldConfig, fertility};
+use crate::{EnergyConfig, Grid, PatchConfig, Rng, WearConfig, WorldConfig, fertility};
 use rand::RngExt;
 
 /// The kinds of food. B exists only if `world.food_b` is set.
@@ -33,6 +33,7 @@ pub struct Ground {
     /// Chance per tick that a piece of food disappears.
     decay: f64,
     wear: Option<WearConfig>,
+    patches: Option<PatchConfig>,
     food: Vec<Option<Food>>,
     /// In the order of the variants of `Food`. Only A if there is no second food.
     kinds: Vec<Kind>,
@@ -63,6 +64,7 @@ impl Ground {
             grid,
             decay: config.food_decay,
             wear: config.wear.clone(),
+            patches: config.patches.clone(),
             food: vec![None; grid.size()],
             kinds,
             traded: trade.map_or(Vec::new(), |t| fertility::regions(t.correlation_length, grid, rng)),
@@ -151,7 +153,8 @@ impl Ground {
         Some(eaten)
     }
 
-    /// What happens to the ground in every tick: it recovers, food decays, and then food grows.
+    /// What happens to the ground in every tick: it recovers, food decays, food grows, and a
+    /// patch may appear.
     pub(crate) fn step(&mut self, rng: &mut Rng) {
         self.recover();
         for position in pick_squares(self.decay, self.grid.size(), rng) {
@@ -160,6 +163,20 @@ impl Ground {
         self.grow(Food::A, rng);
         if self.kinds.len() > 1 {
             self.grow(Food::B, rng);
+        }
+        self.fill_patch(rng);
+    }
+
+    /// Now and then, fills a block of squares with food.
+    fn fill_patch(&mut self, rng: &mut Rng) {
+        let Some(PatchConfig { size, interval }) = self.patches else { return };
+        if rng.random::<f64>() * interval >= 1.0 {
+            return;
+        }
+        let Grid { width, height } = self.grid;
+        let (left, top) = self.grid.coordinates(rng.random_range(0..self.grid.size()));
+        for (down, across) in (0..size).flat_map(|down| (0..size).map(move |across| (down, across))) {
+            self.place((top + down) % height * width + (left + across) % width, Food::A);
         }
     }
 

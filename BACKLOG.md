@@ -159,17 +159,16 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 
 - **Channon's Geb (2006) worked much like this.** It is a grid world of at most 400 creatures with neural networks, and without food. The only thing a creature senses is the network outputs of others nearby, weaker with distance. Some outputs cause actions, and others do nothing except be sensed. In every run, the first kind of creature to take over turned in circles while fighting and mating. In the example shown, they kept each other active through outputs that cause no action. Then "rebels" arose that sensed those same outputs, turned toward the senders, and attacked them. So a signal that helps its senders can also give them away.
 
-**A first version** (revised 2026-12-29, proposed, not decided): smell is the sense, and signaling is the action that makes it.
+**Built** 2026-12-29 as `signal`, off by default, with groups of actions. Not tested yet. The version built: smell is the sense, and signaling is the action that makes it.
 
 - **Sending:** one more output neuron. On each tick that it fires, the creature gives off its smell, at a small energy cost. On other ticks it has none, so it can hide. It replaces the constant smell of creatures.
-- **Groups of actions:** today the action with the most votes wins, so a creature does one thing per tick. Put actions into groups instead. Within a group, actions exclude each other, and the most votes win as now. Different groups act in the same tick: a creature can walk and whistle, but not walk and turn. The first group is turning, moving, and eating. The second is signaling. A group without votes does nothing, so a creature that waits can still signal. Later actions join a group or start one.
+- **Groups of actions:** today the action with the most votes wins, so a creature does one thing per tick. Actions now come in groups instead. Within a group, actions exclude each other, and the most votes win as now. Different groups act in the same tick: a creature can walk and whistle, but not walk and turn. The first group is turning, moving, and eating. The second is signaling. A group without votes does nothing, so a creature that waits can still signal. Later actions join a group or start one.
 - **Sensing:** `creature_smell`, which exists. No new sense.
 - **No meaning is given.** Connections from "food here", energy, or the smell of others to this neuron would give it one, and they are for evolution to find. Wiring some by hand shows whether a behavior could pay, though it must then be tested among evolved creatures (F43).
 - **To tell whether signals matter,** take evolved creatures and make copies that can't smell others, and other copies that never signal. Then see whether either loses to the originals.
 - **Worlds:** with ordinary food, with large finds (#31), and with attacks that pay (`advantage` 0), where signaling could draw attackers.
 - **To avoid endless tuning,** decide the settings and the number of experiments beforehand, and move on if nothing comes of them.
 
-`SPEC.md` lists signaling as a later layer.
 
 ## 12. Terrain
 
@@ -504,12 +503,14 @@ Worth doing when worlds of more than about 1,000 creatures are needed. Then both
 
 Status: open | Created: 2026-12-29
 
+**Built** 2026-12-29 as `world.patches`, off by default. Not tested yet.
+
 Now and then, let a small spot fill with ordinary pieces of food, enough for many meals, such as a patch of 10 by 10 squares. Today each piece feeds one creature, and can be smelled as far away as a creature can. So nobody gains from knowing what others have found.
 
 - **Why.** With large finds, where others are and what they do says something about where food is. That could make it pay to follow others, gather, call (#11), keep quiet, or drive others off (#6, #29). None of these is told to creatures.
 - **A dense patch, not one rich piece.** Only one creature fits on a square, so the first to arrive could keep a single rich piece to itself. A patch has room for many.
 - **Rare for a creature, but not for the world.** In the world of the recent experiments, about 240 creatures eat about 16 pieces per tick, and one lasts about 120 ticks and eats 8. A patch of 25 pieces every 200 ticks would be under 1% of their food, too little to shape evolution. A patch of 100 pieces every 25 ticks would be about a quarter. Even then, only about 1 creature in 7 would have one appear within 10 squares during its life.
-- **The same food in total.** Take what the patches add from ordinary growth, so that a difference comes from how food is spread and not from how much there is.
+- **The same food in total.** Take what the patches add from ordinary growth, so that a difference comes from how food is spread and not from how much there is. The configuration doesn't do this by itself, so each experiment must. In a trial with 4 seeds in the world of the recent experiments, adding the default patches raised the food eaten per tick from 17.9 pieces to 21.1. With ordinary growth cut to 75%, it was 16.8. So a cut to about 80% should come close.
 - **It needs no new sense at first.** Creatures that found food stay near it, so their smell alone may come to mean food.
 - **To test first:** do creatures come to use the smell of others? Take evolved creatures, cut their connections from `creature_smell`, and see whether they lose to unchanged ones. Compare with the same amount of food spread out as now.
 - **Then** let networks turn a smell of their own on and off (#11), and see whether creatures call at a find, keep quiet, or neither, and whether that depends on relatives being near.

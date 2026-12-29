@@ -76,6 +76,9 @@ pub fn show(
     let ring = |creature: &Creature, stroke: Stroke| {
         painter.circle_stroke(layout.center(creature.position), cell * 1.9, stroke);
     };
+    for creature in world.creatures().iter().filter(|c| c.signaling) {
+        painter.circle_stroke(layout.center(creature.position), cell * 1.4, Stroke::new(1.0, colors::TEXT));
+    }
     if let Some(creature) = world.creatures().iter().find(|c| Some(c.id) == selected) {
         ring(creature, Stroke::new(2.5, colors::TEXT));
     }

@@ -5,8 +5,8 @@
 
 use crate::smell::SmellMap;
 use crate::{
-    Action, AttackConfig, Cause, Config, Creature, CreatureId, CreatureRecord, Direction, End, Food, Genome,
-    Grid, Ground, Rng, Sense, TickStats,
+    Action, AttackConfig, ByAction, Cause, Config, Creature, CreatureId, CreatureRecord, Direction, End,
+    Food, Genome, Grid, Ground, Group, Rng, Sense, TickStats,
 };
 use rand::{RngExt, SeedableRng, seq::SliceRandom};
 
@@ -115,6 +115,11 @@ impl World {
         self.creature_smell.as_ref().map_or(0.0, |map| map.at(position))
     }
 
+    /// Whether this creature gives off a smell now.
+    pub fn smells(&self, creature: &Creature) -> bool {
+        self.config.signal.is_none() || creature.signaling
+    }
+
     /// Statistics for the latest tick.
     pub fn stats(&self) -> &TickStats {
         &self.stats
@@ -162,43 +167,53 @@ impl World {
         for creature in &mut self.creatures {
             let keep = keep.filter(|_| creature.genome.learning_rate > 0.0);
             creature.network.update(self.config.network.steepness, keep, &mut self.rng);
-            creature.last_action = creature.network.choose_action(&mut self.rng);
+            creature.last_action =
+                creature.network.choose(Group::Body, &mut self.rng).unwrap_or(Action::Wait);
             creature.too_tired_for = None;
+            creature.chose_signal = self.config.signal.is_some()
+                && creature.network.choose(Group::Voice, &mut self.rng) == Some(Action::Signal);
         }
     }
 
     /// Counts what creatures chose, by what was around them. See `SensedActions`.
     fn record_choices(&mut self) {
         for creature in &self.creatures {
-            let action = creature.last_action;
+            let add = |counts: &mut ByAction| {
+                counts.add(creature.last_action);
+                if creature.chose_signal {
+                    counts.add(Action::Signal);
+                }
+            };
             let here = self.ground.food_at(creature.position);
             let ahead = self.grid.neighbor(creature.position, creature.facing);
             let actions = &mut self.stats.actions;
             match here {
-                Some(Food::A) => actions.food_here.add(action),
-                Some(Food::B) => actions.food_b_here.add(action),
-                None => actions.no_food_here.add(action),
+                Some(Food::A) => add(&mut actions.food_here),
+                Some(Food::B) => add(&mut actions.food_b_here),
+                None => add(&mut actions.no_food_here),
             }
             if here.is_some_and(|food| self.ground.food_energy(creature.position, food) < 0.0) {
-                actions.toxic_here.add(action);
+                add(&mut actions.toxic_here);
             }
             if self.ground.food_at(ahead) == Some(Food::A) {
-                actions.food_ahead.add(action);
+                add(&mut actions.food_ahead);
             } else {
-                actions.no_food_ahead.add(action);
+                add(&mut actions.no_food_ahead);
             }
             if here.is_none()
                 && let Some(other) = self.occupants[ahead]
             {
-                actions.creature_ahead.add(action);
+                add(&mut actions.creature_ahead);
                 if creature.is_sibling_of(&self.creatures[other]) {
-                    actions.sibling_ahead.add(action);
+                    add(&mut actions.sibling_ahead);
                 }
             }
         }
     }
 
     fn carry_out_actions(&mut self) {
+        // The signals of the last tick have been sensed by now.
+        (0..self.creatures.len()).for_each(|i| self.silence(i));
         let mut order: Vec<usize> = (0..self.creatures.len()).collect();
         order.shuffle(&mut self.rng);
         for i in order {
@@ -207,7 +222,7 @@ impl World {
                 continue;
             }
             let action = creature.last_action;
-            let cost = action.cost(&self.config.energy);
+            let cost = action.cost(&self.config);
             if self.config.fatigue.as_ref().is_some_and(|f| creature.is_too_tired(cost, f)) {
                 creature.last_action = Action::Wait;
                 creature.too_tired_for = Some(action);
@@ -215,6 +230,32 @@ impl World {
             } else {
                 action.perform(self, i);
             }
+            if self.creatures[i].chose_signal {
+                if self.is_too_tired_to_signal(&self.creatures[i]) {
+                    self.stats.too_tired.add(Action::Signal);
+                } else {
+                    Action::Signal.perform(self, i);
+                }
+            }
+        }
+    }
+
+    /// Whether the fatigue of a signal, on top of its other action, would take it above the limit.
+    fn is_too_tired_to_signal(&self, creature: &Creature) -> bool {
+        let (Some(fatigue), Some(signal)) = (&self.config.fatigue, &self.config.signal) else { return false };
+        let other = creature.last_action.cost(&self.config);
+        signal.fatigue > 0.0 && creature.is_too_tired(other + signal.fatigue, fatigue)
+    }
+
+    pub(crate) fn signal(&mut self, i: usize) {
+        self.creatures[i].signaling = true;
+        self.add_smell(self.creatures[i].position);
+    }
+
+    /// Ends a creature's signal, if it is giving one off.
+    fn silence(&mut self, i: usize) {
+        if std::mem::take(&mut self.creatures[i].signaling) {
+            self.remove_smell(self.creatures[i].position);
         }
     }
 
@@ -226,9 +267,13 @@ impl World {
         let from = self.creatures[i].position;
         let to = self.grid.neighbor(from, self.creatures[i].facing);
         if self.occupants[to].is_none() {
-            self.leave(from);
-            self.enter(to, i);
+            self.occupants[from] = None;
+            self.occupants[to] = Some(i);
             self.creatures[i].position = to;
+            if self.smells(&self.creatures[i]) {
+                self.remove_smell(from);
+                self.add_smell(to);
+            }
         }
     }
 
@@ -264,11 +309,16 @@ impl World {
                 continue;
             }
             let action = self.creatures[i].last_action;
-            let cost = action.cost(&self.config.energy);
+            let cost = action.cost(&self.config);
             self.change_energy(i, Cause::Tick, -self.config.energy.tick_cost);
             self.change_energy(i, action.cause(), -cost);
+            let mut tiring = cost;
+            if let Some(signal) = self.config.signal.as_ref().filter(|_| self.creatures[i].signaling) {
+                tiring += signal.fatigue;
+                self.change_energy(i, Action::Signal.cause(), -signal.cost);
+            }
             if let Some(fatigue) = &self.config.fatigue {
-                self.creatures[i].tire(cost, fatigue);
+                self.creatures[i].tire(tiring, fatigue);
             }
         }
     }
@@ -303,7 +353,10 @@ impl World {
             };
             self.change_energy(i, Cause::Death, -self.creatures[i].energy());
             let creature = self.creatures.swap_remove(i);
-            self.leave(creature.position);
+            self.occupants[creature.position] = None;
+            if self.smells(&creature) {
+                self.remove_smell(creature.position);
+            }
             if let Some(moved) = self.creatures.get(i) {
                 self.occupants[moved.position] = Some(i);
             }
@@ -349,6 +402,8 @@ impl World {
         let genome = if pass_on { parent.network.learned(&parent.genome) } else { parent.genome.clone() };
         let first = self.offspring(i, self.creatures[i].position, &genome);
         let second = self.offspring(i, other, &genome);
+        // Offspring start out silent.
+        self.silence(i);
         self.creatures[i] = first;
         let j = self.add(second);
         self.change_energy(i, Cause::Inherit, share);
@@ -376,20 +431,21 @@ impl World {
     /// Puts a creature on its square, and returns its index.
     fn add(&mut self, creature: Creature) -> usize {
         let i = self.creatures.len();
-        self.enter(creature.position, i);
+        self.occupants[creature.position] = Some(i);
+        if self.smells(&creature) {
+            self.add_smell(creature.position);
+        }
         self.creatures.push(creature);
         i
     }
 
-    fn enter(&mut self, position: usize, i: usize) {
-        self.occupants[position] = Some(i);
+    fn add_smell(&mut self, position: usize) {
         if let Some(smell) = &mut self.creature_smell {
             smell.add(position);
         }
     }
 
-    fn leave(&mut self, position: usize) {
-        self.occupants[position] = None;
+    fn remove_smell(&mut self, position: usize) {
         if let Some(smell) = &mut self.creature_smell {
             smell.remove(position);
         }
