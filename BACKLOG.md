@@ -450,3 +450,24 @@ Instead, each offspring could start with the parent's latest firing and running 
 
 - **To test first:** the hand-wired creatures of `remembered-bite`, with and without this. Only if a memory then pays is it worth asking whether evolution finds one.
 - **Room for it:** that memory took 9 hidden neurons and creatures start with 6. So this goes together with larger or growing networks (#17).
+
+## 29. Fights that either creature can win or both can lose
+
+Status: open | Created: 2026-12-29
+
+Attacks are one-sided now. The attacker pays 5 energy and either eats its victim or doesn't, and the victim risks nothing but being eaten. A more general rule would be a fight: at least one creature starts it, as now, but there are three outcomes.
+
+- **The creature that started it wins.**
+- **The other creature wins.** So attacking a stronger creature is dangerous, not only costly.
+- **Both lose.**
+
+**How to decide:** the same Elo-like formula, with energy as the rating. The chance of winning depends on the difference in energy, and a second quantity sets how often both lose. For example, both could lose more often when their energies are close. As with attacks, it should be a pure function that is easy to change.
+
+**Open questions:**
+
+- What does losing mean: death, or a loss of energy? If both lose, do both die, or do both only pay?
+- What does the winner get? Now an attacker gains two thirds of its victim's energy.
+- Does starting a fight help or hurt? `advantage` now works against the attacker. In a fight it could be 0, or favor either side.
+- What happens if both creatures attack each other in the same tick: one fight, or two?
+
+**What it might change:** a rich creature would be dangerous to attack, not only hard to eat, so sensing another creature's strength could become worth something. Now creatures can sense that another is ahead, but not how much energy it has. See #6 for what is built, and F39 and F40.
