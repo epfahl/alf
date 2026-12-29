@@ -529,3 +529,25 @@ We test for single behaviors that we think of beforehand. A general measure woul
 - **What it needs.** With a fixed set of neurons, only so many different connections are possible, so novelty must run out. The measure becomes interesting once networks can grow (#17).
 - **What it doesn't show.** It says that useful parts keep appearing, not what they do. Later creatures in Geb were too complex to understand. That isn't a fault of the model, and may be a sign that it works. It does mean that behavior has to be tested, for example by cutting a sense, rather than read from the wiring. Whether passing the test proves open-ended evolution is a matter of debate, and he is careful about it himself.
 - **Length of runs.** Channon's first reported run took 6 million steps, with over 580 million births. A run of 100,000 ticks here has roughly 200,000 (an estimate: about 240 creatures that each last about 120 ticks). At today's speed, 6 million ticks of a default world would take several minutes on one core, so much longer runs are possible.
+
+## 33. Neurons with a graded output
+
+Status: open | Created: 2026-12-29
+
+Today every neuron is on or off. Its total sets the chance that it outputs 1, through a sigmoid. A rectified linear unit (ReLU) would output an amount instead: `max(0, total + bias)`, which is 0 below a threshold and rises in a straight line above it (Eric's idea).
+
+**What it could add**
+
+- **Outputs that are more than on or off.** The strength of a signal (#11), and later how fast to move (#2) or how much to put into an attack (#29). The energy cost could rise with the amount.
+- **No more voting among actions that exclude each other.** The strongest output would win. If all are 0, the creature waits. Today, if the neurons for eating and moving both fire, the creature picks one at random, however strongly each was driven.
+- **Hidden neurons that pass on amounts.** One on-or-off neuron can only pass on "a little smell" or "a lot" as a chance of firing. A graded one passes on the amount itself, and through a connection to itself it could hold an amount over time.
+
+**What to watch for**
+
+- **A rule for choosing is still needed.** It compares strengths instead of counting votes.
+- **Randomness.** A ReLU always gives the same output for the same input. The randomness of today's neurons is how creatures explore, and learning needs it (#22): its rule compares what a neuron did with its chance of doing it. One way to keep it is to pick an action with a chance in proportion to its strength. If eating has strength 3 and moving 1, the creature eats 75% of the time. It would still need a learning rule that fits.
+- **Runaway loops.** A ReLU has no upper limit. One with a connection to itself of weight above 1 could grow on every tick without end. It would need a cap or a leak.
+
+**A first step:** change only the output neurons. Keep on-or-off hidden neurons, choose among the actions of the body in proportion to strength, and let the strength of a signal set both how far it carries and what it costs. Compare it with today's outputs in shared worlds, without learning. If it does well, the kind of neuron could become something that is inherited and mutates, so that evolution decides where each kind is useful.
+
+An alternative without new neurons is to keep the sigmoid and compare the chances of firing instead of what fired. That also replaces voting, and outputs stay between 0 and 1, but none is ever exactly 0. So waiting would need a neuron or a threshold of its own.
