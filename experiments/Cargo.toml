@@ -125,3 +125,7 @@ path = "network-size/main.rs"
 [[bin]]
 name = "smaller-networks"
 path = "smaller-networks/main.rs"
+
+[[bin]]
+name = "eating-each-other"
+path = "eating-each-other/main.rs"
