@@ -162,7 +162,7 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 **A first version** (revised 2026-12-29, proposed, not decided): smell is the sense, and signaling is the action that makes it.
 
 - **Sending:** one more output neuron. On each tick that it fires, the creature gives off its smell, at a small energy cost. On other ticks it has none, so it can hide. It replaces the constant smell of creatures.
-- **Not in the vote:** the neuron acts alongside turning, moving, and eating. If it competed with them, a creature would have to stop eating to call others to food.
+- **Groups of actions:** today the action with the most votes wins, so a creature does one thing per tick. Put actions into groups instead. Within a group, actions exclude each other, and the most votes win as now. Different groups act in the same tick: a creature can walk and whistle, but not walk and turn. The first group is turning, moving, and eating. The second is signaling. A group without votes does nothing, so a creature that waits can still signal. Later actions join a group or start one.
 - **Sensing:** `creature_smell`, which exists. No new sense.
 - **No meaning is given.** Connections from "food here", energy, or the smell of others to this neuron would give it one, and they are for evolution to find. Wiring some by hand shows whether a behavior could pay, though it must then be tested among evolved creatures (F43).
 - **To tell whether signals matter,** take evolved creatures and make copies that can't smell others, and other copies that never signal. Then see whether either loses to the originals.
@@ -504,9 +504,12 @@ Worth doing when worlds of more than about 1,000 creatures are needed. Then both
 
 Status: open | Created: 2026-12-29
 
-Now and then, let a small spot fill with food, enough for many meals, such as a patch of 5 by 5 squares. Everything else about food stays the same. Today each piece feeds one creature, and can be smelled as far away as a creature can. So nobody gains from knowing what others have found.
+Now and then, let a small spot fill with ordinary pieces of food, enough for many meals, such as a patch of 10 by 10 squares. Today each piece feeds one creature, and can be smelled as far away as a creature can. So nobody gains from knowing what others have found.
 
 - **Why.** With large finds, where others are and what they do says something about where food is. That could make it pay to follow others, gather, call (#11), keep quiet, or drive others off (#6, #29). None of these is told to creatures.
+- **A dense patch, not one rich piece.** Only one creature fits on a square, so the first to arrive could keep a single rich piece to itself. A patch has room for many.
+- **Rare for a creature, but not for the world.** In the world of the recent experiments, about 240 creatures eat about 16 pieces per tick, and one lasts about 120 ticks and eats 8. A patch of 25 pieces every 200 ticks would be under 1% of their food, too little to shape evolution. A patch of 100 pieces every 25 ticks would be about a quarter. Even then, only about 1 creature in 7 would have one appear within 10 squares during its life.
+- **The same food in total.** Take what the patches add from ordinary growth, so that a difference comes from how food is spread and not from how much there is.
 - **It needs no new sense at first.** Creatures that found food stay near it, so their smell alone may come to mean food.
 - **To test first:** do creatures come to use the smell of others? Take evolved creatures, cut their connections from `creature_smell`, and see whether they lose to unchanged ones. Compare with the same amount of food spread out as now.
 - **Then** let networks turn a smell of their own on and off (#11), and see whether creatures call at a find, keep quiet, or neither, and whether that depends on relatives being near.
@@ -523,5 +526,5 @@ We test for single behaviors that we think of beforehand. A general measure woul
 - **The idea.** Pick a kind of inherited part, such as a connection between a given sender and receiver with a given sign. Count how long each part stays in use. Parts that help should last longer than chance allows, and new ones should keep reaching that point.
 - **What chance allows** comes from a second population, the shadow. It has the same births, deaths, and mutations as the real one, but who dies and who splits is picked at random. Channon resets the shadow to the real population every 1,000 steps, so that the two stay comparable.
 - **What it needs.** With a fixed set of neurons, only so many different connections are possible, so novelty must run out. The measure becomes interesting once networks can grow (#17).
-- **What it doesn't show.** It says that useful parts keep appearing, not what they do. Channon names this as Geb's main weakness: later creatures were too complex to understand. Whether passing the test proves open-ended evolution is a matter of debate, and he is careful about it himself.
-- **Length of runs.** Channon's first reported run took 6 million steps, with over 580 million births. A run of 100,000 ticks here has roughly 400,000 (an estimate: about 200 creatures that each last about 55 ticks). At today's speed, 6 million ticks of a default world would take several minutes on one core, so much longer runs are possible.
+- **What it doesn't show.** It says that useful parts keep appearing, not what they do. Later creatures in Geb were too complex to understand. That isn't a fault of the model, and may be a sign that it works. It does mean that behavior has to be tested, for example by cutting a sense, rather than read from the wiring. Whether passing the test proves open-ended evolution is a matter of debate, and he is careful about it himself.
+- **Length of runs.** Channon's first reported run took 6 million steps, with over 580 million births. A run of 100,000 ticks here has roughly 200,000 (an estimate: about 240 creatures that each last about 120 ticks). At today's speed, 6 million ticks of a default world would take several minutes on one core, so much longer runs are possible.
