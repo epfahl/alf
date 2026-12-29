@@ -152,6 +152,10 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 - **Why send it.** Calling others to food costs the sender food. It could still pay if those nearby are mostly relatives. If signaling evolves, check for that.
 - **What others found.** In Witkowski and Ikegami (2016, see #6), each agent's network set the strength of its signal, at a small energy cost, separately from moving. Others received the strength divided by distance. Nothing gave the signal a meaning, yet signaling evolved, and agents gathered around food only with it on. Silent agents added to a signaling population took over, and the swarming ended, so watch for freeloaders here too. Newborns were placed at random, so nearness to relatives wasn't what kept signaling going.
 - **Separate from other smells,** so that a creature can tell a signal from food.
+- **Signaling on finding food** (Eric's original idea, added 2026-12-29). The signal marks a discovery, rather than how strongly the sender smells food. It doesn't have to be a rule: one connection from "food here" to a signal neuron makes a creature call when it finds food, and evolution could find or drop that connection.
+- **How it differs from the smell of creatures** (added 2026-12-29). For the creature that senses it, not at all: both are a strength that falls off with distance. The difference is in the sender. Every creature smells the same all the time, so that smell says only that someone is near. A signal depends on what the sender's network does, so it can carry what the sender senses, be held back, or mislead. The simplest version is therefore a creature smell that its network can turn on and off.
+- **A call must tell others something they can't sense themselves.** Today food can be smelled up to 10 squares away, as far as a creature can, and a piece feeds one creature. So calling about food would add little and cost the caller. See #31.
+- **Senders may learn to keep quiet.** [Mitri, Floreano, and Keller (2009)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2747196) evolved simulated robots without hidden neurons that could give off light with no fixed meaning. Because robots gathered at food, even random light came to show where food was, and others were drawn to it. Robots then evolved to give off less light near food: in the end 61.5% never did there. The robots in a group were not related, and food got crowded.
 
 **A first version** (proposed 2026-12-29, not decided):
 
@@ -491,3 +495,17 @@ Measured on an M1 MacBook Air with `cargo run --release -p alf-core --example sp
 - **Experiments are better served by running worlds at the same time,** which they do already: one seed per core, with nothing to hand out within a tick.
 
 Worth doing when worlds of more than about 1,000 creatures are needed. Then both the ground and the choices should be done, since either alone gains little.
+
+## 31. Food finds too large for one creature
+
+Status: open | Created: 2026-12-29
+
+Now and then, let a small spot fill with food, enough for many meals, such as a patch of 5 by 5 squares. Everything else about food stays the same. Today each piece feeds one creature, and can be smelled as far away as a creature can. So nobody gains from knowing what others have found.
+
+- **Why.** With large finds, where others are and what they do says something about where food is. That could make it pay to follow others, gather, call (#11), keep quiet, or drive others off (#6, #29). None of these is told to creatures.
+- **It needs no new sense at first.** Creatures that found food stay near it, so their smell alone may come to mean food.
+- **To test first:** do creatures come to use the smell of others? Take evolved creatures, cut their connections from `creature_smell`, and see whether they lose to unchanged ones. Compare with the same amount of food spread out as now.
+- **Then** let networks turn a smell of their own on and off (#11), and see whether creatures call at a find, keep quiet, or neither, and whether that depends on relatives being near.
+- **A source made by the creatures themselves** would be the dead (#18), though one body holds only a few meals.
+
+**Why this fits** [Taylor (2015)](https://arxiv.org/abs/1507.07403), see #14. He says that evolution keeps going only if what pays keeps changing, because of other evolving creatures, because creatures change their surroundings, or because they move to new places. Here what pays would depend on what the others do.
