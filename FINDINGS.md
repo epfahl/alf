@@ -570,3 +570,15 @@ A ReLU outputs `max(0, x)`, up to 10, where `x` is a neuron's total and bias, le
 - **Against sigmoids without hidden neurons,** they ended with 49% (5 points) and 41% (4 points).
 
 **Evidence:** strong that ReLUs bring no large advantage in these worlds, and that hidden neurons don't pay with them either. None of the differences reaches the limit of 3 standard errors set beforehand, so the sigmoid stays the default. It says little about ReLUs in general, because signals between neurons hardly matter in these worlds. The ReLU stays an option until a world is found in which hidden neurons pay.
+
+## F53. Combining two senses can pay a lot, but an action neuron can do the work of a hidden one
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/ground-and-food`, at `e16a29f`
+
+The ground decides which of two foods gives 15 energy and which costs 15, and creatures sense both the food and the ground. No single neuron can eat exactly the good food. Creatures were wired by hand and shared worlds for 3,000 ticks, 40 worlds for each pair and each of four patch sizes.
+
+- **Creatures that combined the two senses** ended with 98% to 100% of the living against those that didn't.
+- **Hidden neurons weren't needed for it.** In one creature the neuron for turning right sent the signal instead of a hidden neuron. Against it, the same creature with a hidden neuron ended with 45% to 50% (standard error 6 percentage points).
+- **How that works:** action neurons send signals too, and only the most strongly driven action is likely to be taken. So an action neuron can carry a signal without its action being taken.
+
+**Evidence:** strong that this world rewards combining senses, and that hidden neurons aren't needed for one combination. This is a likely reason for F38 and F51 as well: creatures without hidden neurons still have neurons that can pass on signals. Not tested: whether evolution finds the combination, with or without hidden neurons, and tasks that need more signals at once than there are spare action neurons.
