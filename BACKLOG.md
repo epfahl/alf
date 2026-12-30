@@ -143,7 +143,7 @@ Save strong networks and use them to seed new worlds.
 
 ## 11. Creature signaling
 
-Status: open | Created: 2026-12-27 | Revised: 2026-12-29
+Status: open | Created: 2026-12-27 | Revised: 2026-12-30
 
 A creature gives off a signal that weakens with distance, like a smell (#5), and others can sense it. The signal could carry how strongly the sender smells food, so that creatures out of range of the food can still climb toward it.
 
@@ -160,6 +160,13 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 - **Channon's Geb (2006) worked much like this.** It is a grid world of at most 400 creatures with neural networks, and without food. The only thing a creature senses is the network outputs of others nearby, weaker with distance. Some outputs cause actions, and others do nothing except be sensed. In every run, the first kind of creature to take over turned in circles while fighting and mating. In the example shown, they kept each other active through outputs that cause no action. Then "rebels" arose that sensed those same outputs, turned toward the senders, and attacked them. So a signal that helps its senders can also give them away.
 
 **Tested** 2026-12-29 in `first-signals` (F44). Signaling nearly disappeared in all three worlds, whether or not others could sense it, because it costs energy and doesn't pay the sender. Eric saw the same in a long run in the viewer: after about 200,000 ticks the connections to the signal neuron were still there, but its bias kept it from firing. In another of his runs, a single family lived packed around one cluster of food and kept signaling strongly and often. There, most of those who sense a signal are close relatives of the sender, which could make it pay. `first-signals` didn't record relatives, so whether they explain the populations that kept signaling is open. By the last rule below, we don't tune this version further. Reasons to come back: signals that cost nothing, senders that gain from what receivers do, or graded signals (#33).
+
+**Set aside** 2026-12-30: whether signaling pays among relatives. The question is still open, because no fair test was found. The planned test put 100 creatures that signal in a world with 100 silent copies of them, either clustered by kind or mixed. Clustering only tests the effect of relatives if signalers then keep living next to signalers, and in short trials they didn't. These are trials with 4 to 8 populations, not findings, and their code was not kept:
+
+- **In the worlds of `first-signals`,** 83% of a signaler's neighbors within 10 squares were signalers at the start. By tick 250 this was 57%, against 50% when mixed. Starting areas of 50 by 50 squares instead of 25 by 25 gave 63%.
+- **In a world with attacks, twice the food, and ground that doesn't wear out,** relatives stay somewhat closer together, and creatures signaled 23% of the time on average, against 3% with worn ground. The mixed case also placed one of each two offspring on a random square. By tick 1,000, 61% of a signaler's neighbors were signalers when clustered and 45% when mixed. We had required a difference of 20 points beforehand, so the full run was not started.
+- **More signaling without worn ground doesn't point to relatives.** Without attacks, creatures there signaled 27% of the time, though few neighbors were relatives. Food may simply be easy enough to get that wasting energy on signals matters less.
+- **Reasons to come back:** a world in which families stay together by themselves, or a saved run (seed, settings, and tick) in which one family keeps signaling. Its own creatures could then compete with silent copies in place.
 
 **Built** 2026-12-29 as `signal`, off by default, with groups of actions. The version built: smell is the sense, and signaling is the action that makes it.
 
