@@ -21,8 +21,7 @@ pub struct NetworkConfig {
     pub steepness: f64,
     /// Off: a neuron outputs 1 with chance `p`, or else 0, and actions are chosen by votes.
     /// On: a neuron outputs `p` itself, and actions are chosen by a softmax over
-    /// `steepness * (total + b)`, in which doing nothing has a score of 0. Can't be combined with
-    /// learning yet.
+    /// `steepness * (total + b)`, in which doing nothing has a score of 0.
     pub graded: bool,
     /// Chance that a neuron adapts, whenever its rate is drawn. At 0 none do.
     pub adapting: f64,
@@ -108,6 +107,9 @@ impl MutationConfig {
 ///
 /// - `trace = keep * trace + (fired - p) * signal`
 /// - `weight = weight + rate * energy change * trace`
+///
+/// With `network.graded`, only output neurons learn. `fired - p` is then whether the neuron's action was
+/// picked (1 or 0), less the chance it had.
 ///
 /// The energy change is `ln(energy after / energy before)`, so that a meal means more to a hungry
 /// creature.

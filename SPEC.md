@@ -126,7 +126,9 @@ Off by default. With `learning` set, weights change during life. A connection le
 - The rate belongs to each creature, and offspring inherit it. At 0 a creature doesn't learn. It mutates only if `mutation.learning_rate_sd` is above 0, and can't go below 0.
 - Offspring start with the weights and biases their parent was born with, or with the learned ones if `pass_on` is on. Traces always restart at 0.
 
-Example, with a `rate` of 0.1: a connection carries a signal of 1 at tick 1 only, and the receiver fires with `p` = 0.6. Each tick costs 0.05, until a meal at tick 4 brings 0.97.
+With `network.graded` on, only output neurons learn. In the trace, `fired - p` becomes whether the neuron's action was picked (1 or 0) minus the chance it had. Hidden neurons take no action, so only evolution changes their connections. Example, for the creature in "Choosing an action" that eats 67% of the time: it eats on food, and its energy goes from 50 to 64, a change of 0.25. At a rate of 1, a connection from "food here" to eating changes by 0.25 x (1 - 0.67) = +0.08, and one to moving by 0.25 x (0 - 0.24) = -0.06.
+
+Example for on/off neurons, with a `rate` of 0.1: a connection carries a signal of 1 at tick 1 only, and the receiver fires with `p` = 0.6. Each tick costs 0.05, until a meal at tick 4 brings 0.97.
 
 | Tick | Energy change | Trace | Weight change |
 |---|---|---|---|
@@ -157,7 +159,6 @@ With `network.graded` on, a group picks one action by a softmax instead:
 - Example: eating scores 0.5 and moving 0.25. The three options weigh `exp(2)` = 7.4, `exp(1)` = 2.7, and 1 for doing nothing. So the creature eats 67% of the time, moves 24%, and waits 9%.
 - Signaling is alone in its group, so its chance is `p`, as with votes.
 - An output neuron passes on `p` like any other, not whether its action was taken.
-- It can't be combined with learning yet, whose rule needs `fired - p`.
 
 ### Order of events in a tick
 1. All creatures read their inputs from the same world state.

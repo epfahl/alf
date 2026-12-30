@@ -168,10 +168,10 @@ impl World {
             let keep = keep.filter(|_| creature.genome.learning_rate > 0.0);
             creature.network.update(self.config.network.steepness, keep, &mut self.rng);
             creature.last_action =
-                creature.network.choose(Group::Body, &mut self.rng).unwrap_or(Action::Wait);
+                creature.network.choose(Group::Body, keep, &mut self.rng).unwrap_or(Action::Wait);
             creature.too_tired_for = None;
             creature.chose_signal = self.config.signal.is_some()
-                && creature.network.choose(Group::Voice, &mut self.rng) == Some(Action::Signal);
+                && creature.network.choose(Group::Voice, keep, &mut self.rng) == Some(Action::Signal);
         }
     }
 

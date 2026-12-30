@@ -15,7 +15,7 @@
 
 use alf_core::{Config, NetworkConfig};
 use alf_experiments::{
-    Contest, Habits, Output, SAMPLE, compete, evolve_all, gentle_rewiring, mean, over_populations,
+    Contest, Habits, Output, SAMPLE, compete, evolve_all, gentle_rewiring, mean, share_by_population,
     small_meals, still,
 };
 use rayon::prelude::*;
@@ -57,19 +57,6 @@ enum Row<'a> {
         #[serde(flatten)]
         contest: &'a Contest,
     },
-}
-
-/// The average share of the graded kind, and its standard error. Each population takes part in several
-/// contests, so the error combines the variation among populations of either kind.
-fn shares(contests: &[Contest]) -> (f64, f64) {
-    let by = |seed: fn(&Contest) -> u64| {
-        over_populations(
-            (1..=POPULATIONS)
-                .map(|s| mean(contests.iter().filter(|c| seed(c) == s).filter_map(|c| c.first_share))),
-        )
-    };
-    let (graded, on_off) = (by(|c| c.first_seed), by(|c| c.second_seed));
-    (graded.0, graded.1.hypot(on_off.1))
 }
 
 fn main() {
@@ -137,7 +124,7 @@ fn main() {
             );
         }
         contests.iter().for_each(|contest| output.row(&Row::Contest { world, contest }));
-        let (share, error) = shares(&contests);
+        let (share, error) = share_by_population(&contests, POPULATIONS);
         let fewer = survived[1] - survived[0];
         let fewer_error = survived.map(|s| s * (1.0 - s) / n as f64).iter().sum::<f64>().sqrt();
         let verdict = if share < 0.5 - 3.0 * error || fewer > 3.0 * fewer_error {

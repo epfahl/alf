@@ -69,3 +69,7 @@ path = "smell-of-others/main.rs"
 [[bin]]
 name = "graded-outputs"
 path = "graded-outputs/main.rs"
+
+[[bin]]
+name = "graded-learning"
+path = "graded-learning/main.rs"

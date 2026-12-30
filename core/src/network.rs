@@ -16,6 +16,9 @@ struct Incoming {
     trace: f64,
     /// The signal that an adapting receiver is used to. Its firing depends on the difference.
     usual: f64,
+    /// What it carried in the latest update, less `usual`. Kept only for graded neurons that learn, whose
+    /// traces wait until the action is known.
+    signal: f64,
 }
 
 #[derive(Clone)]
@@ -73,6 +76,7 @@ impl Network {
                         gene,
                         trace: 0.0,
                         usual: 0.0,
+                        signal: 0.0,
                     })
                     .collect(),
             })
@@ -136,8 +140,8 @@ impl Network {
         &self.values[self.input_count..]
     }
 
-    /// `keep` is the share of each trace that is left after a tick, if creatures learn. Graded neurons
-    /// can't learn yet, because the rule compares whether a neuron fired with its chance of firing.
+    /// `keep` is the share of each trace that is left after a tick, if creatures learn. The traces of
+    /// graded neurons change in `choose`.
     pub(crate) fn update(&mut self, steepness: f64, keep: Option<f64>, rng: &mut Rng) {
         for neuron in &mut self.neurons {
             let total: f64 = neuron.incoming.iter().map(|i| i.weight * self.values[i.from]).sum();
@@ -147,6 +151,12 @@ impl Network {
             let p = 1.0 / (1.0 + (-neuron.drive).exp());
             if self.graded {
                 neuron.output = p;
+                if keep.is_some() {
+                    for i in &mut neuron.incoming {
+                        i.signal = self.values[i.from] - i.usual;
+                        i.usual += neuron.rate * i.signal;
+                    }
+                }
                 continue;
             }
             neuron.output = f64::from(u8::from(rng.random::<f64>() < p));
@@ -166,14 +176,17 @@ impl Network {
         }
     }
 
-    /// What the creature does from this group of actions. `None` if nothing.
-    pub(crate) fn choose(&self, group: Group, rng: &mut Rng) -> Option<Action> {
-        if self.graded { self.draw(group, rng) } else { self.count_votes(group, rng) }
+    /// What the creature does from this group of actions. `None` if nothing. `keep` is as in `update`.
+    pub(crate) fn choose(&mut self, group: Group, keep: Option<f64>, rng: &mut Rng) -> Option<Action> {
+        if self.graded { self.draw(group, keep, rng) } else { self.count_votes(group, rng) }
     }
 
     /// Picks an action with a chance in proportion to `exp(drive)`, a softmax. Neurons for the same
     /// action add up. Doing nothing has a drive of 0, plus that of any neuron for waiting.
-    fn draw(&self, group: Group, rng: &mut Rng) -> Option<Action> {
+    ///
+    /// With `keep`, the group's output neurons then update their traces by whether their action was
+    /// picked, less the chance it had. Hidden neurons take no action, so theirs stay 0.
+    fn draw(&mut self, group: Group, keep: Option<f64>, rng: &mut Rng) -> Option<Action> {
         let mut drives = [None; ACTION_COUNT];
         if group == Group::Body {
             drives[Action::Wait as usize] = Some(0.0);
@@ -190,10 +203,22 @@ impl Network {
         let weight = |drive: Option<f64>| drive.map_or(0.0, |d: f64| (d - most).exp());
         let sum = weight(silent) + drives.iter().map(|&d| weight(d)).sum::<f64>();
         let mut left = rng.random::<f64>() * sum;
-        Action::all().find(|&action| {
+        let picked = Action::all().find(|&action| {
             left -= weight(drives[action as usize]);
             left < 0.0
-        })
+        });
+        if let Some(keep) = keep {
+            for neuron in &mut self.neurons {
+                let Some(action) = neuron.action.filter(|a| a.group() == group) else { continue };
+                let chance = weight(drives[action as usize]) / sum;
+                let unexpected = f64::from(u8::from(picked == Some(action))) - chance;
+                neuron.bias_trace = keep * neuron.bias_trace + unexpected;
+                for i in &mut neuron.incoming {
+                    i.trace = keep * i.trace + unexpected * i.signal;
+                }
+            }
+        }
+        picked
     }
 
     /// The action of this group with the most votes: one from each of its neurons that fired. Ties
@@ -263,8 +288,9 @@ mod tests {
             let mut rng = Rng::seed_from_u64(1);
             network.update(4.0, None, &mut rng);
             let mut counts = [0; ACTION_COUNT];
-            (0..1000)
-                .for_each(|_| counts[network.choose(Group::Body, &mut rng).map_or(0, |a| a as usize)] += 1);
+            (0..1000).for_each(|_| {
+                counts[network.choose(Group::Body, None, &mut rng).map_or(0, |a| a as usize)] += 1
+            });
             counts
         };
         let (eat, left, right) = (Some(Action::Eat), Some(Action::TurnLeft), Some(Action::TurnRight));
@@ -408,9 +434,9 @@ mod tests {
     fn graded_actions_are_drawn_by_softmax() {
         let (eat, go, wait) = (Some(Action::Eat), Some(Action::MoveForward), Some(Action::Wait));
         let check = |neurons: &[(Option<Action>, f64)], group, action, expected: f64| {
-            let network = graded(neurons);
+            let mut network = graded(neurons);
             let mut rng = Rng::seed_from_u64(2);
-            let count = (0..20_000).filter(|_| network.choose(group, &mut rng) == action).count();
+            let count = (0..20_000).filter(|_| network.choose(group, None, &mut rng) == action).count();
             let share = count as f64 / 20_000.0;
             assert!((share - expected).abs() < 0.015, "{neurons:?}: {share}, not {expected}");
         };
@@ -426,5 +452,48 @@ mod tests {
         let signal = Some(Action::Signal);
         check(&[(eat, 5.0), (signal, 0.25)], Group::Voice, signal, 0.731);
         check(&[(eat, 5.0), (signal, 0.25)], Group::Voice, None, 0.269);
+    }
+
+    /// The example in `SPEC.md`: a creature on food eats, and moving had the other chance. Hidden neurons
+    /// don't learn.
+    #[test]
+    fn graded_neurons_learn_from_the_action_taken() {
+        let neuron = |id, action, bias| NeuronGene { id, action, bias, rate: 0.0 };
+        let genome = Genome {
+            inputs: vec![InputGene { id: 0, sense: Sense::FoodHere }],
+            neurons: vec![
+                neuron(1, Some(Action::Eat), 0.5),
+                neuron(2, Some(Action::MoveForward), 0.25),
+                neuron(3, None, 0.0),
+            ],
+            connections: vec![Connection(0, 1, 0.0), Connection(0, 2, 0.0), Connection(0, 3, 0.0)],
+            learning_rate: 1.0,
+            graded: true,
+        };
+        let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-3, "{a} is not near {b}");
+        let mut seen = 0;
+        for seed in 0..20 {
+            let mut network = Network::new(&genome);
+            let mut rng = Rng::seed_from_u64(seed);
+            network.inputs_mut()[0] = 1.0;
+            network.update(4.0, Some(0.95), &mut rng);
+            let picked = network.choose(Group::Body, Some(0.95), &mut rng);
+            network.learn(1.0, 0.01, 0.247);
+            let took = |action| f64::from(u8::from(picked == Some(action)));
+            let weights = network.weights();
+            near(weights[0], 0.247 * (took(Action::Eat) - 0.665));
+            near(weights[1], 0.247 * (took(Action::MoveForward) - 0.245));
+            assert_eq!(weights[2], 0.0);
+            near(network.biases()[0] - 0.5, 0.01 * weights[0]);
+            seen += usize::from(picked == Some(Action::Eat));
+
+            // A tick without a signal only fades the trace.
+            network.inputs_mut()[0] = 0.0;
+            network.update(4.0, Some(0.95), &mut rng);
+            network.choose(Group::Body, Some(0.95), &mut rng);
+            network.learn(1.0, 0.01, 0.247);
+            near(network.weights()[0], 1.95 * weights[0]);
+        }
+        assert!((1..20).contains(&seen));
     }
 }

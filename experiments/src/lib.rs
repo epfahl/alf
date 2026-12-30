@@ -311,6 +311,19 @@ pub fn over_populations(values: impl Iterator<Item = f64>) -> (f64, f64, usize) 
     (average, (variance / (values.len() as f64 - 1.0)).sqrt(), values.len())
 }
 
+/// The average share of the first kind, and its standard error. Seeds go from 1 to `seeds`. Each
+/// population takes part in several contests, so the error combines the variation among populations of
+/// either kind.
+pub fn share_by_population(contests: &[Contest], seeds: u64) -> (f64, f64) {
+    let by = |seed: fn(&Contest) -> u64| {
+        over_populations(
+            (1..=seeds).map(|s| mean(contests.iter().filter(|c| seed(c) == s).filter_map(|c| c.first_share))),
+        )
+    };
+    let (first, second) = (by(|c| c.first_seed), by(|c| c.second_seed));
+    (first.0, first.1.hypot(second.1))
+}
+
 /// A copy without its connections from a sense. `usual` is what the sense reads on average, and
 /// neurons that don't adapt still receive that much, so that they lose only the information.
 ///
