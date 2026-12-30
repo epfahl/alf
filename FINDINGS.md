@@ -582,3 +582,16 @@ The ground decides which of two foods gives 15 energy and which costs 15, and cr
 - **How that works:** action neurons send signals too, and only the most strongly driven action is likely to be taken. So an action neuron can carry a signal without its action being taken.
 
 **Evidence:** strong that this world rewards combining senses, and that hidden neurons aren't needed for one combination. This is a likely reason for F38 and F51 as well: creatures without hidden neurons still have neurons that can pass on signals. Not tested: whether evolution finds the combination, with or without hidden neurons, and tasks that need more signals at once than there are spare action neurons.
+
+## F54. Evolution didn't find creatures that combine food and ground, with or without hidden neurons
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/finding-combinations`, at `5d6be31`
+
+In the world of F53, 120 populations with 0 and 120 with 6 hidden neurons started from random networks, at each of two patch sizes. They evolved by mutation and learning that is passed on. Copies of 10 creatures from each living population were then tested by themselves.
+
+- **After 100,000 ticks, none of the 2,140 creatures tested combined the two senses.** They came from 214 living populations. Their best score was 0.06. A creature had to score above 0.25 to count, and two creatures wired by hand to combine the senses scored 0.36 to 0.50.
+- **Most creatures ate one food whatever the ground.** In the larger patches, creatures with 0 hidden neurons ate food A 52% of the time where it was good and 44% where it was bad.
+- **Hidden neurons:** in shared worlds, creatures with 6 ended with 43% (standard error 9 percentage points) against creatures with 0 in the smaller patches, and 43% (3) in the larger. Neither is a clear difference by the limit of 3 standard errors.
+- **Seen afterwards:** after 100,000 ticks in the larger patches, 69 of 120 populations with 6 hidden neurons were alive, against 93 of 120 with 0.
+
+**Evidence:** strong that evolution seldom or never gets there within 100,000 ticks in this world, though creatures that do so by hand wiring beat other hand-wired creatures nearly always. It resembles F41. Weak that hidden neurons make early extinction more likely, because that comparison wasn't planned. Why evolution fails is not tested. Either the combination doesn't spread when it is rare among evolved creatures, or mutation seldom produces it.
