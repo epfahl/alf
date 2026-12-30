@@ -487,3 +487,16 @@ All creatures smelled all the time, at no cost. 40 populations evolved for 200,0
 **Evidence:** strong that the information helps a creature compete in the first three worlds. The copies kept the push that a steady smell gives newborn creatures, and did no better than copies with no smell at all. Weak, from the evolved weights only, that creatures steer toward others by turning when the smell fades. Not known: why being near others helps, and why it doesn't with mostly patches.
 
 **For F44:** its copies that can't sense signals also lost that push, so its hint that creatures gain from sensing signals could have either cause. Its main conclusion doesn't rest on those copies.
+
+## F46. Creatures with graded neuron outputs compete at least as well as those with on/off neurons
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/graded-outputs`, at `0837955`
+
+An on/off neuron puts out 1 with chance `p`, or else 0, and the action with the most votes is taken. A graded neuron puts out `p` itself, and an action is picked by a softmax. 40 populations of each kind evolved for 100,000 ticks from random networks, without learning, in each of two worlds. Then 100 creatures of each kind shared a world for 5,000 ticks.
+
+- **In the default world,** graded creatures ended with 78% of the living (standard error 6 percentage points).
+- **In the sparse world,** they ended with 68% (6 points). That is just under the limit of 3 standard errors set beforehand, so it is not a clear difference.
+- **On food,** graded creatures tried to eat 89% and 91% of the time in the two worlds. On/off creatures tried 77% and 76% of the time.
+- **Died out:** 12 and 4 of 40 graded populations, against 10 and 0 of 40 with on/off neurons.
+
+**Evidence:** strong that graded neurons don't make creatures compete worse, and that they help in the default world. Weak on extinction: the difference is within chance, but one of up to about 30 percentage points in the default world, or 14 in the sparse one, could have been missed. Not tested: whether the outputs or the softmax help, and anything with learning. Earlier findings about networks come from on/off neurons.
