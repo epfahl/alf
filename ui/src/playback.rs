@@ -145,10 +145,10 @@ mod tests {
 
     #[test]
     fn plays_out_like_a_plain_world() {
-        let mut playback = Playback::new(Config::default(), 5);
+        let mut playback = Playback::new(Config::default(), 4);
         let id = playback.world().creatures()[0].id;
         playback.select(Some(id));
-        let mut world = World::new(Config::default(), 5);
+        let mut world = World::new(Config::default(), 4);
         for _ in 0..1000 {
             playback.step();
             world.step();

@@ -550,7 +550,7 @@ We test for single behaviors that we think of beforehand. A general measure woul
 
 Status: open | Created: 2026-12-29 | Revised: 2026-12-30
 
-**Built and tested** 2026-12-30, as `network.graded`, off by default. All neurons put out the value of the sigmoid instead of 1 or 0, and actions are picked by a softmax in which doing nothing has a score of 0. Creatures with it competed at least as well as before (F46), so it is to replace on/off neurons. A rule for learning that fits it is built and works (F47). But more random graded populations die out early on (F49), probably because random graded creatures are too decisive. Still to do: fixing that, for example with a smaller spread of starting weights and biases, then removing on/off neurons, testing again whether hidden neurons pay (F38), and trying a ReLU.
+**Built** 2026-12-30. All neurons output the value of the sigmoid instead of 1 or 0, and actions are picked by a softmax in which doing nothing has a score of 0. Such creatures competed at least as well as before (F46), and can learn (F47). Random ones died out more often early on (F49). With half the starting spread of weights and biases, that is no longer clear by the limit set, though in the default world it probably still holds (F50). The old kind of neuron is removed. Still to do: testing again whether hidden neurons pay (F38), and trying a ReLU. The text below was written before.
 
 Today every neuron is on or off. Its total sets the chance that it outputs 1, through a sigmoid. A rectified linear unit (ReLU) would output an amount instead: `max(0, total + bias)`, which is 0 below a threshold and rises in a straight line above it (Eric's idea).
 

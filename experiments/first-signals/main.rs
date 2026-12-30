@@ -1,6 +1,6 @@
 //! Do evolved creatures make use of signals?
 //!
-//! Creatures smell only on ticks when their signal neuron fires. Populations evolve in three worlds:
+//! Creatures smell only on ticks when they signal. Populations evolve in three worlds:
 //! with ordinary food, with some of the food in patches, and with attacks that pay. Then copies of
 //! the evolved creatures that can't sense signals, and copies that never give one off, each compete
 //! with the unchanged creatures. If the copies lose, sensing or signaling helps the creature that
@@ -76,7 +76,7 @@ fn copy(genome: &Genome, kind: Kind, usual: f64) -> Genome {
     match kind {
         Kind::Unchanged => {}
         Kind::Deaf => return without_sense(&genome, Sense::CreatureSmell, usual),
-        // The neuron still fires as before, and drives the same neurons.
+        // The neuron still has its output, and drives the same neurons.
         Kind::Silent => {
             for neuron in genome.neurons.iter_mut().filter(|n| n.action == Some(Action::Signal)) {
                 neuron.action = None;

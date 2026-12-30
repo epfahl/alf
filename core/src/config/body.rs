@@ -168,7 +168,7 @@ impl AttackConfig {
 }
 
 /// Creatures choose when to smell. A creature with an output neuron for `Action::Signal` gives off its
-/// smell on each tick in which that neuron fires, and has none on other ticks. Others sense it with
+/// smell on each tick in which it signals, and has none on other ticks. Others sense it with
 /// `Sense::CreatureSmell` on the next tick. Signaling doesn't keep a creature from acting.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]

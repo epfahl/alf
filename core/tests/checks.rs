@@ -20,7 +20,7 @@ fn single_minded(action: Option<Action>) -> Genome {
         })
         .collect();
     let inputs = (0..).zip(Sense::all()).map(|(id, sense)| InputGene { id, sense }).collect();
-    Genome { inputs, neurons, connections: vec![], learning_rate: 0.0, graded: false }
+    Genome { inputs, neurons, connections: vec![], learning_rate: 0.0 }
 }
 
 /// 1 if there is food of the first kind on this square, otherwise 0.
@@ -726,7 +726,7 @@ fn a_world_with_attacks_stays_consistent() {
     config.network.inputs.extend([Sense::CreatureAhead, Sense::CreatureSmell]);
     config.validate().unwrap();
     let run = |check: bool| {
-        let mut world = World::new(config.clone(), 3);
+        let mut world = World::new(config.clone(), 16);
         let (mut eaten, mut energy) = (0, world.stats().energy);
         for tick in 0..1000 {
             world.step();

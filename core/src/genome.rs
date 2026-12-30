@@ -17,7 +17,7 @@ pub struct InputGene {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NeuronGene {
     pub id: NodeId,
-    /// The action an output neuron votes for. `None` for a hidden neuron.
+    /// The action of an output neuron. `None` for a hidden neuron.
     pub action: Option<Action>,
     pub bias: f64,
     /// How quickly the neuron gets used to what it receives, from 0 (never) to 1 (at once).
@@ -37,10 +37,6 @@ pub struct Genome {
     /// How fast its weights change, if `learning` is on. At 0 it doesn't learn.
     #[serde(default)]
     pub learning_rate: f64,
-    /// Whether its neurons output their chance of firing, instead of 1 or 0 at random. See
-    /// `NetworkConfig::graded`. Never mutates.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub graded: bool,
 }
 
 impl Genome {
@@ -52,8 +48,7 @@ impl Genome {
             .zip(actions)
             .map(|(id, action)| NeuronGene { id, action, bias: config.bias_sd * gaussian(rng), rate: 0.0 })
             .collect();
-        let mut genome =
-            Self { inputs, neurons, connections: Vec::new(), learning_rate: 0.0, graded: config.graded };
+        let mut genome = Self { inputs, neurons, connections: Vec::new(), learning_rate: 0.0 };
         genome.redraw_connections(1.0, config, rng);
         for connection in &mut genome.connections {
             connection.2 *= config.weight_sd;
@@ -163,7 +158,7 @@ mod tests {
         let biases: Vec<_> = genomes.iter().flat_map(|g| g.neurons.iter().map(|n| n.bias)).collect();
         let mean = biases.iter().sum::<f64>() / biases.len() as f64;
         let sd = (biases.iter().map(|b| (b - mean).powi(2)).sum::<f64>() / biases.len() as f64).sqrt();
-        assert!(mean.abs() < 0.03 && (sd - 1.0).abs() < 0.03, "{mean} {sd}");
+        assert!(mean.abs() < 0.03 && (sd - config.bias_sd).abs() < 0.03, "{mean} {sd}");
     }
 
     #[test]
@@ -190,7 +185,7 @@ mod tests {
         let sd = |values: Vec<f64>| (values.iter().map(|v| v * v).sum::<f64>() / values.len() as f64).sqrt();
         let genomes: Vec<_> = (0..500).map(|_| Genome::random(&network, &mut rng)).collect();
         let drawn = sd(genomes.iter().flat_map(|g| g.connections.iter().map(|c| c.2)).collect());
-        assert!((drawn - 1.0).abs() < 0.03, "{drawn}");
+        assert!((drawn - network.weight_sd).abs() < 0.03, "{drawn}");
         let mut changes = vec![];
         for g in &genomes {
             let child = g.mutated(&mutation, &network, &mut rng);
@@ -253,7 +248,6 @@ mod tests {
                 Connection(1, 3, -1.0),
             ],
             learning_rate: 0.0,
-            graded: false,
         };
         assert_eq!(g.shortest_path(Sense::FoodHere, Action::Eat), Some(1));
         assert_eq!(g.shortest_path(Sense::FoodHere, Action::MoveForward), Some(2));

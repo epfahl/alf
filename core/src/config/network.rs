@@ -11,7 +11,7 @@ pub struct NetworkConfig {
     pub inputs: Vec<Sense>,
     /// Actions of a starting genome's output neurons. Repeats are allowed.
     pub outputs: Vec<Action>,
-    /// Neurons of a starting genome that don't vote for an action.
+    /// Neurons of a starting genome that have no action.
     pub hidden: usize,
     /// Average number of incoming connections per neuron in a random genome.
     pub mean_incoming: f64,
@@ -20,12 +20,9 @@ pub struct NetworkConfig {
     /// Standard deviation of weights in a random genome. A connection that a mutation adds later is
     /// drawn with a standard deviation of 1.
     pub weight_sd: f64,
-    /// The 4 in `p = 1 / (1 + exp(-4 * (total + b)))`.
+    /// The 4 in a neuron's output, `1 / (1 + exp(-4 * (total + b)))`, and in the chance of an action,
+    /// which is in proportion to `exp(4 * (total + b))`.
     pub steepness: f64,
-    /// Off: a neuron outputs 1 with chance `p`, or else 0, and actions are chosen by votes.
-    /// On: a neuron outputs `p` itself, and actions are chosen by a softmax over
-    /// `steepness * (total + b)`, in which doing nothing has a score of 0.
-    pub graded: bool,
     /// Chance that a neuron adapts, whenever its rate is drawn. At 0 none do.
     pub adapting: f64,
     /// Rates of adapting neurons are drawn between this and 1, evenly on a log scale.
@@ -39,10 +36,9 @@ impl Default for NetworkConfig {
             outputs: vec![Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat],
             hidden: 6,
             mean_incoming: 3.0,
-            bias_sd: 1.0,
-            weight_sd: 1.0,
+            bias_sd: 0.5,
+            weight_sd: 0.5,
             steepness: 4.0,
-            graded: false,
             adapting: 0.0,
             slowest_rate: 0.02,
         }
@@ -106,15 +102,15 @@ impl MutationConfig {
     }
 }
 
-/// Learning from the creature's own energy. Each connection has a trace of whether its
-/// receiver recently fired more or less than expected while the sender was sending. After
-/// every tick:
+/// Learning from the creature's own energy. Each connection to an output neuron has a trace of whether
+/// the neuron's action was recently picked more or less often than expected while the sender was
+/// sending. After every tick:
 ///
-/// - `trace = keep * trace + (fired - p) * signal`
+/// - `trace = keep * trace + (picked - chance) * signal`
 /// - `weight = weight + rate * energy change * trace`
 ///
-/// With `network.graded`, only output neurons learn. `fired - p` is then whether the neuron's action was
-/// picked (1 or 0), less the chance it had.
+/// `picked` is 1 or 0, and `chance` is the chance that the action had. Hidden neurons take no action, so
+/// they don't learn.
 ///
 /// The energy change is `ln(energy after / energy before)`, so that a meal means more to a hungry
 /// creature.
@@ -132,7 +128,7 @@ pub struct LearningConfig {
     pub pass_on: bool,
     /// How fast biases learn, compared with weights, as if each were the weight of a connection that
     /// always carries 1. A bias takes part in every tick, so at the same rate it drifts until its
-    /// neuron always fires, or never does. At 0 biases don't learn.
+    /// action is always picked, or never. At 0 biases don't learn.
     pub bias_share: f64,
 }
 

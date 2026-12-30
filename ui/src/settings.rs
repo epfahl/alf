@@ -305,7 +305,7 @@ impl Settings {
         });
 
         section(ui, "Signals", draft.signal != defaults.signal, false, |ui| {
-            let meaning = "On: a creature smells only while its signal neuron fires, which doesn't keep it from \
+            let meaning = "On: a creature smells only when it signals, which doesn't keep it from \
                 moving or eating. Off: creatures always smell. This also adds or removes \"Action: signal\" \
                 under Starting networks. To sense signals, creatures need \"Sense: creature smell\" there.";
             let before = draft.signal.is_some();
@@ -451,13 +451,9 @@ impl Settings {
             let meaning = "Standard deviation of the weights. With a small spread, creatures start out trying \
                 a mix of actions.";
             number(ui, "Spread of weights", meaning, &mut n.weight_sd, n0.weight_sd, 0.0..=5.0, false);
-            let meaning = "How sharply a neuron's chance of firing rises with its total input. Applies \
-                throughout the run.";
+            let meaning = "How sharply a neuron's output, and the chance of its action, rise with its \
+                total input. Applies throughout the run.";
             number(ui, "Steepness", meaning, &mut n.steepness, n0.steepness, 0.1..=20.0, true);
-            let meaning = "On: a neuron puts out its chance of firing, any number from 0 to 1, and a creature \
-                picks an action with a chance that grows with how strongly its neuron is driven. Off: a neuron \
-                puts out 1 or 0 at random, and the action with the most votes wins.";
-            row(ui, "Graded outputs", meaning, &mut n.graded, &n0.graded, |ui, on| ui.checkbox(on, ""));
             let meaning = "The share of neurons that adapt: they get used to what they receive, and respond to \
                 changes in it. Also applies when a rate is redrawn.";
             number(ui, "Adapting neurons", meaning, &mut n.adapting, n0.adapting, 0.0..=1.0, false);
@@ -470,7 +466,8 @@ impl Settings {
                 let label = format!("Sense: {}", sense.name().replace('_', " "));
                 copies(ui, &label, meaning, &mut n.inputs, &n0.inputs, sense, Sense::all());
             }
-            let meaning = "How many output neurons vote for this. The action with the most votes is taken. \
+            let meaning = "How many output neurons drive this. The more strongly they are driven, the \
+                likelier it is to be picked. \
                 Signaling doesn't compete with the others, and adding it turns on \"Smell by choice\".";
             let signaled = n.outputs.contains(&Action::Signal);
             for action in Action::all() {

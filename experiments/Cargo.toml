@@ -11,24 +11,12 @@ serde.workspace = true
 serde_json.workspace = true
 
 [[bin]]
-name = "learning-spreads"
-path = "learning-spreads/main.rs"
-
-[[bin]]
 name = "meal-size"
 path = "meal-size/main.rs"
 
 [[bin]]
-name = "two-foods"
-path = "two-foods/main.rs"
-
-[[bin]]
 name = "toxic-regions"
 path = "toxic-regions/main.rs"
-
-[[bin]]
-name = "remembered-bite"
-path = "remembered-bite/main.rs"
 
 [[bin]]
 name = "network-size"
@@ -43,18 +31,6 @@ name = "eating-each-other"
 path = "eating-each-other/main.rs"
 
 [[bin]]
-name = "attack-when-rich"
-path = "attack-when-rich/main.rs"
-
-[[bin]]
-name = "steps-to-attacking-when-rich"
-path = "steps-to-attacking-when-rich/main.rs"
-
-[[bin]]
-name = "weak-attackers"
-path = "weak-attackers/main.rs"
-
-[[bin]]
 name = "added-attack"
 path = "added-attack/main.rs"
 
@@ -65,19 +41,3 @@ path = "first-signals/main.rs"
 [[bin]]
 name = "smell-of-others"
 path = "smell-of-others/main.rs"
-
-[[bin]]
-name = "graded-outputs"
-path = "graded-outputs/main.rs"
-
-[[bin]]
-name = "graded-learning"
-path = "graded-learning/main.rs"
-
-[[bin]]
-name = "graded-extinction"
-path = "graded-extinction/main.rs"
-
-[[bin]]
-name = "graded-start"
-path = "graded-start/main.rs"

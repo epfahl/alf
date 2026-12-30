@@ -100,42 +100,34 @@ Sensors for food ahead, to the left, and to the right (0 or 1) can still be chos
 ### Network
 - 10 neurons to start: 6 hidden and 4 output (turn left, turn right, move forward, eat).
 - Any neuron may receive any input and any neuron's output from the previous tick, including its own. At birth, all previous outputs are 0.
-- Each neuron outputs 1 with probability `p = 1 / (1 + exp(-4 * (total + b)))`, where `total` is the sum of weight x incoming number and `b` is the bias.
-- The randomness is how creatures explore.
-- With `network.graded` on (off by default), a neuron outputs `p` itself instead of 1 or 0. The only randomness is then in choosing an action.
+- Each neuron outputs `p = 1 / (1 + exp(-4 * (total + b)))`, a number between 0 and 1. `total` is the sum of weight x incoming number, and `b` is the bias. The 4 is `network.steepness`.
+- Neurons aren't random. The randomness is in choosing an action, and it is how creatures explore.
+- Until 2026-12-30, a neuron output 1 with probability `p`, or else 0, and the action with the most votes was taken. The findings up to F45 come from such neurons, and F46 to F50 compare the two.
 
 ### Neurons that adapt (optional)
-Off by default. Each neuron has a rate from 0 to 1 and keeps a running average of its total, which starts at 0 at birth. It fires according to `total - average + b`, and then the average moves toward the total by the rate: `average = rate * total + (1 - rate) * average`. So it gets used to what is steady and responds to change. At a rate of 0 it is an ordinary neuron.
+Off by default. Each neuron has a rate from 0 to 1 and keeps a running average of its total, which starts at 0 at birth. Its output depends on `total - average + b`, and then the average moves toward the total by the rate: `average = rate * total + (1 - rate) * average`. So it gets used to what is steady and responds to change. At a rate of 0 it is an ordinary neuron.
 
 - `network.adapting` is the chance that a neuron adapts when its rate is drawn. Otherwise its rate is 0.
 - Rates are drawn between `network.slowest_rate` (0.02) and 1, evenly on a log scale. They are inherited, and at each split each has a 2% chance (`mutation.rate_redraw`) of being redrawn.
 
 ### Weights
-Weights are drawn from a normal distribution with standard deviation 1, and have no limits. At each split, every weight gains Gaussian noise with standard deviation 0.1 (`mutation.weight_sd`). (At first, each weight was -1 or +1. The findings up to F24 come from such networks.)
+Starting weights and biases are drawn from a normal distribution with standard deviation 0.5 (`network.weight_sd` and `network.bias_sd`), so that random creatures try a mix of actions (F50). A connection that a mutation adds later is drawn with a standard deviation of 1. Weights have no limits. At each split, every weight gains Gaussian noise with standard deviation 0.1 (`mutation.weight_sd`). (At first, each weight was -1 or +1. The findings up to F24 come from such networks.)
 
 ### Learning (optional)
-Off by default. With `learning` set, weights change during life. A connection leads from a sender (an input or a neuron) to a receiver (a neuron). Each connection keeps a **trace**: whether the receiver has recently fired more or less than expected while the sender was sending a signal. It is 0 at birth. Every tick, after costs are charged and before splits:
+Off by default. With `learning` set, weights change during life. A connection leads from a sender (an input or a neuron) to a receiver (a neuron). Each connection to an output neuron keeps a **trace**: whether the neuron's action was recently picked more or less often than expected while the sender was sending a signal. It is 0 at birth. Every tick, after costs are charged and before splits:
 
-1. `trace = keep * trace + (fired - p) * signal`
+1. `trace = keep * trace + (picked - chance) * signal`
 2. `weight = weight + rate * energy change * trace`
 
-- `signal` is what the sender sent, `p` is the receiver's chance of firing, and `fired` is 1 or 0. For a receiver that adapts, `signal` is the difference from what it is used to, averaged at the neuron's own rate, because that is what its firing depends on.
+- `signal` is what the sender sent, `picked` is 1 if the neuron's action was picked and 0 if not, and `chance` is the chance it had (see "Choosing an action"). For a receiver that adapts, `signal` is the difference from what it is used to, averaged at the neuron's own rate, because that is what its output depends on.
+- Hidden neurons take no action, so they don't learn. Only evolution changes the connections that lead to them.
 - `energy change` covers this tick only. It is `ln(energy after / energy before)`, so that a meal means more to a hungry creature. The halving at a split doesn't count.
 - `keep` is 0.95 and `rate` is 1, which worked well in `experiments/learning-lab`.
-- Biases learn by the same rule. Their rate is the learning rate times `bias_share` (0.01 by default, because at the same rate as weights they ruin the network). At 0 they don't learn. A bias acts as the weight of a connection that always carries a signal of 1, so its trace is `keep * trace + (fired - p)`. That holds for adapting neurons too, because they never get used to their bias.
+- Biases learn by the same rule. Their rate is the learning rate times `bias_share` (0.01 by default, because at the same rate as weights they ruin the network). At 0 they don't learn. A bias acts as the weight of a connection that always carries a signal of 1, so its trace is `keep * trace + (picked - chance)`. That holds for adapting neurons too, because they never get used to their bias.
 - The rate belongs to each creature, and offspring inherit it. At 0 a creature doesn't learn. It mutates only if `mutation.learning_rate_sd` is above 0, and can't go below 0.
 - Offspring start with the weights and biases their parent was born with, or with the learned ones if `pass_on` is on. Traces always restart at 0.
 
-With `network.graded` on, only output neurons learn. In the trace, `fired - p` becomes whether the neuron's action was picked (1 or 0) minus the chance it had. Hidden neurons take no action, so only evolution changes their connections. Example, for the creature in "Choosing an action" that eats 67% of the time: it eats on food, and its energy goes from 50 to 64, a change of 0.25. At a rate of 1, a connection from "food here" to eating changes by 0.25 x (1 - 0.67) = +0.08, and one to moving by 0.25 x (0 - 0.24) = -0.06.
-
-Example for on/off neurons, with a `rate` of 0.1: a connection carries a signal of 1 at tick 1 only, and the receiver fires with `p` = 0.6. Each tick costs 0.05, until a meal at tick 4 brings 0.97.
-
-| Tick | Energy change | Trace | Weight change |
-|---|---|---|---|
-| 1 | -0.05 | 0.400 | -0.002 |
-| 2 | -0.05 | 0.380 | -0.002 |
-| 3 | -0.05 | 0.361 | -0.002 |
-| 4 | 0.97 | 0.343 | +0.033 |
+Example, for the creature in "Choosing an action" that eats 67% of the time: it eats on food, and its energy goes from 50 to 64, a change of 0.25. At a rate of 1, a connection from "food here" to eating changes by 0.25 x (1 - 0.67) = +0.08, and one to moving by 0.25 x (0 - 0.24) = -0.06.
 
 ### Timing
 - Input to neuron: no delay. Neurons use the current tick's inputs.
@@ -147,18 +139,14 @@ Example for on/off neurons, with a `rate` of 0.1: a connection carries a signal 
 ### Choosing an action
 Actions come in groups. Those in one group exclude each other, and those in different groups can happen in the same tick: a creature can move and signal, but not move and turn. Turning, moving, eating, and waiting form one group (the body). Signaling is a group of its own (the voice).
 
-- For each action in a group, count how many of its output neurons output 1.
-- The action with the highest count is taken. Ties are broken at random. If all counts are 0, the group does nothing, which for the body means waiting.
-- With one output neuron per action, as in the default, a count is 0 or 1. So a creature picks at random among the actions whose neurons fired.
-- Several output neurons may share a label. This is deliberate: it allows redundancy.
-
-With `network.graded` on, a group picks one action by a softmax instead:
+A group picks one action by a softmax:
 
 - An action's score is `total + b` of its output neuron, or the sum if it has several. An adapting neuron counts `total - average + b`. Doing nothing has a score of 0, plus that of any neuron for waiting.
-- Each option is picked with a chance in proportion to `exp(4 * score)`. The 4 is `network.steepness`.
+- Each option is picked with a chance in proportion to `exp(4 * score)`, with the same 4 as above.
 - Example: eating scores 0.5 and moving 0.25. The three options weigh `exp(2)` = 7.4, `exp(1)` = 2.7, and 1 for doing nothing. So the creature eats 67% of the time, moves 24%, and waits 9%.
-- Signaling is alone in its group, so its chance is `p`, as with votes.
+- Signaling is alone in its group, so its chance is the output `p` of its neuron.
 - An output neuron passes on `p` like any other, not whether its action was taken.
+- Several output neurons may share a label. This is deliberate: it allows redundancy.
 
 ### Order of events in a tick
 1. All creatures read their inputs from the same world state.

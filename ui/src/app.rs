@@ -447,7 +447,7 @@ mod tests {
     use egui_kittest::{Harness, kittest::Queryable};
 
     fn harness(tick: Option<u64>) -> Harness<'static, App> {
-        let source = Source { config: Config::default(), seed: 3, origin: None };
+        let source = Source { config: Config::default(), seed: 4, origin: None };
         Harness::builder()
             .with_size([1280.0, 900.0])
             .with_max_steps(2000)
@@ -839,7 +839,7 @@ mod tests {
         app.settings.draft = Config::default();
         app.open(&folder.join("world.json"));
         assert_eq!(app.playback.world().config(), &saved);
-        assert_eq!(app.playback.seed(), 3);
+        assert_eq!(app.playback.seed(), 4);
 
         // A recorded run also brings its seed.
         let run = serde_json::json!({
