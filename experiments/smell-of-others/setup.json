@@ -1,0 +1,374 @@
+{
+  "commit": "8dc7a3d467e1d27f2a1d4d5a306a2ed6f3afe532",
+  "uncommitted_changes": false,
+  "contest_ticks": 5000,
+  "contests": 10,
+  "creatures_per_side": 100,
+  "evolve_ticks": 200000,
+  "evolving": [
+    {
+      "attack": null,
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": null,
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.1,
+        "connection_redraw": 0.0033333333333333335,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.006666666666666667,
+        "weight_sd": 0.1
+      },
+      "network": {
+        "adapting": 0.5,
+        "bias_sd": 1.0,
+        "hidden": 0,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell",
+          "creature_ahead",
+          "creature_smell"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "signal": null,
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": null,
+        "food_decay": 0.001,
+        "food_growth": 0.004,
+        "height": 100,
+        "patches": null,
+        "smell": {
+          "creature_half": 1.0,
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    },
+    {
+      "attack": null,
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": null,
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.1,
+        "connection_redraw": 0.0033333333333333335,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.006666666666666667,
+        "weight_sd": 0.1
+      },
+      "network": {
+        "adapting": 0.5,
+        "bias_sd": 1.0,
+        "hidden": 0,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell",
+          "creature_ahead",
+          "creature_smell"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "signal": null,
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": null,
+        "food_decay": 0.001,
+        "food_growth": 0.0032,
+        "height": 100,
+        "patches": {
+          "interval": 25.0,
+          "size": 10
+        },
+        "smell": {
+          "creature_half": 1.0,
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    },
+    {
+      "attack": null,
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": null,
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.1,
+        "connection_redraw": 0.0033333333333333335,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.006666666666666667,
+        "weight_sd": 0.1
+      },
+      "network": {
+        "adapting": 0.5,
+        "bias_sd": 1.0,
+        "hidden": 0,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell",
+          "creature_ahead",
+          "creature_smell"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "signal": null,
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": null,
+        "food_decay": 0.001,
+        "food_growth": 0.001,
+        "height": 100,
+        "patches": {
+          "interval": 8.0,
+          "size": 10
+        },
+        "smell": {
+          "creature_half": 1.0,
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    },
+    {
+      "attack": {
+        "advantage": 0.0,
+        "cost": 5.0,
+        "gain": 0.6666666666666666,
+        "softness": 15.0
+      },
+      "energy": {
+        "eat_cost": 0.5,
+        "food": 15.0,
+        "input_scale": 100.0,
+        "move_cost": 1.0,
+        "start": 50.0,
+        "tick_cost": 0.5,
+        "turn_cost": 0.5,
+        "wait_cost": 0.0
+      },
+      "fatigue": {
+        "exhausted_recovery": 1.0,
+        "max": 10.0,
+        "rest_recovery": 2.0
+      },
+      "learning": null,
+      "lifespan": {
+        "scale": 1000.0,
+        "shape": 3.0
+      },
+      "mutation": {
+        "bias_sd": 0.1,
+        "connection_redraw": 0.0033333333333333335,
+        "learning_rate_sd": 0.0,
+        "rate_redraw": 0.006666666666666667,
+        "weight_sd": 0.1
+      },
+      "network": {
+        "adapting": 0.5,
+        "bias_sd": 1.0,
+        "hidden": 0,
+        "inputs": [
+          "food_here",
+          "energy",
+          "fatigue",
+          "smell",
+          "creature_ahead",
+          "creature_smell"
+        ],
+        "mean_incoming": 3.0,
+        "outputs": [
+          "turn_left",
+          "turn_right",
+          "move_forward",
+          "eat"
+        ],
+        "slowest_rate": 0.02,
+        "steepness": 4.0
+      },
+      "signal": null,
+      "splitting": {
+        "always_at": 120.0,
+        "cost": 10.0,
+        "never_at": 80.0
+      },
+      "world": {
+        "fertility": {
+          "correlation_length": 12.0,
+          "log_sd": 2.0
+        },
+        "food_b": null,
+        "food_decay": 0.001,
+        "food_growth": 0.004,
+        "height": 100,
+        "patches": null,
+        "smell": {
+          "creature_half": 1.0,
+          "half": 2.0,
+          "range": 10.0
+        },
+        "starting_creatures": 200,
+        "starting_food": null,
+        "wear": {
+          "per_meal": 0.025,
+          "recovery_ticks": 3000.0
+        },
+        "width": 100
+      }
+    }
+  ],
+  "meal": 15.0,
+  "populations": 40,
+  "watched_ticks": [
+    1000,
+    5000
+  ],
+  "worlds": [
+    [
+      "ordinary food",
+      null,
+      1.0
+    ],
+    [
+      "some patches",
+      25.0,
+      0.8
+    ],
+    [
+      "mostly patches",
+      8.0,
+      0.25
+    ],
+    [
+      "attacks",
+      null,
+      1.0
+    ]
+  ],
+  "worlds_alone": 5
+}

@@ -471,3 +471,19 @@ Creatures smelled only when their signal neuron fired, at a cost of 0.1 energy p
 - **In the 9 populations that still signaled often,** copies that never signal ended with 87% of the living. Copies that can't sense signals ended with 37% (standard error 5 percentage points).
 
 **Evidence:** strong that signaling at this cost fades, and that its cost is enough to explain it, since it fades about equally when nobody can sense it. Weak, from a split made afterwards, that creatures which can sense signals gain from them when there are some. If so, the receivers gain and the senders pay. Not tested: signals that cost nothing.
+
+## F45. Evolved creatures use the smell of others to tell where they are, except when food comes mostly in patches
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/smell-of-others`, at `8dc7a3d`
+
+All creatures smelled all the time, at no cost. 40 populations evolved for 200,000 ticks in each of four worlds. Then copies that got a constant amount in place of the smell competed with unchanged creatures for 5,000 ticks. A share of 50% of the living means no difference.
+
+- **With ordinary food,** the copies ended with 22% of the living (standard error 2 percentage points).
+- **With some of the food in patches,** they ended with 33% (2 points).
+- **With attacks at an `advantage` of 0,** they ended with 35% (3 points).
+- **With food mostly in patches,** they ended with 51% (2 points), which is no clear difference.
+- **Alone,** copies without the smell had populations of the same size as unchanged creatures, within 0.5%.
+
+**Evidence:** strong that the information helps a creature compete in the first three worlds. The copies kept the push that a steady smell gives newborn creatures, and did no better than copies with no smell at all. Weak, from the evolved weights only, that creatures steer toward others by turning when the smell fades. Not known: why being near others helps, and why it doesn't with mostly patches.
+
+**For F44:** its copies that can't sense signals also lost that push, so its hint that creatures gain from sensing signals could have either cause. Its main conclusion doesn't rest on those copies.

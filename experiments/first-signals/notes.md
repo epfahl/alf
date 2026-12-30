@@ -56,7 +56,9 @@ This split was not planned, so it can only suggest things to test.
 - **Deaf copies may lose.** In the same 9 populations their share is 0.37 (0.05), which is 2.8 standard errors below half. In one population that signals 73% of the time, it is 0.09. So creatures may use signals when there are some, though the senders gain nothing from it.
 - Alone, silent populations in the ordinary and patches worlds with rates of 10% or more have about 5% more creatures than unchanged ones. So signaling doesn't help these populations as a whole either.
 
+**Added 2026-12-30:** cutting the sense also takes away a push that neurons that adapt get early in life, so the loss of deaf copies need not come from the information. In `smell-of-others`, that push made no clear difference (F45), but it wasn't tested for signals.
+
 ## What this doesn't show
 
 - What happens if signals cost nothing.
-- Whether the smell of others helps when they can't turn it off (backlog #31).
+- Whether the smell of others helps when they can't turn it off. It does in most worlds (F45).

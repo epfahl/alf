@@ -505,7 +505,7 @@ Worth doing when worlds of more than about 1,000 creatures are needed. Then both
 
 Status: open | Created: 2026-12-29
 
-**Built** 2026-12-29 as `world.patches`, off by default. Tested so far only together with signals (F44), which patches didn't keep alive. Whether the constant smell of others helps to find patches, the first test below, is still open.
+**Built** 2026-12-29 as `world.patches`, off by default. Tested so far only together with signals (F44), which patches didn't keep alive. The first test below was done 2026-12-30 in `smell-of-others` (F45): creatures use the constant smell of others with ordinary food and with some patches, but showed no clear use of it with food mostly in patches. So patches didn't make others more worth following.
 
 Now and then, let a small spot fill with ordinary pieces of food, enough for many meals, such as a patch of 10 by 10 squares. Today each piece feeds one creature, and can be smelled as far away as a creature can. So nobody gains from knowing what others have found.
 
