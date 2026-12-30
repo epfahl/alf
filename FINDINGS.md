@@ -547,3 +547,15 @@ The test of F49 with new seeds, but the weights and biases of graded creatures s
 - **In the default world,** 162 of 400 graded populations died out, and 126 of 400 with on/off neurons: 9.0 percentage points more, with a standard error of 3.4. With the full spread, 169 graded ones had died out.
 
 **Evidence:** strong that the smaller spread helps in the sparse world, which supports the cause named in F49. In the default world, the difference is within the limit of 3 standard errors set beforehand, but at 2.7 graded populations probably still die out somewhat more. By that limit, on/off neurons were removed, and 0.5 became the default. Not tested: how the smaller spread affects evolved creatures.
+
+## F51. Hidden neurons still gave no clear advantage when neurons output a number from 0 to 1
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/hidden-neurons`, at `7ea83dc`
+
+F38 repeated with the new neurons, and more contests. Populations started from random networks with 6 or 0 hidden neurons, in the two worlds of F38, 60 of each for 50,000 ticks. Then 100 creatures of each size shared a world for 3,000 ticks, without mutation or learning.
+
+- **Where food B was toxic everywhere,** creatures with 6 hidden neurons ended with 49% of the living after evolving by mutation alone, and 41% after learning too (standard errors 5 percentage points).
+- **Where the toxic food depended on the place,** they ended with 48% (5 points) and 45% (4 points).
+- **Survival:** in that second world with learning, 44 of 60 populations with 6 hidden neurons were alive after 50,000 ticks, and 54 of 60 with none.
+
+**Evidence:** strong that 6 hidden neurons gave no large advantage in these worlds, so the randomness of the old neurons was not what made them useless in F38. Weak that they cost a little: all shares are at or below half, but none by the limit of 3 standard errors set beforehand. Not tested: worlds that ask for more than these do, and hidden neurons that learn.

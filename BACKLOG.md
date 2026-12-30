@@ -364,7 +364,7 @@ Status: open | Created: 2026-12-27 | Revised: 2026-12-30
 
 **With graded neurons** (2026-12-30), the rule compares whether an action was picked with the chance it had, and only output neurons learn. It works at least as well as the one below (F47), and in the sparse world learning that is passed on gave a lasting advantage (F48). Learning stays, because it may matter more as the world grows more complex. Still open:
 
-- **How hidden neurons could learn,** if they turn out to pay (F38 is to be repeated). The surprise of the output neurons could be passed back to them through their connections, which is one step of backpropagation.
+- **How hidden neurons could learn,** if they turn out to pay (they still didn't in F51). The surprise of the output neurons could be passed back to them through their connections, which is one step of backpropagation.
 - **Other ways for a single creature to learn,** such as changing its own structure (#17).
 
 Let weights change during life, by a simple rule that uses only what is at hand at each connection, plus the creature's own energy.
@@ -550,7 +550,7 @@ We test for single behaviors that we think of beforehand. A general measure woul
 
 Status: open | Created: 2026-12-29 | Revised: 2026-12-30
 
-**Built** 2026-12-30. All neurons output the value of the sigmoid instead of 1 or 0, and actions are picked by a softmax in which doing nothing has a score of 0. Such creatures competed at least as well as before (F46), and can learn (F47). Random ones died out more often early on (F49). With half the starting spread of weights and biases, that is no longer clear by the limit set, though in the default world it probably still holds (F50). The old kind of neuron is removed. Still to do: testing again whether hidden neurons pay (F38), and trying a ReLU. The text below was written before.
+**Built** 2026-12-30. All neurons output the value of the sigmoid instead of 1 or 0, and actions are picked by a softmax in which doing nothing has a score of 0. Such creatures competed at least as well as before (F46), and can learn (F47). Random ones died out more often early on (F49). With half the starting spread of weights and biases, that is no longer clear by the limit set, though in the default world it probably still holds (F50). The old kind of neuron is removed. Hidden neurons still gave no clear advantage (F51). Still to do: trying a ReLU. The text below was written before.
 
 Today every neuron is on or off. Its total sets the chance that it outputs 1, through a sigmoid. A rectified linear unit (ReLU) would output an amount instead: `max(0, total + bias)`, which is 0 below a threshold and rises in a straight line above it (Eric's idea).
 
