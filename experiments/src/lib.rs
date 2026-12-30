@@ -309,17 +309,25 @@ pub fn over_populations(values: impl Iterator<Item = f64>) -> (f64, f64, usize) 
     (average, (variance / (values.len() as f64 - 1.0)).sqrt(), values.len())
 }
 
-/// A copy without its connections from a sense. Each neuron still receives what it usually would, so
-/// that only the information is lost. `usual` is what the sense reads on average.
+/// A copy without its connections from a sense. `usual` is what the sense reads on average, and
+/// neurons that don't adapt still receive that much, so that they lose only the information.
+///
+/// Neurons that adapt get nothing instead. They would get used to a steady amount, but only some time
+/// after birth, so they also lose a push early in life.
 pub fn without_sense(genome: &Genome, sense: Sense, usual: f64) -> Genome {
+    without_sense_where(genome, sense, usual, |_| true)
+}
+
+/// The same, but only for neurons whose rate of adapting is one of `cut`.
+pub fn without_sense_where(genome: &Genome, sense: Sense, usual: f64, cut: impl Fn(f64) -> bool) -> Genome {
     let mut genome = genome.clone();
     let input = genome.inputs.iter().find(|i| i.sense == sense).expect("a sense they have").id;
-    // A neuron that adapts is used to that amount anyway.
-    for neuron in genome.neurons.iter_mut().filter(|n| n.rate == 0.0) {
+    let cut: Vec<_> = genome.neurons.iter().filter(|n| cut(n.rate)).map(|n| n.id).collect();
+    for neuron in genome.neurons.iter_mut().filter(|n| n.rate == 0.0 && cut.contains(&n.id)) {
         let weights = genome.connections.iter().filter(|c| (c.0, c.1) == (input, neuron.id));
         neuron.bias += usual * weights.map(|c| c.2).sum::<f64>();
     }
-    genome.connections.retain(|c| c.0 != input);
+    genome.connections.retain(|c| c.0 != input || !cut.contains(&c.1));
     genome
 }
 

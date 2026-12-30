@@ -9,13 +9,19 @@
 //! patches, and most of it in patches. In a fourth, attacks pay, so that others are dangerous and
 //! also prey.
 //!
+//! Added after a first run, with the same populations: neurons that adapt need some time after birth to
+//! get used to a steady smell, so without it they also lose a push early in life. Two more kinds of
+//! copies tell that apart from the information. One loses the smell only in neurons that don't adapt,
+//! which receive its average instead, so all they lose is the information. The other loses it only in
+//! neurons that adapt.
+//!
 //! Decided beforehand: the copies count as worse or better if their average share of the living
 //! differs from half by more than 3 standard errors, taken over populations.
 
 use alf_core::{Action, AttackConfig, Config, Genome, PatchConfig, Sense, World};
 use alf_experiments::{
     Output, SAMPLE, compete, gentle_rewiring, mean, over_populations, sample, small_meals, still,
-    without_sense,
+    without_sense, without_sense_where,
 };
 use rayon::prelude::*;
 use serde::Serialize;
@@ -50,6 +56,15 @@ fn evolving((name, interval, growth): (&str, Option<f64>, f64)) -> Config {
     config.network.hidden = 0;
     config.mutation = gentle_rewiring();
     config
+}
+
+const ACTIONS: [Action; 4] = [Action::TurnLeft, Action::TurnRight, Action::MoveForward, Action::Eat];
+
+fn weight(genome: &Genome, action: Action, adapts: bool) -> f64 {
+    let input = genome.inputs.iter().find(|i| i.sense == Sense::CreatureSmell).expect("a sense they have").id;
+    let neurons = genome.neurons.iter().filter(|n| n.action == Some(action) && (n.rate > 0.0) == adapts);
+    let connections = neurons.flat_map(|n| genome.connections.iter().filter(|c| (c.0, c.1) == (input, n.id)));
+    connections.map(|c| c.2).sum()
 }
 
 /// What a population does in a world of its own, without mutation.
@@ -112,7 +127,14 @@ struct Tested {
     without: Vec<Life>,
     /// The copies' share of the living at the end of each contest with 100 unchanged creatures.
     shares: Vec<Option<f64>>,
-    /// The same if the copies are unchanged too, which shows what chance does.
+    /// The same for copies that lose the smell only in neurons that don't adapt.
+    steady: Vec<Option<f64>>,
+    /// The same for copies that lose the smell only in neurons that adapt.
+    adapting: Vec<Option<f64>>,
+    /// The weight from the smell to the neurons for each of `ACTIONS`, averaged over creatures. First
+    /// for neurons that don't adapt, then for those that do.
+    weights: [[f64; 4]; 2],
+    /// The same as `shares` if the copies are unchanged too, which shows what chance does.
     chance: Vec<Option<f64>>,
 }
 
@@ -138,11 +160,19 @@ fn test(world: (&'static str, Option<f64>, f64), population: u64) -> Option<Test
     let unchanged = lives(&genomes);
     let usual = mean(unchanged.iter().map(|l| l.sensed));
     let copies: Vec<_> = genomes.iter().map(|g| without_sense(g, Sense::CreatureSmell, usual)).collect();
+    let partly = |adapts: bool| -> Vec<_> {
+        let cut = |g| without_sense_where(g, Sense::CreatureSmell, usual, |rate| (rate > 0.0) == adapts);
+        contests(&genomes.iter().map(cut).collect::<Vec<_>>())
+    };
     Some(Tested {
         world: world.0,
         population,
         without: lives(&copies),
         shares: contests(&copies),
+        steady: partly(false),
+        adapting: partly(true),
+        weights: [false, true]
+            .map(|adapts| ACTIONS.map(|action| mean(genomes.iter().map(|g| weight(g, action, adapts))))),
         chance: contests(&genomes),
         unchanged,
     })
@@ -174,15 +204,31 @@ fn main() {
             over_populations(tested.iter().map(|t| mean(t.unchanged.iter().map(|l| l.sensed)))).0,
         );
         let share = |shares: &dyn Fn(&Tested) -> f64| over_populations(tested.iter().map(shares));
-        let (cut, error, _) = share(&|t| mean(t.shares.iter().flatten().copied()));
-        let (chance, chance_error, _) = share(&|t| mean(t.chance.iter().flatten().copied()));
-        let verdict = match (cut - 0.5) / error {
-            z if z > 3.0 => "BETTER",
-            z if z < -3.0 => "WORSE",
-            _ => "no clear difference",
-        };
-        println!("    can't smell others: share {cut:.3} (standard error {error:.3}): {verdict}");
-        println!("    unchanged copies: share {chance:.3} (standard error {chance_error:.3})");
+        type Shares = fn(&Tested) -> &[Option<f64>];
+        let kinds: [(&str, Shares); 4] = [
+            ("can't smell others", |t| &t.shares),
+            ("can't in neurons that don't adapt", |t| &t.steady),
+            ("can't in neurons that adapt", |t| &t.adapting),
+            ("unchanged copies", |t| &t.chance),
+        ];
+        for (kind, shares) in kinds {
+            let (share, error, _) = share(&|t| mean(shares(t).iter().flatten().copied()));
+            let verdict = match (share - 0.5) / error {
+                z if z > 3.0 => "BETTER",
+                z if z < -3.0 => "WORSE",
+                _ => "no clear difference",
+            };
+            println!("    {kind}: share {share:.3} (standard error {error:.3}): {verdict}");
+        }
+        for (k, neurons) in ["don't adapt", "adapt"].iter().enumerate() {
+            let [left, right, ahead, eat] = [0, 1, 2, 3].map(|a| {
+                let (weight, error, _) = share(&|t| t.weights[k][a]);
+                format!("{weight:+.2} ({error:.2})")
+            });
+            println!(
+                "    weight from the smell to neurons that {neurons}: left {left}, right {right}, move {ahead}, eat {eat}"
+            );
+        }
         let (more, more_error, _) = share(&|t| alive(&t.without) / alive(&t.unchanged) - 1.0);
         println!(
             "    alone, can't smell others: {:+.1}% creatures (standard error {:.1})",
