@@ -536,3 +536,14 @@ Status: holds | Date: 2026-12-30 | Source: `experiments/graded-extinction`, at `
 - **At first, graded creatures ate less.** On food, they tried to eat 6% and 7% of the time over the first 100 ticks, against 15% and 17%. Populations that ate less at first died out more often.
 
 **Evidence:** strong that more of them die out. Moderate for the cause: random scores are far apart, so a softmax makes most random creatures nearly always eat on food or nearly never, and fewer of them can live. That fits the numbers but wasn't tested. It concerns random starting networks only: evolved graded creatures compete better (F46).
+
+## F50. Starting with half the spread of weights and biases keeps graded populations alive in the sparse world, but helps little in the default one
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/graded-start`, at `7fe9097`
+
+The test of F49 with new seeds, but the weights and biases of graded creatures started with a standard deviation of 0.5 instead of 1.
+
+- **In the sparse world,** 4 of 400 graded populations died out within 5,000 ticks, and none of 400 with on/off neurons. With the full spread, 43 graded ones had died out (F49).
+- **In the default world,** 162 of 400 graded populations died out, and 126 of 400 with on/off neurons: 9.0 percentage points more, with a standard error of 3.4. With the full spread, 169 graded ones had died out.
+
+**Evidence:** strong that the smaller spread helps in the sparse world, which supports the cause named in F49. In the default world, the difference is within the limit of 3 standard errors set beforehand, but at 2.7 graded populations probably still die out somewhat more. By that limit, on/off neurons were removed, and 0.5 became the default. Not tested: how the smaller spread affects evolved creatures.
