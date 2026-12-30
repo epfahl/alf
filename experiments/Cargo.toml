@@ -53,3 +53,7 @@ path = "relu/main.rs"
 [[bin]]
 name = "ground-and-food"
 path = "ground-and-food/main.rs"
+
+[[bin]]
+name = "finding-combinations"
+path = "finding-combinations/main.rs"
