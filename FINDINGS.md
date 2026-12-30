@@ -524,3 +524,15 @@ In the same experiment, graded populations that learned and passed it on met gra
 - **Where the toxic food depends on the place,** they ended with 65%, 61%, and 61% (7 to 8 points), which is no clear difference. Only 25 and 19 of 40 populations survived.
 
 **Evidence:** strong that inheriting what was learned helps in the sparse world for at least 50,000 ticks. In F31, with on/off neurons and mutation of this size, learning gave only a faster start. The lead may still be shrinking at 50,000 ticks. Not tested: whether learning helps by its direction or by adding variation (F28), whether larger mutations would do as well, and learning that isn't passed on.
+
+## F49. Random populations with graded neurons die out more often early on than those with on/off neurons
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/graded-extinction`, at `13c669f`
+
+400 random populations of each kind ran for 5,000 ticks without learning, in the default and the sparse world. This settles what F46 and F47 left open.
+
+- **In the default world,** 169 of 400 graded populations died out, and 122 of 400 with on/off neurons (a difference of 11.7 percentage points, standard error 3.4).
+- **In the sparse world,** 43 of 400 graded populations died out, and 3 of 400 with on/off neurons (10.0 points, standard error 1.6).
+- **At first, graded creatures ate less.** On food, they tried to eat 6% and 7% of the time over the first 100 ticks, against 15% and 17%. Populations that ate less at first died out more often.
+
+**Evidence:** strong that more of them die out. Moderate for the cause: random scores are far apart, so a softmax makes most random creatures nearly always eat on food or nearly never, and fewer of them can live. That fits the numbers but wasn't tested. It concerns random starting networks only: evolved graded creatures compete better (F46).
