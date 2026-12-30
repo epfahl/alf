@@ -404,9 +404,12 @@ fn foods_trade_energies_in_half_of_the_world() {
         })
         .collect();
     assert!(expected.contains(&10.0) && expected.contains(&-7.0));
+    let sense = Sense::all().position(|s| s == Sense::GroundHere).unwrap();
     world.step();
     for (creature, gain) in world.creatures().iter().zip(&expected) {
         assert_eq!(creature.energy(), 49.0 + gain);
+        let traded = world.ground().traded_at(creature.position);
+        assert_eq!(creature.network.inputs()[sense], f64::from(u8::from(traded)));
     }
     let toxic = expected.iter().filter(|&&gain| gain < 0.0).count() as u64;
     assert_eq!(world.stats().actions.toxic_here.total(), toxic);

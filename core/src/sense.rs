@@ -17,12 +17,13 @@ pub enum Sense {
     SmellB,
     CreatureAhead,
     CreatureSmell,
+    GroundHere,
 }
 
 type Read = fn(&World, &Creature) -> f64;
 
 /// In the same order as the variants of `Sense`.
-const TABLE: [(Sense, &str, Read); 11] = [
+const TABLE: [(Sense, &str, Read); 12] = [
     // 1 if there is food of the first kind on that square, otherwise 0.
     (Sense::FoodHere, "food_here", |w, c| has(w, c.position, Food::A)),
     (Sense::FoodAhead, "food_ahead", |w, c| has(w, w.grid().neighbor(c.position, c.facing), Food::A)),
@@ -45,6 +46,8 @@ const TABLE: [(Sense, &str, Read); 11] = [
         let own = if w.smells(c) { 1.0 } else { 0.0 };
         w.config().world.smell.sensed_creatures(w.creature_smell_at(c.position) - own)
     }),
+    // Which kind of ground this square has: 1 where the two foods trade energies, otherwise 0.
+    (Sense::GroundHere, "ground_here", |w, c| f64::from(u8::from(w.ground().traded_at(c.position)))),
 ];
 
 fn has(world: &World, position: usize, food: Food) -> f64 {

@@ -49,3 +49,7 @@ path = "hidden-neurons/main.rs"
 [[bin]]
 name = "relu"
 path = "relu/main.rs"
+
+[[bin]]
+name = "ground-and-food"
+path = "ground-and-food/main.rs"
