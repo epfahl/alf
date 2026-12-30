@@ -13,7 +13,10 @@
 //! from half by more than 3 standard errors, taken over populations.
 
 use alf_core::{Action, AttackConfig, ByAction, Config, Genome, PatchConfig, Sense, SignalConfig, World};
-use alf_experiments::{Output, SAMPLE, compete, gentle_rewiring, mean, sample, small_meals, still};
+use alf_experiments::{
+    Output, SAMPLE, compete, gentle_rewiring, mean, over_populations, sample, small_meals, still,
+    without_sense,
+};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::json;
@@ -72,18 +75,7 @@ fn copy(genome: &Genome, kind: Kind, usual: f64) -> Genome {
     let mut genome = genome.clone();
     match kind {
         Kind::Unchanged => {}
-        Kind::Deaf => {
-            let sense = genome.inputs.iter().find(|i| i.sense == Sense::CreatureSmell).expect("has it").id;
-            for neuron in &mut genome.neurons {
-                // Each neuron still receives what it usually would, so that only the information is
-                // lost. A neuron that adapts is used to that amount anyway.
-                if neuron.rate == 0.0 {
-                    let weights = genome.connections.iter().filter(|c| (c.0, c.1) == (sense, neuron.id));
-                    neuron.bias += usual * weights.map(|c| c.2).sum::<f64>();
-                }
-            }
-            genome.connections.retain(|c| c.0 != sense);
-        }
+        Kind::Deaf => return without_sense(&genome, Sense::CreatureSmell, usual),
         // The neuron still fires as before, and drives the same neurons.
         Kind::Silent => {
             for neuron in genome.neurons.iter_mut().filter(|n| n.action == Some(Action::Signal)) {
@@ -198,14 +190,6 @@ fn test(world: &'static str, can_sense: bool, population: u64) -> Option<Tested>
         shares.push(contests.collect());
     }
     Some(Tested { world, can_sense, population, unchanged, alone, shares })
-}
-
-/// An average over populations, with its standard error.
-fn over_populations(values: impl Iterator<Item = f64>) -> (f64, f64, usize) {
-    let values: Vec<f64> = values.filter(|v| v.is_finite()).collect();
-    let average = mean(values.iter().copied());
-    let variance = mean(values.iter().map(|v| (v - average).powi(2)));
-    (average, (variance / (values.len() as f64 - 1.0)).sqrt(), values.len())
 }
 
 fn report(tested: &[&Tested], kinds: &[Kind]) {

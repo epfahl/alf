@@ -3,7 +3,7 @@
 
 pub mod wiring;
 
-use alf_core::{Action, Cause, Config, Food, Genome, MutationConfig, SensedActions, World};
+use alf_core::{Action, Cause, Config, Food, Genome, MutationConfig, Sense, SensedActions, World};
 use rayon::prelude::*;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -299,6 +299,28 @@ pub fn summary(shares: impl Iterator<Item = Option<f64>>) -> String {
 pub fn mean(values: impl Iterator<Item = f64>) -> f64 {
     let (sum, count) = values.fold((0.0, 0), |(sum, count), v| (sum + v, count + 1));
     sum / f64::from(count)
+}
+
+/// An average over populations, its standard error, and the number of populations.
+pub fn over_populations(values: impl Iterator<Item = f64>) -> (f64, f64, usize) {
+    let values: Vec<f64> = values.filter(|v| v.is_finite()).collect();
+    let average = mean(values.iter().copied());
+    let variance = mean(values.iter().map(|v| (v - average).powi(2)));
+    (average, (variance / (values.len() as f64 - 1.0)).sqrt(), values.len())
+}
+
+/// A copy without its connections from a sense. Each neuron still receives what it usually would, so
+/// that only the information is lost. `usual` is what the sense reads on average.
+pub fn without_sense(genome: &Genome, sense: Sense, usual: f64) -> Genome {
+    let mut genome = genome.clone();
+    let input = genome.inputs.iter().find(|i| i.sense == sense).expect("a sense they have").id;
+    // A neuron that adapts is used to that amount anyway.
+    for neuron in genome.neurons.iter_mut().filter(|n| n.rate == 0.0) {
+        let weights = genome.connections.iter().filter(|c| (c.0, c.1) == (input, neuron.id));
+        neuron.bias += usual * weights.map(|c| c.2).sum::<f64>();
+    }
+    genome.connections.retain(|c| c.0 != input);
+    genome
 }
 
 /// One line of averages over the populations that survived.

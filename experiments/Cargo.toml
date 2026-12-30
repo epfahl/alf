@@ -61,3 +61,7 @@ path = "added-attack/main.rs"
 [[bin]]
 name = "first-signals"
 path = "first-signals/main.rs"
+
+[[bin]]
+name = "smell-of-others"
+path = "smell-of-others/main.rs"
