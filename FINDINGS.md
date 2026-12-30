@@ -500,3 +500,27 @@ An on/off neuron puts out 1 with chance `p`, or else 0, and the action with the 
 - **Died out:** 12 and 4 of 40 graded populations, against 10 and 0 of 40 with on/off neurons.
 
 **Evidence:** strong that graded neurons don't make creatures compete worse, and that they help in the default world. Weak on extinction: the difference is within chance, but one of up to about 30 percentage points in the default world, or 14 in the sparse one, could have been missed. Not tested: whether the outputs or the softmax help, and anything with learning. Earlier findings about networks come from on/off neurons.
+
+## F47. Graded neurons can learn from the action taken, and do at least as well as on/off neurons that learn
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/graded-learning`, at `788ae32`
+
+Each output neuron's trace compared whether its action was picked with the chance it had. Hidden neurons didn't learn.
+
+- **Alone for 20,000 ticks,** graded creatures that had to learn to eat and to follow smell ended with 108 meals per 1,000 ticks, and on/off ones with 67. Before learning they found 6 and 9.
+- **In the sparse world,** populations evolved with learning passed on. Then 100 graded creatures met 100 on/off ones, without learning or mutation. After 3,000, 10,000, and 50,000 ticks of evolving, the graded ones ended with 81%, 83%, and 83% of the living (standard error 5 percentage points).
+- **Where the toxic food depends on the place** (as in F35), they ended with 70%, 72%, and 66% (6 points). The last is not a clear difference by the limit of 3 standard errors.
+- **Died out:** 1 of 40 graded populations in the sparse world and 15 of 40 in the other, against 0 and 8 with on/off neurons.
+
+**Evidence:** strong that the new rule works, and that graded creatures do at least as well. The neurons, the rule, and the learning rate changed together, so which one helps is open. Open too whether graded populations die out more often early on. The differences here and in F46 are within chance one by one, but lean the same way, and only surviving populations could compete.
+
+## F48. With graded neurons, learning that is passed on gave a lasting advantage in the sparse world
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/graded-learning`, at `788ae32`
+
+In the same experiment, graded populations that learned and passed it on met graded ones that evolved without learning. Mutation was the same, with noise of 0.1 on weights and biases. Learning was off in the contests.
+
+- **In the sparse world,** those that had learned ended with 88% of the living after 3,000 ticks of evolving, 92% after 10,000, and 79% after 50,000 (standard errors 3 to 6 percentage points).
+- **Where the toxic food depends on the place,** they ended with 65%, 61%, and 61% (7 to 8 points), which is no clear difference. Only 25 and 19 of 40 populations survived.
+
+**Evidence:** strong that inheriting what was learned helps in the sparse world for at least 50,000 ticks. In F31, with on/off neurons and mutation of this size, learning gave only a faster start. The lead may still be shrinking at 50,000 ticks. Not tested: whether learning helps by its direction or by adding variation (F28), whether larger mutations would do as well, and learning that isn't passed on.

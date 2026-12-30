@@ -297,7 +297,7 @@ In small evolved spiking networks, delays were the most useful of the timing fea
 
 ## 17. Networks that grow and shrink
 
-Status: open | Created: 2026-12-27 | Revised: 2026-12-28
+Status: open | Created: 2026-12-27 | Revised: 2026-12-30
 
 Let mutations add and remove neurons, inputs, and outputs, so that offspring can be more complex than their parents, or simpler. Moved here from the later layers in `SPEC.md`.
 
@@ -308,6 +308,8 @@ Let mutations add and remove neurons, inputs, and outputs, so that offspring can
 - **Absent is not 0.** A connection with a weight of 0 exists and can be learned. An absent one can't.
 - **Starting large is not the way** (2026-12-28). Populations started from random networks with 24 or 96 hidden neurons adapted more slowly than with 6 (F37). One reason may be that a large random network seldom connects a sense directly to an action. A network that starts small and grows would keep the direct connections it already has. To test it, the world has to offer something that a small network can't do.
 - **It could start from no hidden neurons at all** (2026-12-28). In today's worlds, creatures without any did as well as creatures with 6 (F38).
+- **NEAT** (2026-12-30, Eric's example) evolves the structure of networks along with their weights, starting small. Its real-time variant, rtNEAT, replaces individuals one at a time, as our world does already. Eric has seen versions that apply to a single individual as it lives. Look for those before building this.
+- **Growing within a life** (2026-12-30). Today's learning can change a connection but never make one. A creature could grow a connection from a sender whose activity often came before a gain in energy, and drop connections whose weights stay near 0. Evolution could add the neurons, and learning find useful connections for them.
 
 ## 18. The dead leave food behind
 
@@ -356,9 +358,14 @@ To test first, since it needs nothing new: whether smell following evolves with 
 
 ## 22. Learning within a life
 
-Status: open | Created: 2026-12-27 | Revised: 2026-12-28
+Status: open | Created: 2026-12-27 | Revised: 2026-12-30
 
 **Built** as `learning`, off by default. It works in the lab (F25) and pays in a normal world (F26). With random networks, passing on learned weights helps, but learning rates don't spread beyond chance (F27). It helps both by adding variation and by its direction (F28). Larger mutations do as well in the end (F31), so for now learning only gives a faster start. Learning biases as fast as weights does harm (F30), and about 100 times more slowly it helps a creature alone but not populations (F32). A world where learning should matter more is #26.
+
+**With graded neurons** (2026-12-30), the rule compares whether an action was picked with the chance it had, and only output neurons learn. It works at least as well as the one below (F47), and in the sparse world learning that is passed on gave a lasting advantage (F48). Learning stays, because it may matter more as the world grows more complex. Still open:
+
+- **How hidden neurons could learn,** if they turn out to pay (F38 is to be repeated). The surprise of the output neurons could be passed back to them through their connections, which is one step of backpropagation.
+- **Other ways for a single creature to learn,** such as changing its own structure (#17).
 
 Let weights change during life, by a simple rule that uses only what is at hand at each connection, plus the creature's own energy.
 
@@ -543,7 +550,7 @@ We test for single behaviors that we think of beforehand. A general measure woul
 
 Status: open | Created: 2026-12-29 | Revised: 2026-12-30
 
-**Built and tested** 2026-12-30, as `network.graded`, off by default. All neurons put out the value of the sigmoid instead of 1 or 0, and actions are picked by a softmax in which doing nothing has a score of 0. Creatures with it competed at least as well as before (F46), so it is to replace on/off neurons. Still to do: a rule for learning that fits it, then removing on/off neurons, testing again whether hidden neurons pay (F38), and trying a ReLU.
+**Built and tested** 2026-12-30, as `network.graded`, off by default. All neurons put out the value of the sigmoid instead of 1 or 0, and actions are picked by a softmax in which doing nothing has a score of 0. Creatures with it competed at least as well as before (F46), so it is to replace on/off neurons. A rule for learning that fits it is built and works (F47). Still to do: removing on/off neurons, testing again whether hidden neurons pay (F38), and trying a ReLU.
 
 Today every neuron is on or off. Its total sets the chance that it outputs 1, through a sigmoid. A rectified linear unit (ReLU) would output an amount instead: `max(0, total + bias)`, which is 0 below a threshold and rises in a straight line above it (Eric's idea).
 
