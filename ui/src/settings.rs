@@ -448,6 +448,9 @@ impl Settings {
             number(ui, "Incoming connections", meaning, incoming, d, 0.0..=20.0, false);
             let meaning = "Standard deviation of the biases.";
             number(ui, "Spread of biases", meaning, &mut n.bias_sd, n0.bias_sd, 0.0..=5.0, false);
+            let meaning = "Standard deviation of the weights. With a small spread, creatures start out trying \
+                a mix of actions.";
+            number(ui, "Spread of weights", meaning, &mut n.weight_sd, n0.weight_sd, 0.0..=5.0, false);
             let meaning = "How sharply a neuron's chance of firing rises with its total input. Applies \
                 throughout the run.";
             number(ui, "Steepness", meaning, &mut n.steepness, n0.steepness, 0.1..=20.0, true);

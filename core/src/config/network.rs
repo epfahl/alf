@@ -17,6 +17,9 @@ pub struct NetworkConfig {
     pub mean_incoming: f64,
     /// Standard deviation of biases in a random genome.
     pub bias_sd: f64,
+    /// Standard deviation of weights in a random genome. A connection that a mutation adds later is
+    /// drawn with a standard deviation of 1.
+    pub weight_sd: f64,
     /// The 4 in `p = 1 / (1 + exp(-4 * (total + b)))`.
     pub steepness: f64,
     /// Off: a neuron outputs 1 with chance `p`, or else 0, and actions are chosen by votes.
@@ -37,6 +40,7 @@ impl Default for NetworkConfig {
             hidden: 6,
             mean_incoming: 3.0,
             bias_sd: 1.0,
+            weight_sd: 1.0,
             steepness: 4.0,
             graded: false,
             adapting: 0.0,
@@ -54,6 +58,7 @@ impl NetworkConfig {
     pub(super) fn check(&self) -> Result<(), String> {
         require(self.mean_incoming >= 0.0, "network.mean_incoming must not be negative")?;
         require(self.bias_sd >= 0.0, "network.bias_sd must not be negative")?;
+        require(self.weight_sd >= 0.0, "network.weight_sd must not be negative")?;
         require(is_chance(self.adapting), "network.adapting must be 0 to 1")?;
         require(
             self.slowest_rate > 0.0 && self.slowest_rate <= 1.0,

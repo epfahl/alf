@@ -55,6 +55,9 @@ impl Genome {
         let mut genome =
             Self { inputs, neurons, connections: Vec::new(), learning_rate: 0.0, graded: config.graded };
         genome.redraw_connections(1.0, config, rng);
+        for connection in &mut genome.connections {
+            connection.2 *= config.weight_sd;
+        }
         genome.redraw_rates(1.0, config, rng);
         genome
     }
