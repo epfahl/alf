@@ -559,3 +559,14 @@ F38 repeated with the new neurons, and more contests. Populations started from r
 - **Survival:** in that second world with learning, 44 of 60 populations with 6 hidden neurons were alive after 50,000 ticks, and 54 of 60 with none.
 
 **Evidence:** strong that 6 hidden neurons gave no large advantage in these worlds, so the randomness of the old neurons was not what made them useless in F38. Weak that they cost a little: all shares are at or below half, but none by the limit of 3 standard errors set beforehand. Not tested: worlds that ask for more than these do, and hidden neurons that learn.
+
+## F52. ReLU and sigmoid neurons did about equally well where hidden neurons don't pay
+
+Status: holds | Date: 2026-12-30 | Source: `experiments/relu`, at `5919b2b`
+
+A ReLU outputs `max(0, x)`, up to 10, where `x` is a neuron's total and bias, less what it is used to. The chance of an action follows from `x` with either function, so they differ only in what neurons pass on to each other. 60 populations of each kind evolved for 50,000 ticks with learning that is passed on, in the two worlds of F51. Then 100 creatures of each kind shared a world for 3,000 ticks, without mutation or learning.
+
+- **Against sigmoids with 6 hidden neurons,** creatures with ReLUs and 6 hidden neurons ended with 56% of the living where food B was toxic everywhere (standard error 5 percentage points), and 45% where the toxic food depended on the place (4 points).
+- **Against sigmoids without hidden neurons,** they ended with 49% (5 points) and 41% (4 points).
+
+**Evidence:** strong that ReLUs bring no large advantage in these worlds, and that hidden neurons don't pay with them either. None of the differences reaches the limit of 3 standard errors set beforehand, so the sigmoid stays the default. It says little about ReLUs in general, because signals between neurons hardly matter in these worlds. The ReLU stays an option until a world is found in which hidden neurons pay.
