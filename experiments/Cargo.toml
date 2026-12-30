@@ -73,3 +73,7 @@ path = "graded-outputs/main.rs"
 [[bin]]
 name = "graded-learning"
 path = "graded-learning/main.rs"
+
+[[bin]]
+name = "graded-extinction"
+path = "graded-extinction/main.rs"
