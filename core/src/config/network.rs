@@ -4,6 +4,18 @@ use super::{is_chance, require};
 use crate::{Action, Sense};
 use serde::{Deserialize, Serialize};
 
+/// How a neuron's output follows from `x`, its total and bias, less what it is used to. How likely an
+/// action is depends on `x` itself, so this changes only what neurons pass on to each other.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Activation {
+    /// `1 / (1 + exp(-steepness * x))`, from 0 to 1. At `x` = 0 it is 0.5.
+    #[default]
+    Sigmoid,
+    /// A rectified linear unit: `max(0, x)`, but at most `network.relu_cap`.
+    Relu,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct NetworkConfig {
@@ -20,7 +32,11 @@ pub struct NetworkConfig {
     /// Standard deviation of weights in a random genome. A connection that a mutation adds later is
     /// drawn with a standard deviation of 1.
     pub weight_sd: f64,
-    /// The 4 in a neuron's output, `1 / (1 + exp(-4 * (total + b)))`, and in the chance of an action,
+    /// The kind of output of every neuron in a random genome. Inherited, and never mutates.
+    pub activation: Activation,
+    /// The most that a ReLU can output, so that a loop of connections can't grow without end.
+    pub relu_cap: f64,
+    /// The 4 in a sigmoid neuron's output, `1 / (1 + exp(-4 * (total + b)))`, and in the chance of an action,
     /// which is in proportion to `exp(4 * (total + b))`.
     pub steepness: f64,
     /// Chance that a neuron adapts, whenever its rate is drawn. At 0 none do.
@@ -38,6 +54,8 @@ impl Default for NetworkConfig {
             mean_incoming: 3.0,
             bias_sd: 0.5,
             weight_sd: 0.5,
+            activation: Activation::default(),
+            relu_cap: 10.0,
             steepness: 4.0,
             adapting: 0.0,
             slowest_rate: 0.02,
@@ -55,6 +73,7 @@ impl NetworkConfig {
         require(self.mean_incoming >= 0.0, "network.mean_incoming must not be negative")?;
         require(self.bias_sd >= 0.0, "network.bias_sd must not be negative")?;
         require(self.weight_sd >= 0.0, "network.weight_sd must not be negative")?;
+        require(self.relu_cap > 0.0, "network.relu_cap must be above 0")?;
         require(is_chance(self.adapting), "network.adapting must be 0 to 1")?;
         require(
             self.slowest_rate > 0.0 && self.slowest_rate <= 1.0,

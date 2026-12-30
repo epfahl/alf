@@ -101,6 +101,7 @@ Sensors for food ahead, to the left, and to the right (0 or 1) can still be chos
 - 10 neurons to start: 6 hidden and 4 output (turn left, turn right, move forward, eat).
 - Any neuron may receive any input and any neuron's output from the previous tick, including its own. At birth, all previous outputs are 0.
 - Each neuron outputs `p = 1 / (1 + exp(-4 * (total + b)))`, a number between 0 and 1. `total` is the sum of weight x incoming number, and `b` is the bias. The 4 is `network.steepness`.
+- With `network.activation` set to `relu` (off by default), each neuron outputs `max(0, total + b)` instead, but at most 10 (`network.relu_cap`), so that a loop of connections can't grow without end. This changes only what neurons pass on to each other. How likely an action is still follows from `total + b` (see "Choosing an action").
 - Neurons aren't random. The randomness is in choosing an action, and it is how creatures explore.
 - Until 2026-12-30, a neuron output 1 with probability `p`, or else 0, and the action with the most votes was taken. The findings up to F45 come from such neurons, and F46 to F50 compare the two.
 
@@ -144,8 +145,8 @@ A group picks one action by a softmax:
 - An action's score is `total + b` of its output neuron, or the sum if it has several. An adapting neuron counts `total - average + b`. Doing nothing has a score of 0, plus that of any neuron for waiting.
 - Each option is picked with a chance in proportion to `exp(4 * score)`, with the same 4 as above.
 - Example: eating scores 0.5 and moving 0.25. The three options weigh `exp(2)` = 7.4, `exp(1)` = 2.7, and 1 for doing nothing. So the creature eats 67% of the time, moves 24%, and waits 9%.
-- Signaling is alone in its group, so its chance is the output `p` of its neuron.
-- An output neuron passes on `p` like any other, not whether its action was taken.
+- Signaling is alone in its group, so its chance is `p`, the output of a sigmoid neuron.
+- An output neuron passes on its output like any other, not whether its action was taken.
 - Several output neurons may share a label. This is deliberate: it allows redundancy.
 
 ### Order of events in a tick

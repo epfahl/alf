@@ -348,7 +348,7 @@ pub fn without_sense_where(genome: &Genome, sense: Sense, usual: f64, cut: impl 
 
 /// A copy that receives a constant amount in place of a sense, so that it loses only the information.
 /// A hidden neuron whose output is always 1 takes the place of the input. It arrives a tick late, so
-/// a newborn creature gets nothing in its first tick.
+/// a newborn creature gets nothing in its first tick. Only for creatures with sigmoid neurons.
 pub fn with_constant_sense(genome: &Genome, sense: Sense, constant: f64) -> Genome {
     let mut genome = genome.clone();
     let input = genome.inputs.iter().find(|i| i.sense == sense).expect("a sense they have").id;

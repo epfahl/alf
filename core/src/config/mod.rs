@@ -7,7 +7,7 @@ mod network;
 mod world;
 
 pub use body::{AttackConfig, EnergyConfig, FatigueConfig, LifespanConfig, SignalConfig, SplittingConfig};
-pub use network::{LearningConfig, MutationConfig, NetworkConfig};
+pub use network::{Activation, LearningConfig, MutationConfig, NetworkConfig};
 pub use world::{
     FertilityConfig, FoodBConfig, PatchConfig, SmellConfig, TradeConfig, WearConfig, WorldConfig,
 };

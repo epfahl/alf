@@ -10,7 +10,13 @@ pub struct Builder {
 impl Default for Builder {
     fn default() -> Self {
         Self {
-            genome: Genome { inputs: vec![], neurons: vec![], connections: vec![], learning_rate: 0.0 },
+            genome: Genome {
+                inputs: vec![],
+                neurons: vec![],
+                connections: vec![],
+                learning_rate: 0.0,
+                activation: Default::default(),
+            },
             next: 0,
         }
     }

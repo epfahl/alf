@@ -12,7 +12,7 @@ const RADIUS: f32 = 9.0;
 
 struct Node {
     at: Pos2,
-    /// 0 to 1: an input's value, or a neuron's output.
+    /// 0 to 1: an input's value, or a neuron's output, which counts as 1 above that.
     lit: f32,
     label: String,
     side: Align2,
@@ -152,7 +152,7 @@ fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
             gene.id,
             Node {
                 at,
-                lit: output as f32,
+                lit: output.min(1.0) as f32,
                 label,
                 side: Align2::LEFT_CENTER,
                 detail: format!("neuron {}\noutput {output:.2}\nbias {bias:+.2}{rate}{itself}", gene.id),

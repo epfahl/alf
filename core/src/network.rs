@@ -1,6 +1,6 @@
 //! A creature's working network, built from its genome at birth.
 
-use crate::{ACTION_COUNT, Action, Genome, Group, NodeId, Rng};
+use crate::{ACTION_COUNT, Action, Activation, Genome, Group, NetworkConfig, NodeId, Rng};
 use rand::RngExt;
 
 #[derive(Clone)]
@@ -34,7 +34,7 @@ struct Neuron {
     /// How strongly it was driven in the latest update: steepness times total and bias, less what it is
     /// used to.
     drive: f64,
-    /// From 0 to 1, in the latest update.
+    /// In the latest update.
     output: f64,
     incoming: Vec<Incoming>,
 }
@@ -45,6 +45,7 @@ pub struct Network {
     /// This tick's inputs, then each neuron's output from the previous tick.
     values: Vec<f64>,
     input_count: usize,
+    activation: Activation,
 }
 
 impl Network {
@@ -79,7 +80,12 @@ impl Network {
                     .collect(),
             })
             .collect();
-        Self { neurons, values: vec![0.0; ids.len()], input_count: genome.inputs.len() }
+        Self {
+            neurons,
+            values: vec![0.0; ids.len()],
+            input_count: genome.inputs.len(),
+            activation: genome.activation,
+        }
     }
 
     /// The weights now, in the order of the genome's connections.
@@ -128,19 +134,23 @@ impl Network {
         &mut self.values[..self.input_count]
     }
 
-    /// What each neuron output in the latest update, from 0 to 1, in genome order.
+    /// What each neuron output in the latest update, in genome order.
     pub fn outputs(&self) -> &[f64] {
         &self.values[self.input_count..]
     }
 
     /// Computes every neuron's output from this tick's inputs and the previous outputs.
-    pub(crate) fn update(&mut self, steepness: f64, learns: bool) {
+    pub(crate) fn update(&mut self, config: &NetworkConfig, learns: bool) {
         for neuron in &mut self.neurons {
             let total: f64 = neuron.incoming.iter().map(|i| i.weight * self.values[i.from]).sum();
             let surprise = total - neuron.average;
             neuron.average += neuron.rate * surprise;
-            neuron.drive = steepness * (surprise + neuron.bias);
-            neuron.output = 1.0 / (1.0 + (-neuron.drive).exp());
+            let x = surprise + neuron.bias;
+            neuron.drive = config.steepness * x;
+            neuron.output = match self.activation {
+                Activation::Sigmoid => 1.0 / (1.0 + (-neuron.drive).exp()),
+                Activation::Relu => x.clamp(0.0, config.relu_cap),
+            };
             if learns {
                 for i in &mut neuron.incoming {
                     i.signal = self.values[i.from] - i.usual;
@@ -213,12 +223,13 @@ mod tests {
             neurons: vec![neuron(1), neuron(2), neuron(3)],
             connections: vec![Connection(0, 3, 10.0), Connection(3, 1, 10.0), Connection(1, 2, 10.0)],
             learning_rate: 0.0,
+            activation: Activation::Sigmoid,
         };
         let mut network = Network::new(&genome);
         let mut seen = Vec::new();
         for signal in [1.0, 0.0, 0.0, 0.0] {
             network.inputs_mut()[0] = signal;
-            network.update(4.0, false);
+            network.update(&NetworkConfig::default(), false);
             seen.push(network.outputs().iter().map(|&o| o > 0.99).collect::<Vec<_>>());
         }
         let expected = [[false, false, true], [true, false, false], [false, true, false], [false; 3]];
@@ -235,13 +246,14 @@ mod tests {
                 neurons: vec![NeuronGene { id: 1, action: None, bias: 0.0, rate }],
                 connections: vec![Connection(0, 1, 1.0)],
                 learning_rate: 0.0,
+                activation: Activation::Sigmoid,
             };
             let mut network = Network::new(&genome);
             network.inputs_mut()[0] = 0.5;
-            (0..60).for_each(|_| network.update(4.0, false));
+            (0..60).for_each(|_| network.update(&NetworkConfig::default(), false));
             network.inputs_mut()[0] = 0.7;
             let after = (0..ticks).map(|_| {
-                network.update(4.0, false);
+                network.update(&NetworkConfig::default(), false);
                 network.outputs()[0]
             });
             after.collect()
@@ -265,13 +277,14 @@ mod tests {
             neurons: vec![NeuronGene { id: 1, action: Some(Action::Eat), bias: 0.0, rate: 0.0 }],
             connections: vec![Connection(0, 1, 0.0)],
             learning_rate: 0.1,
+            activation: Activation::Sigmoid,
         };
         for bias_share in [1.0, 0.1] {
             let mut network = Network::new(&genome);
             network.inputs_mut()[0] = 1.0;
             let mut rng = Rng::seed_from_u64(1);
             for change in [-0.05, 0.97, -0.05, 0.3, -0.2] {
-                network.update(4.0, true);
+                network.update(&NetworkConfig::default(), true);
                 network.choose(Group::Body, Some(0.95), &mut rng);
                 network.learn(0.1, bias_share, change);
                 assert!((network.biases()[0] - bias_share * network.weights()[0]).abs() < 1e-12);
@@ -290,9 +303,10 @@ mod tests {
                 .collect(),
             connections: vec![],
             learning_rate: 0.0,
+            activation: Activation::Sigmoid,
         };
         let mut network = Network::new(&genome);
-        network.update(4.0, false);
+        network.update(&NetworkConfig::default(), false);
         network
     }
 
@@ -303,14 +317,41 @@ mod tests {
             neurons: [1, 2].map(|id| NeuronGene { id, action: None, bias: 0.0, rate: 0.0 }).to_vec(),
             connections: vec![Connection(0, 1, 1.0), Connection(1, 2, 0.5)],
             learning_rate: 0.0,
+            activation: Activation::Sigmoid,
         };
         let mut network = Network::new(&genome);
         let sigmoid = |x: f64| 1.0 / (1.0 + (-4.0 * x).exp());
         network.inputs_mut()[0] = 0.3;
-        network.update(4.0, false);
+        network.update(&NetworkConfig::default(), false);
         assert_eq!(network.outputs(), [sigmoid(0.3), 0.5]);
-        network.update(4.0, false);
+        network.update(&NetworkConfig::default(), false);
         assert_eq!(network.outputs(), [sigmoid(0.3), sigmoid(0.5 * sigmoid(0.3))]);
+    }
+
+    /// Silent below 0, and a loop that amplifies itself stops at the cap.
+    #[test]
+    fn relus_output_their_total_from_0_to_the_cap() {
+        let config = NetworkConfig { relu_cap: 5.0, ..Default::default() };
+        let genome = Genome {
+            inputs: vec![InputGene { id: 0, sense: Sense::Smell }],
+            neurons: [(1, 0.1), (2, -0.5), (3, 0.0)]
+                .map(|(id, bias)| NeuronGene { id, action: None, bias, rate: 0.0 })
+                .to_vec(),
+            connections: vec![
+                Connection(0, 1, 2.0),
+                Connection(0, 2, 1.0),
+                Connection(0, 3, 1.0),
+                Connection(3, 3, 2.0),
+            ],
+            learning_rate: 0.0,
+            activation: Activation::Relu,
+        };
+        let mut network = Network::new(&genome);
+        network.inputs_mut()[0] = 0.25;
+        for looped in [0.25, 0.75, 1.75, 3.75, 5.0, 5.0] {
+            network.update(&config, false);
+            assert_eq!(network.outputs(), [0.6, 0.0, looped]);
+        }
     }
 
     /// The example in `SPEC.md`, then neurons that add up, a neuron for waiting, and huge drives.
@@ -352,6 +393,7 @@ mod tests {
             ],
             connections: vec![Connection(0, 1, 0.0), Connection(0, 2, 0.0), Connection(0, 3, 0.0)],
             learning_rate: 1.0,
+            activation: Activation::Sigmoid,
         };
         let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-3, "{a} is not near {b}");
         let mut seen = 0;
@@ -359,7 +401,7 @@ mod tests {
             let mut network = Network::new(&genome);
             let mut rng = Rng::seed_from_u64(seed);
             network.inputs_mut()[0] = 1.0;
-            network.update(4.0, true);
+            network.update(&NetworkConfig::default(), true);
             let picked = network.choose(Group::Body, Some(0.95), &mut rng);
             network.learn(1.0, 0.01, 0.247);
             let took = |action| f64::from(u8::from(picked == Some(action)));
@@ -372,7 +414,7 @@ mod tests {
 
             // A tick without a signal only fades the trace.
             network.inputs_mut()[0] = 0.0;
-            network.update(4.0, true);
+            network.update(&NetworkConfig::default(), true);
             network.choose(Group::Body, Some(0.95), &mut rng);
             network.learn(1.0, 0.01, 0.247);
             near(network.weights()[0], 1.95 * weights[0]);

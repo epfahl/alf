@@ -3,7 +3,7 @@
 
 use crate::colors;
 use alf_core::{
-    Action, AttackConfig, Config, FatigueConfig, FertilityConfig, FoodBConfig, LearningConfig,
+    Action, Activation, AttackConfig, Config, FatigueConfig, FertilityConfig, FoodBConfig, LearningConfig,
     LifespanConfig, PatchConfig, RunFile, Sense, SignalConfig, TradeConfig, WearConfig,
 };
 use eframe::egui::{
@@ -451,8 +451,18 @@ impl Settings {
             let meaning = "Standard deviation of the weights. With a small spread, creatures start out trying \
                 a mix of actions.";
             number(ui, "Spread of weights", meaning, &mut n.weight_sd, n0.weight_sd, 0.0..=5.0, false);
+            let meaning = "On: a neuron outputs its total input and bias if that is above 0, and 0 otherwise. Off: \
+                it outputs a sigmoid of them, from 0 to 1. The chance of an action doesn't depend on this.";
+            let mut relu = n.activation == Activation::Relu;
+            row(ui, "ReLU outputs", meaning, &mut relu, &(n0.activation == Activation::Relu), |ui, on| {
+                ui.checkbox(on, "")
+            });
+            n.activation = if relu { Activation::Relu } else { Activation::Sigmoid };
+            let meaning = "The most that a ReLU can output, so that loops of connections can't grow without \
+                end. Applies throughout the run.";
+            number(ui, "Largest ReLU output", meaning, &mut n.relu_cap, n0.relu_cap, 0.1..=100.0, true);
             let meaning = "How sharply a neuron's output, and the chance of its action, rise with its \
-                total input. Applies throughout the run.";
+                total input. The output of a ReLU doesn't depend on it. Applies throughout the run.";
             number(ui, "Steepness", meaning, &mut n.steepness, n0.steepness, 0.1..=20.0, true);
             let meaning = "The share of neurons that adapt: they get used to what they receive, and respond to \
                 changes in it. Also applies when a rate is redrawn.";

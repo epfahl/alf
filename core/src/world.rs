@@ -166,7 +166,7 @@ impl World {
         let keep = self.config.learning.as_ref().map(|l| l.keep);
         for creature in &mut self.creatures {
             let keep = keep.filter(|_| creature.genome.learning_rate > 0.0);
-            creature.network.update(self.config.network.steepness, keep.is_some());
+            creature.network.update(&self.config.network, keep.is_some());
             creature.last_action =
                 creature.network.choose(Group::Body, keep, &mut self.rng).unwrap_or(Action::Wait);
             creature.too_tired_for = None;

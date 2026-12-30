@@ -45,3 +45,7 @@ path = "smell-of-others/main.rs"
 [[bin]]
 name = "hidden-neurons"
 path = "hidden-neurons/main.rs"
+
+[[bin]]
+name = "relu"
+path = "relu/main.rs"
