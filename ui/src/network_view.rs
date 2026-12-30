@@ -12,7 +12,7 @@ const RADIUS: f32 = 9.0;
 
 struct Node {
     at: Pos2,
-    /// 0 to 1: an input's value, or whether a neuron fired.
+    /// 0 to 1: an input's value, or a neuron's output.
     lit: f32,
     label: String,
     side: Align2,
@@ -76,7 +76,7 @@ pub fn show(ui: &mut Ui, creature: &Creature, height: f32) {
         }
         let gap = radius + 6.0;
         let at = node.at + if node.side == Align2::RIGHT_CENTER { vec2(-gap, 0.0) } else { vec2(gap, 0.0) };
-        let color = if node.lit > 0.0 { colors::TEXT } else { colors::MUTED_TEXT };
+        let color = colors::MUTED_TEXT.lerp_to_gamma(colors::TEXT, node.lit);
         let text = painter.layout_no_wrap(node.label.clone(), FontId::proportional(13.0), color);
         let place = node.side.anchor_size(at, text.size());
         // Keeps the label readable where a connection passes behind it.
@@ -128,7 +128,7 @@ fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
     let hidden = genome.neurons.iter().filter(|n| n.action.is_none()).count();
     let (mut next_hidden, mut next_output) = (0, 0);
     let biases = creature.network.biases();
-    for ((gene, &fired), bias) in genome.neurons.iter().zip(creature.network.fired()).zip(biases) {
+    for ((gene, &output), bias) in genome.neurons.iter().zip(creature.network.outputs()).zip(biases) {
         let to_itself = weights.iter().find(|c| c.0 == gene.id && c.1 == gene.id).map(|c| c.2);
         let itself = to_itself.map_or(String::new(), |w| format!("\nconnects to itself, weight {w:+.2}"));
         let adapts = gene.rate > 0.0;
@@ -152,10 +152,10 @@ fn place(creature: &Creature, area: Rect) -> BTreeMap<NodeId, Node> {
             gene.id,
             Node {
                 at,
-                lit: f32::from(u8::from(fired)),
+                lit: output as f32,
                 label,
                 side: Align2::LEFT_CENTER,
-                detail: format!("neuron {}\nbias {:+.2}{rate}{itself}", gene.id, bias),
+                detail: format!("neuron {}\noutput {output:.2}\nbias {bias:+.2}{rate}{itself}", gene.id),
                 to_itself,
                 adapts,
             },

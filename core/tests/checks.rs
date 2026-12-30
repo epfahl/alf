@@ -20,7 +20,7 @@ fn single_minded(action: Option<Action>) -> Genome {
         })
         .collect();
     let inputs = (0..).zip(Sense::all()).map(|(id, sense)| InputGene { id, sense }).collect();
-    Genome { inputs, neurons, connections: vec![], learning_rate: 0.0 }
+    Genome { inputs, neurons, connections: vec![], learning_rate: 0.0, graded: false }
 }
 
 /// 1 if there is food of the first kind on this square, otherwise 0.

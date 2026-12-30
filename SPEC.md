@@ -102,6 +102,7 @@ Sensors for food ahead, to the left, and to the right (0 or 1) can still be chos
 - Any neuron may receive any input and any neuron's output from the previous tick, including its own. At birth, all previous outputs are 0.
 - Each neuron outputs 1 with probability `p = 1 / (1 + exp(-4 * (total + b)))`, where `total` is the sum of weight x incoming number and `b` is the bias.
 - The randomness is how creatures explore.
+- With `network.graded` on (off by default), a neuron outputs `p` itself instead of 1 or 0. The only randomness is then in choosing an action.
 
 ### Neurons that adapt (optional)
 Off by default. Each neuron has a rate from 0 to 1 and keeps a running average of its total, which starts at 0 at birth. It fires according to `total - average + b`, and then the average moves toward the total by the rate: `average = rate * total + (1 - rate) * average`. So it gets used to what is steady and responds to change. At a rate of 0 it is an ordinary neuron.
@@ -148,6 +149,15 @@ Actions come in groups. Those in one group exclude each other, and those in diff
 - The action with the highest count is taken. Ties are broken at random. If all counts are 0, the group does nothing, which for the body means waiting.
 - With one output neuron per action, as in the default, a count is 0 or 1. So a creature picks at random among the actions whose neurons fired.
 - Several output neurons may share a label. This is deliberate: it allows redundancy.
+
+With `network.graded` on, a group picks one action by a softmax instead:
+
+- An action's score is `total + b` of its output neuron, or the sum if it has several. An adapting neuron counts `total - average + b`. Doing nothing has a score of 0, plus that of any neuron for waiting.
+- Each option is picked with a chance in proportion to `exp(4 * score)`. The 4 is `network.steepness`.
+- Example: eating scores 0.5 and moving 0.25. The three options weigh `exp(2)` = 7.4, `exp(1)` = 2.7, and 1 for doing nothing. So the creature eats 67% of the time, moves 24%, and waits 9%.
+- Signaling is alone in its group, so its chance is `p`, as with votes.
+- An output neuron passes on `p` like any other, not whether its action was taken.
+- It can't be combined with learning yet, whose rule needs `fired - p`.
 
 ### Order of events in a tick
 1. All creatures read their inputs from the same world state.

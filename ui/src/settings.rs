@@ -451,6 +451,10 @@ impl Settings {
             let meaning = "How sharply a neuron's chance of firing rises with its total input. Applies \
                 throughout the run.";
             number(ui, "Steepness", meaning, &mut n.steepness, n0.steepness, 0.1..=20.0, true);
+            let meaning = "On: a neuron puts out its chance of firing, any number from 0 to 1, and a creature \
+                picks an action with a chance that grows with how strongly its neuron is driven. Off: a neuron \
+                puts out 1 or 0 at random, and the action with the most votes wins. Doesn't work with learning.";
+            row(ui, "Graded outputs", meaning, &mut n.graded, &n0.graded, |ui, on| ui.checkbox(on, ""));
             let meaning = "The share of neurons that adapt: they get used to what they receive, and respond to \
                 changes in it. Also applies when a rate is redrawn.";
             number(ui, "Adapting neurons", meaning, &mut n.adapting, n0.adapting, 0.0..=1.0, false);

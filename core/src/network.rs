@@ -28,6 +28,11 @@ struct Neuron {
     rate: f64,
     /// What the neuron is used to: a running average of its total, which starts at 0.
     average: f64,
+    /// How strongly it was driven in the latest update: steepness times total and bias, less what it is
+    /// used to.
+    drive: f64,
+    /// From 0 to 1, in the latest update.
+    output: f64,
     incoming: Vec<Incoming>,
 }
 
@@ -37,7 +42,8 @@ pub struct Network {
     /// This tick's inputs, then each neuron's output from the previous tick.
     values: Vec<f64>,
     input_count: usize,
-    fired: Vec<bool>,
+    /// See `Genome::graded`.
+    graded: bool,
 }
 
 impl Network {
@@ -54,6 +60,8 @@ impl Network {
                 bias_trace: 0.0,
                 rate: n.rate,
                 average: 0.0,
+                drive: 0.0,
+                output: 0.0,
                 incoming: genome
                     .connections
                     .iter()
@@ -73,7 +81,7 @@ impl Network {
             neurons,
             values: vec![0.0; ids.len()],
             input_count: genome.inputs.len(),
-            fired: vec![false; genome.neurons.len()],
+            graded: genome.graded,
         }
     }
 
@@ -123,21 +131,27 @@ impl Network {
         &mut self.values[..self.input_count]
     }
 
-    /// Which neurons output 1 in the latest update, in genome order.
-    pub fn fired(&self) -> &[bool] {
-        &self.fired
+    /// What each neuron output in the latest update, from 0 to 1, in genome order.
+    pub fn outputs(&self) -> &[f64] {
+        &self.values[self.input_count..]
     }
 
-    /// `keep` is the share of each trace that is left after a tick, if creatures learn.
+    /// `keep` is the share of each trace that is left after a tick, if creatures learn. Graded neurons
+    /// can't learn yet, because the rule compares whether a neuron fired with its chance of firing.
     pub(crate) fn update(&mut self, steepness: f64, keep: Option<f64>, rng: &mut Rng) {
-        for (neuron, fired) in self.neurons.iter_mut().zip(&mut self.fired) {
+        for neuron in &mut self.neurons {
             let total: f64 = neuron.incoming.iter().map(|i| i.weight * self.values[i.from]).sum();
             let surprise = total - neuron.average;
             neuron.average += neuron.rate * surprise;
-            let p = 1.0 / (1.0 + (-steepness * (surprise + neuron.bias)).exp());
-            *fired = rng.random::<f64>() < p;
+            neuron.drive = steepness * (surprise + neuron.bias);
+            let p = 1.0 / (1.0 + (-neuron.drive).exp());
+            if self.graded {
+                neuron.output = p;
+                continue;
+            }
+            neuron.output = f64::from(u8::from(rng.random::<f64>() < p));
             if let Some(keep) = keep {
-                let unexpected = f64::from(u8::from(*fired)) - p;
+                let unexpected = neuron.output - p;
                 neuron.bias_trace = keep * neuron.bias_trace + unexpected;
                 for i in &mut neuron.incoming {
                     let signal = self.values[i.from] - i.usual;
@@ -146,16 +160,47 @@ impl Network {
                 }
             }
         }
-        for (value, &fired) in self.values[self.input_count..].iter_mut().zip(&self.fired) {
-            *value = f64::from(u8::from(fired));
+        // Only now, so that every neuron receives what the others put out in the previous tick.
+        for (value, neuron) in self.values[self.input_count..].iter_mut().zip(&self.neurons) {
+            *value = neuron.output;
         }
+    }
+
+    /// What the creature does from this group of actions. `None` if nothing.
+    pub(crate) fn choose(&self, group: Group, rng: &mut Rng) -> Option<Action> {
+        if self.graded { self.draw(group, rng) } else { self.count_votes(group, rng) }
+    }
+
+    /// Picks an action with a chance in proportion to `exp(drive)`, a softmax. Neurons for the same
+    /// action add up. Doing nothing has a drive of 0, plus that of any neuron for waiting.
+    fn draw(&self, group: Group, rng: &mut Rng) -> Option<Action> {
+        let mut drives = [None; ACTION_COUNT];
+        if group == Group::Body {
+            drives[Action::Wait as usize] = Some(0.0);
+        }
+        for neuron in &self.neurons {
+            if let Some(action) = neuron.action.filter(|a| a.group() == group) {
+                *drives[action as usize].get_or_insert(0.0) += neuron.drive;
+            }
+        }
+        // The voice does nothing by staying silent, which isn't an action.
+        let silent = (group == Group::Voice).then_some(0.0);
+        // Less the largest, so that `exp` can't overflow.
+        let most = drives.iter().flatten().copied().chain(silent).fold(f64::NEG_INFINITY, f64::max);
+        let weight = |drive: Option<f64>| drive.map_or(0.0, |d: f64| (d - most).exp());
+        let sum = weight(silent) + drives.iter().map(|&d| weight(d)).sum::<f64>();
+        let mut left = rng.random::<f64>() * sum;
+        Action::all().find(|&action| {
+            left -= weight(drives[action as usize]);
+            left < 0.0
+        })
     }
 
     /// The action of this group with the most votes: one from each of its neurons that fired. Ties
     /// are broken at random. `None` if there are no votes.
-    pub(crate) fn choose(&self, group: Group, rng: &mut Rng) -> Option<Action> {
+    fn count_votes(&self, group: Group, rng: &mut Rng) -> Option<Action> {
         let mut votes = [0u32; ACTION_COUNT];
-        for (neuron, _) in self.neurons.iter().zip(&self.fired).filter(|(_, fired)| **fired) {
+        for neuron in self.neurons.iter().filter(|n| n.output == 1.0) {
             if let Some(action) = neuron.action.filter(|a| a.group() == group) {
                 votes[action as usize] += 1;
             }
@@ -186,6 +231,7 @@ mod tests {
             neurons: vec![neuron(1), neuron(2), neuron(3)],
             connections: vec![Connection(0, 3, 10.0), Connection(3, 1, 10.0), Connection(1, 2, 10.0)],
             learning_rate: 0.0,
+            graded: false,
         };
         let mut network = Network::new(&genome);
         let mut rng = Rng::seed_from_u64(1);
@@ -193,7 +239,7 @@ mod tests {
         for signal in [1.0, 0.0, 0.0, 0.0] {
             network.inputs_mut()[0] = signal;
             network.update(4.0, None, &mut rng);
-            seen.push(network.fired().to_vec());
+            seen.push(network.outputs().iter().map(|&o| o == 1.0).collect::<Vec<_>>());
         }
         let expected = [[false, false, true], [true, false, false], [false, true, false], [false; 3]];
         assert_eq!(seen, expected);
@@ -211,6 +257,7 @@ mod tests {
                     .collect(),
                 connections: vec![],
                 learning_rate: 0.0,
+                graded: false,
             };
             let mut network = Network::new(&genome);
             let mut rng = Rng::seed_from_u64(1);
@@ -239,6 +286,7 @@ mod tests {
             neurons: vec![NeuronGene { id: 1, action: None, bias: 0.0, rate }],
             connections: vec![Connection(0, 1, 1.0)],
             learning_rate: 0.0,
+            graded: false,
         };
         let mut rng = Rng::seed_from_u64(1);
         // How often it fires at each tick after the jump.
@@ -251,7 +299,7 @@ mod tests {
                 network.inputs_mut()[0] = 0.7;
                 for count in &mut counts {
                     network.update(4.0, None, &mut rng);
-                    *count += f64::from(u8::from(network.fired()[0])) / 4000.0;
+                    *count += network.outputs()[0] / 4000.0;
                 }
             }
             counts
@@ -274,13 +322,14 @@ mod tests {
             neurons: vec![NeuronGene { id: 1, action: None, bias: 0.1, rate: 0.0 }],
             connections: vec![Connection(0, 1, 0.0)],
             learning_rate: 0.1,
+            graded: false,
         };
         let mut network = Network::new(&genome);
         network.inputs_mut()[0] = 1.0;
         let mut rng = Rng::seed_from_u64(1);
         network.update(4.0, Some(0.95), &mut rng);
         let p = 1.0 / (1.0 + (-0.4f64).exp());
-        let mut trace = f64::from(u8::from(network.fired()[0])) - p;
+        let mut trace = network.outputs()[0] - p;
         let mut weight = 0.0;
         for change in [-0.05, -0.05, -0.05, 0.97] {
             network.learn(0.1, 0.0, change);
@@ -303,6 +352,7 @@ mod tests {
             neurons: vec![NeuronGene { id: 1, action: None, bias: 0.0, rate: 0.0 }],
             connections: vec![Connection(0, 1, 0.0)],
             learning_rate: 0.1,
+            graded: false,
         };
         for bias_share in [1.0, 0.1] {
             let mut network = Network::new(&genome);
@@ -315,5 +365,66 @@ mod tests {
             }
             assert!(network.biases()[0] != 0.0);
         }
+    }
+
+    /// Neurons with only a bias, after one update.
+    fn graded(neurons: &[(Option<Action>, f64)]) -> Network {
+        let neurons = (0..).zip(neurons);
+        let genome = Genome {
+            inputs: vec![],
+            neurons: neurons
+                .map(|(id, &(action, bias))| NeuronGene { id, action, bias, rate: 0.0 })
+                .collect(),
+            connections: vec![],
+            learning_rate: 0.0,
+            graded: true,
+        };
+        let mut network = Network::new(&genome);
+        network.update(4.0, None, &mut Rng::seed_from_u64(1));
+        network
+    }
+
+    #[test]
+    fn graded_neurons_pass_on_their_chance_of_firing() {
+        let genome = Genome {
+            inputs: vec![InputGene { id: 0, sense: Sense::Smell }],
+            neurons: [1, 2].map(|id| NeuronGene { id, action: None, bias: 0.0, rate: 0.0 }).to_vec(),
+            connections: vec![Connection(0, 1, 1.0), Connection(1, 2, 0.5)],
+            learning_rate: 0.0,
+            graded: true,
+        };
+        let mut network = Network::new(&genome);
+        let mut rng = Rng::seed_from_u64(1);
+        let sigmoid = |x: f64| 1.0 / (1.0 + (-4.0 * x).exp());
+        network.inputs_mut()[0] = 0.3;
+        network.update(4.0, None, &mut rng);
+        assert_eq!(network.outputs(), [sigmoid(0.3), 0.5]);
+        network.update(4.0, None, &mut rng);
+        assert_eq!(network.outputs(), [sigmoid(0.3), sigmoid(0.5 * sigmoid(0.3))]);
+    }
+
+    /// The example in `SPEC.md`, then neurons that add up, a neuron for waiting, and huge drives.
+    #[test]
+    fn graded_actions_are_drawn_by_softmax() {
+        let (eat, go, wait) = (Some(Action::Eat), Some(Action::MoveForward), Some(Action::Wait));
+        let check = |neurons: &[(Option<Action>, f64)], group, action, expected: f64| {
+            let network = graded(neurons);
+            let mut rng = Rng::seed_from_u64(2);
+            let count = (0..20_000).filter(|_| network.choose(group, &mut rng) == action).count();
+            let share = count as f64 / 20_000.0;
+            assert!((share - expected).abs() < 0.015, "{neurons:?}: {share}, not {expected}");
+        };
+        let example = [(eat, 0.5), (go, 0.25), (None, 3.0)];
+        check(&example, Group::Body, eat, 0.665);
+        check(&example, Group::Body, go, 0.245);
+        check(&example, Group::Body, wait, 0.090);
+        check(&[(eat, 0.25), (eat, 0.25), (go, 0.25)], Group::Body, eat, 0.665);
+        check(&[(eat, 0.25), (wait, 0.5)], Group::Body, wait, 0.731);
+        check(&[(eat, 1e6), (go, -1e6)], Group::Body, eat, 1.0);
+        check(&[(eat, -1e6)], Group::Body, wait, 1.0);
+        // Signaling is alone in its group, so its chance is the sigmoid.
+        let signal = Some(Action::Signal);
+        check(&[(eat, 5.0), (signal, 0.25)], Group::Voice, signal, 0.731);
+        check(&[(eat, 5.0), (signal, 0.25)], Group::Voice, None, 0.269);
     }
 }

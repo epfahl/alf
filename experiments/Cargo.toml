@@ -65,3 +65,7 @@ path = "first-signals/main.rs"
 [[bin]]
 name = "smell-of-others"
 path = "smell-of-others/main.rs"
+
+[[bin]]
+name = "graded-outputs"
+path = "graded-outputs/main.rs"

@@ -19,6 +19,11 @@ pub struct NetworkConfig {
     pub bias_sd: f64,
     /// The 4 in `p = 1 / (1 + exp(-4 * (total + b)))`.
     pub steepness: f64,
+    /// Off: a neuron outputs 1 with chance `p`, or else 0, and actions are chosen by votes.
+    /// On: a neuron outputs `p` itself, and actions are chosen by a softmax over
+    /// `steepness * (total + b)`, in which doing nothing has a score of 0. Can't be combined with
+    /// learning yet.
+    pub graded: bool,
     /// Chance that a neuron adapts, whenever its rate is drawn. At 0 none do.
     pub adapting: f64,
     /// Rates of adapting neurons are drawn between this and 1, evenly on a log scale.
@@ -34,6 +39,7 @@ impl Default for NetworkConfig {
             mean_incoming: 3.0,
             bias_sd: 1.0,
             steepness: 4.0,
+            graded: false,
             adapting: 0.0,
             slowest_rate: 0.02,
         }

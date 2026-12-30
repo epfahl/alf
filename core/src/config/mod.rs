@@ -67,6 +67,10 @@ impl Config {
         self.attack.as_ref().map_or(Ok(()), AttackConfig::check)?;
         self.signal.as_ref().map_or(Ok(()), SignalConfig::check)?;
         require(
+            self.learning.is_none() || !self.network.graded,
+            "learning doesn't work with network.graded yet, so turn one of them off",
+        )?;
+        require(
             self.signal.is_some() || !self.network.outputs.contains(&Action::Signal),
             "network.outputs has a signal, which needs signal to be on",
         )
@@ -112,6 +116,7 @@ mod tests {
             (r#"{"splitting": {"never_at": 200}}"#, "splitting.always_at"),
             (r#"{"fatigue": {"max": 0.5}}"#, "fatigue.max"),
             (r#"{"learning": {"keep": 1.5}}"#, "learning.keep"),
+            (r#"{"learning": {}, "network": {"graded": true}}"#, "network.graded"),
             (r#"{"lifespan": {"shape": 0}}"#, "lifespan"),
             (r#"{"attack": {"softness": 0}}"#, "attack.softness"),
         ];

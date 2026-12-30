@@ -37,6 +37,10 @@ pub struct Genome {
     /// How fast its weights change, if `learning` is on. At 0 it doesn't learn.
     #[serde(default)]
     pub learning_rate: f64,
+    /// Whether its neurons output their chance of firing, instead of 1 or 0 at random. See
+    /// `NetworkConfig::graded`. Never mutates.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub graded: bool,
 }
 
 impl Genome {
@@ -48,7 +52,8 @@ impl Genome {
             .zip(actions)
             .map(|(id, action)| NeuronGene { id, action, bias: config.bias_sd * gaussian(rng), rate: 0.0 })
             .collect();
-        let mut genome = Self { inputs, neurons, connections: Vec::new(), learning_rate: 0.0 };
+        let mut genome =
+            Self { inputs, neurons, connections: Vec::new(), learning_rate: 0.0, graded: config.graded };
         genome.redraw_connections(1.0, config, rng);
         genome.redraw_rates(1.0, config, rng);
         genome
@@ -245,6 +250,7 @@ mod tests {
                 Connection(1, 3, -1.0),
             ],
             learning_rate: 0.0,
+            graded: false,
         };
         assert_eq!(g.shortest_path(Sense::FoodHere, Action::Eat), Some(1));
         assert_eq!(g.shortest_path(Sense::FoodHere, Action::MoveForward), Some(2));

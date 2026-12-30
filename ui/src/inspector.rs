@@ -51,7 +51,7 @@ pub fn show(ui: &mut Ui, playback: &Playback, height: f32) {
         for (color, text) in [
             (colors::POSITIVE, "positive weight"),
             (colors::NEGATIVE, "negative weight"),
-            (colors::TEXT, "fired, or input is on"),
+            (colors::TEXT, "output or input, brighter for more"),
         ] {
             legend_item(ui, color, text);
         }
@@ -104,8 +104,8 @@ const ENERGY_MEANING: &str = "Stored food. At 0 or below the creature starves. A
 const FATIGUE_MEANING: &str = "How tired it is. Actions add to it, and waiting lowers it. An action that \
     would fill the bar past its end fails, and the creature must rest.";
 
-const NETWORK_MEANING: &str = "The latest tick: what it sensed on the left, which neurons fired, and the \
-    votes for each action on the right. A thick blue or orange outline means that a neuron connects to \
+const NETWORK_MEANING: &str = "The latest tick: what it sensed on the left, what each neuron put out, \
+    and the neurons for each action on the right. A thick blue or orange outline means that a neuron connects to \
     itself, with that weight. A thin ring around a neuron means that it adapts. A line is thicker for a \
     larger weight. Point at a neuron to see its bias and only its own connections.";
 
