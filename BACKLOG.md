@@ -159,7 +159,9 @@ A creature gives off a signal that weakens with distance, like a smell (#5), and
 
 - **Channon's Geb (2006) worked much like this.** It is a grid world of at most 400 creatures with neural networks, and without food. The only thing a creature senses is the network outputs of others nearby, weaker with distance. Some outputs cause actions, and others do nothing except be sensed. In every run, the first kind of creature to take over turned in circles while fighting and mating. In the example shown, they kept each other active through outputs that cause no action. Then "rebels" arose that sensed those same outputs, turned toward the senders, and attacked them. So a signal that helps its senders can also give them away.
 
-**Built** 2026-12-29 as `signal`, off by default, with groups of actions. Not tested yet. The version built: smell is the sense, and signaling is the action that makes it.
+**Tested** 2026-12-29 in `first-signals` (F44). Signaling nearly disappeared in all three worlds, whether or not others could sense it, because it costs energy and doesn't pay the sender. Eric saw the same in a long run in the viewer: after about 200,000 ticks the connections to the signal neuron were still there, but its bias kept it from firing. By the last rule below, we don't tune this version further. Reasons to come back: signals that cost nothing, senders that gain from what receivers do, or graded signals (#33).
+
+**Built** 2026-12-29 as `signal`, off by default, with groups of actions. The version built: smell is the sense, and signaling is the action that makes it.
 
 - **Sending:** one more output neuron. On each tick that it fires, the creature gives off its smell, at a small energy cost. On other ticks it has none, so it can hide. It replaces the constant smell of creatures.
 - **Groups of actions:** today the action with the most votes wins, so a creature does one thing per tick. Actions now come in groups instead. Within a group, actions exclude each other, and the most votes win as now. Different groups act in the same tick: a creature can walk and whistle, but not walk and turn. The first group is turning, moving, and eating. The second is signaling. A group without votes does nothing, so a creature that waits can still signal. Later actions join a group or start one.
@@ -503,7 +505,7 @@ Worth doing when worlds of more than about 1,000 creatures are needed. Then both
 
 Status: open | Created: 2026-12-29
 
-**Built** 2026-12-29 as `world.patches`, off by default. Not tested yet.
+**Built** 2026-12-29 as `world.patches`, off by default. Tested so far only together with signals (F44), which patches didn't keep alive. Whether the constant smell of others helps to find patches, the first test below, is still open.
 
 Now and then, let a small spot fill with ordinary pieces of food, enough for many meals, such as a patch of 10 by 10 squares. Today each piece feeds one creature, and can be smelled as far away as a creature can. So nobody gains from knowing what others have found.
 

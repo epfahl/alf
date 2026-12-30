@@ -458,3 +458,16 @@ Status: holds | Date: 2026-12-29 | Source: `experiments/added-attack`, at `e479e
 - **With an `advantage` of 0,** creatures changed in the same ways attacked 11%, 26%, 53%, and 76% of the time, and ended at 12%, 25%, 49%, and 58%.
 
 **Evidence:** strong that attacking pays less among evolved creatures than among the hand-wired ones of F42, and that this is why it stays rare with an `advantage` of 15. **What pays among hand-wired creatures can fail to pay among evolved ones,** so test a behavior among evolved creatures before asking why evolution didn't find it. That also limits what F40 to F42 say about evolution. Why the two differ is not known.
+
+## F44. Signals nearly disappear, because they cost energy and don't pay the sender
+
+Status: holds | Date: 2026-12-29 | Source: `experiments/first-signals`, at `089a6cb`
+
+Creatures smelled only when their signal neuron fired, at a cost of 0.1 energy per tick. 40 populations evolved for 200,000 ticks in each of three worlds: ordinary food, food partly in patches, and attacks with an `advantage` of 0. As many evolved in the same worlds without the sense for signals.
+
+- **Where signals could be sensed,** 100 of 118 populations signaled less than 1% of the time at the end, and 9 at least 10% of the time.
+- **Where they couldn't,** 102 of 119 signaled less than 1% of the time, and 6 at least 10%.
+- **Copies that can't sense signals** ended with 49%, 47%, and 51% of the living in contests with unchanged creatures, in the order of the worlds above. None differs from half by 3 standard errors, the limit set beforehand.
+- **In the 9 populations that still signaled often,** copies that never signal ended with 87% of the living. Copies that can't sense signals ended with 37% (standard error 5 percentage points).
+
+**Evidence:** strong that signaling at this cost fades, and that its cost is enough to explain it, since it fades about equally when nobody can sense it. Weak, from a split made afterwards, that creatures which can sense signals gain from them when there are some. If so, the receivers gain and the senders pay. Not tested: signals that cost nothing.
