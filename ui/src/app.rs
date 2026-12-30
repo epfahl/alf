@@ -157,7 +157,8 @@ impl App {
                 colors::NEGATIVE,
                 "You changed the settings, but this world still runs with the old ones.",
             );
-            if ui.button("Apply and restart").clicked() {
+            let apply = Button::new(RichText::new("Apply and restart").strong()).fill(colors::ACCENT);
+            if ui.add(apply).clicked() {
                 self.restart();
             }
         });
