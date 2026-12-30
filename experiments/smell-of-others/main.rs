@@ -15,13 +15,17 @@
 //! which receive its average instead, so all they lose is the information. The other loses it only in
 //! neurons that adapt.
 //!
+//! Added after a second run, because most of the loss came from neurons that adapt, where the two
+//! remain mixed: copies that receive the average smell as a constant, in all neurons. They keep the
+//! push early in life, so only the information is lost. They decide the question.
+//!
 //! Decided beforehand: the copies count as worse or better if their average share of the living
 //! differs from half by more than 3 standard errors, taken over populations.
 
 use alf_core::{Action, AttackConfig, Config, Genome, PatchConfig, Sense, World};
 use alf_experiments::{
     Output, SAMPLE, compete, gentle_rewiring, mean, over_populations, sample, small_meals, still,
-    without_sense, without_sense_where,
+    with_constant_sense, without_sense, without_sense_where,
 };
 use rayon::prelude::*;
 use serde::Serialize;
@@ -127,6 +131,8 @@ struct Tested {
     without: Vec<Life>,
     /// The copies' share of the living at the end of each contest with 100 unchanged creatures.
     shares: Vec<Option<f64>>,
+    /// The same for copies that receive a constant in place of the smell.
+    constant: Vec<Option<f64>>,
     /// The same for copies that lose the smell only in neurons that don't adapt.
     steady: Vec<Option<f64>>,
     /// The same for copies that lose the smell only in neurons that adapt.
@@ -169,6 +175,9 @@ fn test(world: (&'static str, Option<f64>, f64), population: u64) -> Option<Test
         population,
         without: lives(&copies),
         shares: contests(&copies),
+        constant: contests(
+            &genomes.iter().map(|g| with_constant_sense(g, Sense::CreatureSmell, usual)).collect::<Vec<_>>(),
+        ),
         steady: partly(false),
         adapting: partly(true),
         weights: [false, true]
@@ -205,8 +214,9 @@ fn main() {
         );
         let share = |shares: &dyn Fn(&Tested) -> f64| over_populations(tested.iter().map(shares));
         type Shares = fn(&Tested) -> &[Option<f64>];
-        let kinds: [(&str, Shares); 4] = [
+        let kinds: [(&str, Shares); 5] = [
             ("can't smell others", |t| &t.shares),
+            ("constant in place of the smell", |t| &t.constant),
             ("can't in neurons that don't adapt", |t| &t.steady),
             ("can't in neurons that adapt", |t| &t.adapting),
             ("unchanged copies", |t| &t.chance),

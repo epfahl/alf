@@ -3,7 +3,9 @@
 
 pub mod wiring;
 
-use alf_core::{Action, Cause, Config, Food, Genome, MutationConfig, Sense, SensedActions, World};
+use alf_core::{
+    Action, Cause, Config, Food, Genome, MutationConfig, NeuronGene, Sense, SensedActions, World,
+};
 use rayon::prelude::*;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -328,6 +330,22 @@ pub fn without_sense_where(genome: &Genome, sense: Sense, usual: f64, cut: impl 
         neuron.bias += usual * weights.map(|c| c.2).sum::<f64>();
     }
     genome.connections.retain(|c| c.0 != input || !cut.contains(&c.1));
+    genome
+}
+
+/// A copy that receives a constant amount in place of a sense, so that it loses only the information.
+/// A hidden neuron that always fires takes the place of the input. Its output arrives a tick late, so
+/// a newborn creature gets nothing in its first tick.
+pub fn with_constant_sense(genome: &Genome, sense: Sense, constant: f64) -> Genome {
+    let mut genome = genome.clone();
+    let input = genome.inputs.iter().find(|i| i.sense == sense).expect("a sense they have").id;
+    let ids = genome.inputs.iter().map(|i| i.id).chain(genome.neurons.iter().map(|n| n.id));
+    let id = ids.max().expect("has inputs") + 1;
+    genome.neurons.push(NeuronGene { id, action: None, bias: 1e6, rate: 0.0 });
+    for connection in genome.connections.iter_mut().filter(|c| c.0 == input) {
+        connection.0 = id;
+        connection.2 *= constant;
+    }
     genome
 }
 
