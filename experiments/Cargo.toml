@@ -57,3 +57,7 @@ path = "weak-attackers/main.rs"
 [[bin]]
 name = "added-attack"
 path = "added-attack/main.rs"
+
+[[bin]]
+name = "first-signals"
+path = "first-signals/main.rs"
