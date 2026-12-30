@@ -135,6 +135,35 @@ impl App {
         self.owed = 0.0;
     }
 
+    fn has_waiting_changes(&self) -> bool {
+        self.settings.draft != *self.playback.world().config()
+    }
+
+    /// A world that hasn't started yet takes on changed settings at once, since nothing is lost.
+    fn apply_before_start(&mut self) {
+        let not_started = self.playback.world().tick() == 0 && self.target.is_none();
+        if not_started && self.has_waiting_changes() && self.settings.draft.validate().is_ok() {
+            self.restart();
+        }
+    }
+
+    /// Says that this world doesn't run with the settings as they are now. The settings say so
+    /// themselves when they are open.
+    fn waiting_changes(&mut self, ui: &mut Ui) {
+        let frame = egui::Frame::new().fill(colors::BUTTON).corner_radius(4.0).inner_margin(8.0);
+        frame.show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.colored_label(
+                colors::NEGATIVE,
+                "You changed the settings, but this world still runs with the old ones.",
+            );
+            if ui.button("Apply and restart").clicked() {
+                self.restart();
+            }
+        });
+        ui.add_space(4.0);
+    }
+
     fn open(&mut self, path: &Path) {
         if let Some(seed) = self.settings.open(path) {
             self.seed_field = seed.unwrap_or(self.seed_field);
@@ -193,15 +222,6 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             ui.toggle_value(&mut self.settings_open, "Settings")
                 .on_hover_text("Change anything about the world");
-            // The settings say so themselves when they are open.
-            if !self.settings_open && self.settings.draft != *self.playback.world().config() {
-                let meaning = "The settings have changed, but this world still runs with the old ones. Click to \
-                    restart it with the new ones.";
-                let text = RichText::new("Apply changes").color(colors::NEGATIVE);
-                if ui.button(text).on_hover_text(meaning).clicked() {
-                    self.restart();
-                }
-            }
             ui.separator();
             let label = match (self.target, self.playing) {
                 (Some(_), _) => "Stop",
@@ -375,6 +395,7 @@ impl eframe::App for App {
     }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        self.apply_before_start();
         self.keys(ui);
         Panel::top("controls").show(ui, |ui| self.controls(ui));
         let half = ui.available_width() / 2.0;
@@ -397,6 +418,9 @@ impl eframe::App for App {
                 if self.settings_open {
                     self.settings(ui);
                     return;
+                }
+                if self.has_waiting_changes() {
+                    self.waiting_changes(ui);
                 }
                 let height = ui.available_height();
                 ScrollArea::vertical()
@@ -657,7 +681,7 @@ mod tests {
 
     #[test]
     fn changed_networks_reach_the_creatures() {
-        let mut h = harness(None);
+        let mut h = harness(Some(20));
         h.set_size([1280.0, 2200.0].into());
         h.get_by_label("Settings").click();
         h.run();
@@ -665,18 +689,31 @@ mod tests {
         h.run();
         enter(&mut h, "Hidden neurons", "5");
         enter(&mut h, "Action: signal", "1");
+        enter(&mut h, "Action: wait", "1");
         // Visible without the settings, too.
         h.get_by_label("Settings").click();
         h.run();
         screenshot(&mut h, "not-applied");
-        h.get_by_label("Apply changes").click();
+        h.get_by_label_contains("still runs with the old ones");
+        h.get_by_label("Apply and restart").click();
         h.run();
-        assert!(h.query_by_label("Apply changes").is_none());
+        assert!(h.query_by_label_contains("still runs with the old ones").is_none());
         let world = h.state().playback.world();
         let creature = &world.creatures()[0];
         let hidden = creature.genome.neurons.iter().filter(|n| n.action.is_none()).count();
-        let signals = creature.genome.neurons.iter().any(|n| n.action == Some(alf_core::Action::Signal));
-        assert_eq!((hidden, signals), (5, true));
+        let has = |action| creature.genome.neurons.iter().any(|n| n.action == Some(action));
+        assert_eq!((hidden, has(alf_core::Action::Signal), has(alf_core::Action::Wait)), (5, true, true));
+
+        // Before the first tick, changes apply at once.
+        h.state_mut().settings.draft.network.hidden = 4;
+        h.run();
+        assert_eq!(h.state().playback.world().config().network.hidden, 4);
+        // But not ones that can't work.
+        h.state_mut().settings.draft.world.food_growth = 2.0;
+        h.run();
+        assert_eq!(h.state().playback.world().config().world.food_growth, 0.006);
+        h.state_mut().settings.draft.world.food_growth = 0.006;
+        h.run();
 
         // The switch and the neuron go together.
         h.get_by_label("Settings").click();
